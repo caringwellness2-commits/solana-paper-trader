@@ -1,34 +1,10 @@
 {
-  "updated_at": "2026-11-28T14:34:25Z",
+  "updated_at": "2026-11-28T14:35:05Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.39533,
-  "equity": 0.428772,
-  "open_positions": [
-    {
-      "symbol": "John",
-      "mint": "EvN4RDyoqUTpCcrvz5QTAdHVqypgxV4MCR77Bfnjpump",
-      "opened_at": "2026-11-28T14:08:14Z",
-      "strategy": "sniper",
-      "cost_sol": 0.019539,
-      "value_sol": 0.033442,
-      "pnl_pct": 71.15,
-      "qty": 27499.24184307051,
-      "entry_price_sol": 6.608e-07,
-      "entry_slippage_pct": 1.0,
-      "pair_address": "DiM3d4XCy8gmtkrAr93bNsiLYQmENK7LMMUAZjTT8LX1",
-      "entry_liquidity_usd": 14493.8,
-      "entry_signal": "new pair (age 23.3 min, detected 1294.39s after creation) passed research: liq $14,494; 5m 475 buys/311 sells (60% buys), 5m +32.1%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 12.1%, creator 0.0%, LP locked 100%, insiders 0",
-      "tp1_done": true,
-      "peak_value_sol": 0.042902,
-      "peak_pnl_pct": 119.57,
-      "move_pct": 99.0,
-      "peak_move_pct": 152.12,
-      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.315e-06,
-      "last_liquidity_usd": 21366.92
-    }
-  ],
+  "cash": 0.42543,
+  "equity": 0.42543,
+  "open_positions": [],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -113,6 +89,20 @@
       "partial": true,
       "strategy": "sniper",
       "exit_price_sol": 1.606e-06,
+      "exit_slippage_pct": 1.0
+    },
+    {
+      "symbol": "John",
+      "mint": "EvN4RDyoqUTpCcrvz5QTAdHVqypgxV4MCR77Bfnjpump",
+      "opened_at": "2026-11-28T14:08:14Z",
+      "closed_at": "2026-11-28T14:34:35Z",
+      "cost_sol": 0.019539,
+      "proceeds_sol": 0.0301,
+      "pnl_sol": 0.010561,
+      "pnl_pct": 54.05,
+      "reason": "sniper trailing stop: peak +152.1%, now +80.2%",
+      "strategy": "sniper",
+      "exit_price_sol": 1.191e-06,
       "exit_slippage_pct": 1.0
     }
   ],
@@ -1844,6 +1834,22 @@
     {
       "t": "2026-11-28T14:34:25Z",
       "equity": 0.428772
+    },
+    {
+      "t": "2026-11-28T14:34:35Z",
+      "equity": 0.42543
+    },
+    {
+      "t": "2026-11-28T14:34:45Z",
+      "equity": 0.42543
+    },
+    {
+      "t": "2026-11-28T14:34:55Z",
+      "equity": 0.42543
+    },
+    {
+      "t": "2026-11-28T14:35:05Z",
+      "equity": 0.42543
     }
   ],
   "log": [
@@ -1956,12 +1962,16 @@
       "msg": "PARTIAL SELL [sniper] John: sniper partial take-profit: price +143.0% >= +60.0%. Proceeds 0.0413 SOL vs cost 0.0195 (P&L +0.0217 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T14:34:25Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (PUMPCHAN flow weak; FIONA flow weak)."
+      "t": "2026-11-28T14:34:35Z",
+      "msg": "SELL [sniper] John: sniper trailing stop: peak +152.1%, now +80.2%. Proceeds 0.0301 SOL vs cost 0.0195 (P&L +0.0106 SOL) at live price 1.191e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T14:34:25Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. PUMPCHAN: 5m volume pace 0.70x of 1h avg (<1.5); Memeball: 5m volume pace 1.15x of 1h avg (<1.5); FIONA: 5m volume pace 1.41x of 1h avg (<1.5)). Holding 1 position(s): John +71.2%. Equity 0.4288 SOL, cash 0.3953 SOL."
+      "t": "2026-11-28T14:35:05Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (PUMPCHAN flow weak; FIONA flow weak)."
+    },
+    {
+      "t": "2026-11-28T14:35:05Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. PUMPCHAN: 5m volume pace 0.62x of 1h avg (<1.5); Memeball: 5m volume pace 1.12x of 1h avg (<1.5); FIONA: 5m volume pace 1.34x of 1h avg (<1.5)). Holding 0 position(s). Equity 0.4254 SOL, cash 0.4254 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2000,7 +2010,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T14:34:25Z",
+    "t": "2026-11-28T14:35:05Z",
     "loop_pid": 54267,
     "guard_pid": 54265,
     "candidates": 8
@@ -2017,14 +2027,14 @@
       "open": 0
     },
     "sniper": {
-      "trades": 1,
-      "wins": 1,
+      "trades": 2,
+      "wins": 2,
       "win_rate": 1.0,
-      "pnl_sol": 0.021746,
-      "expectancy_pct": 111.3,
-      "lcb_pct": null,
-      "today_pnl_sol": 0.021746,
-      "open": 1
+      "pnl_sol": 0.032307,
+      "expectancy_pct": 82.67,
+      "lcb_pct": 54.05,
+      "today_pnl_sol": 0.032307,
+      "open": 0
     },
     "scalper": {
       "trades": 0,
@@ -2036,8 +2046,8 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.085754,
-    "exposure_sol": 0.019539
+    "cap_sol": 0.085086,
+    "exposure_sol": 0
   },
   "sleeve_warnings": {}
 }
