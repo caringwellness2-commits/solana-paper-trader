@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:27:56Z",
+  "updated_at": "2026-11-28T22:28:46Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,26 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T14:13:14Z",
-      "equity": 0.385352
-    },
-    {
-      "t": "2026-11-28T14:13:24Z",
-      "equity": 0.385352
-    },
-    {
-      "t": "2026-11-28T14:13:34Z",
-      "equity": 0.385352
-    },
-    {
-      "t": "2026-11-28T14:13:44Z",
-      "equity": 0.384318
-    },
-    {
-      "t": "2026-11-28T14:13:54Z",
-      "equity": 0.384318
-    },
     {
       "t": "2026-11-28T14:14:04Z",
       "equity": 0.385641
@@ -4277,6 +4257,26 @@
     {
       "t": "2026-11-28T22:27:56Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:28:06Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:28:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:28:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:28:36Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:28:46Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4485,11 +4485,11 @@
       "msg": "SELL [sniper] ALYA: liquidity drained 48% since entry (rug risk). Proceeds 0.0077 SOL vs cost 0.0350 (P&L -0.0273 SOL) at live price 1.761e-07 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T22:27:56Z",
+      "t": "2026-11-28T22:28:46Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T22:27:56Z",
+      "t": "2026-11-28T22:28:46Z",
       "msg": "No new entry: no entry signal among 4 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4531,7 +4531,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:27:56Z",
+    "t": "2026-11-28T22:28:46Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 4
@@ -5122,7 +5122,7 @@
       }
     },
     "version": 2,
-    "updated_at": "2026-11-28T22:27:46Z",
+    "updated_at": "2026-11-28T22:28:46Z",
     "promotion_rule": "Promote to the main portfolio only after >= 30 live closed trades with the 95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's and win rate at least main's.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -5571,18 +5571,18 @@
     "sizing": "Default 30% of sleeve equity per trade, max 3 open, min 0.03 SOL (exceptions shown per sleeve)",
     "data_source": "GeckoTerminal (shared ~24 req/min budget; open positions refreshed every ~20 s, data may lag up to ~60 s from GeckoTerminal's cache)",
     "gt_budget": {
-      "calls_last_60s": 8,
+      "calls_last_60s": 2,
       "budget_per_min": 24,
-      "total_calls": 8,
-      "http_429": 2,
+      "total_calls": 10,
+      "http_429": 4,
       "refused_by_priority": {},
       "calls_by_bot": {
         "recorder": 3,
         "scout": 2,
-        "sniper": 2,
-        "trader": 1
+        "sniper": 3,
+        "trader": 2
       },
-      "backoff_s": 10
+      "backoff_s": 70
     }
   }
 }
