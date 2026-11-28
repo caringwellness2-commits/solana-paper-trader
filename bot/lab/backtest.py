@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Strategy-lab backtester. REAL data only:
-  SNAP  = our own recorded DexScreener snapshots (data/snapshots-*), with liquidity + txn flow
+  SNAP  = our own recorded live snapshots (data/snapshots-*; source field "src"), with liquidity + txn flow
   OHLCV = GeckoTerminal 1-minute candles pulled by lab/fetch_history.py (price + volume only;
           liquidity = our recorded median for that pool if we recorded it, else the pool's current
           reserve - an approximation, labelled)
@@ -241,7 +241,7 @@ def main():
            "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions; exits at bar close",
            "sol_usd_median": solusd,
            "datasets": {}}
-    out["datasets"]["SNAP"] = {"desc": "our DexScreener snapshots (liquidity + txn flow)", "series": len(snap),
+    out["datasets"]["SNAP"] = {"desc": "our recorded live snapshots (liquidity + txn flow)", "series": len(snap),
                                "results": run_dataset("SNAP", snap, solusd, True, rules)}
     out["datasets"]["OHLCV"] = {"desc": "GeckoTerminal 1m candles (no flow; liquidity = recorded median or current reserve)",
                                 "series": len(ohl), "liq_from_current_reserve": sum(1 for s in ohl if s["liq_is_current"]),

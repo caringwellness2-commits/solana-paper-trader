@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paper Trader: FAKE MONEY ONLY. Sole writer of state.json.
-No wallet, no keys, no exchange, no real orders. Live DexScreener prices at decision time;
+No wallet, no keys, no exchange, no real orders. Live GeckoTerminal prices at decision time;
 if they can't be fetched the cycle (or that position) is skipped, never guessed.
 
 Rules: strategy_lib.py ("flow-survivor"), parameters from strategy.json when the tuner has
@@ -17,8 +17,8 @@ import chart, social
 
 SERIES = os.path.join(BASE, "data", "series.json")
 OHLCV_CACHE = os.path.join(BASE, "logs", "ohlcv_cache.json")
-_gt_budget = [2]   # GeckoTerminal OHLCV calls per trader run (fallback only; ~30 req/min public limit)
-soc_budget = [2]   # social network checks per trader run (cached 30 min per token)
+_gt_budget = [1]   # GeckoTerminal OHLCV calls per trader run (fallback only; shared ~24 req/min budget)
+soc_budget = [1]   # social network checks per trader run (cached 30 min per token)
 
 
 def EXIT_PLAN(P):
@@ -38,24 +38,14 @@ def chart_for(mint, pair_address):
     pts = _series.get(mint) or []
     if len(pts) >= 25:
         return chart.features([x[1] for x in pts], [x[2] for x in pts])
-    cache = read_json(OHLCV_CACHE, {}) or {}
-    c = cache.get(pair_address)
-    if not (c and time.time() - c["ts"] < 90):
-        if _gt_budget[0] <= 0:
-            return None
-        _gt_budget[0] -= 1
-        try:
-            from common import get_json
-            d = get_json(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pair_address}/ohlcv/minute?aggregate=1&limit=60",
-                         timeout=8, retries=1)
-            bars = sorted((d.get("data") or {}).get("attributes", {}).get("ohlcv_list") or [])
-            c = {"ts": time.time(), "bars": bars}
-            cache = {k: v for k, v in cache.items() if time.time() - v["ts"] < 600}
-            cache[pair_address] = c
-            atomic_write_json(OHLCV_CACHE, cache)
-        except Exception:
-            return None
-    bars = c["bars"]
+    if _gt_budget[0] <= 0:
+        return None
+    _gt_budget[0] -= 1
+    try:  # GeckoTerminal 1-min OHLCV (shared budget, priority 2, cached 90 s)
+        import gt
+        bars = sorted(gt.ohlcv_minute(pair_address, limit=60, prio=2, who="trader"))
+    except Exception:
+        return None
     return chart.features([b[4] for b in bars], [b[5] for b in bars]) if bars else None
 
 STATE = os.path.join(BASE, "state.json")
@@ -126,22 +116,26 @@ def main():
     cool = {p["mint"] for p in st["open_positions"]} | {
         c["mint"] for c in st["closed_trades"]
         if (now - parse_iso(c["closed_at"])).total_seconds() < P["cooldown_min"] * 60}
-    need = [p["pair_address"] for p in st["open_positions"]] + \
-           [x["pair_address"] for x in snip_sigs if x["mint"] not in cool][:5] + \
-           [c["pair_address"] for c in cands if c["mint"] not in cool][:25]
-    with ThreadPoolExecutor(2) as ex:
-        f_sol = ex.submit(sol_usd)
-        f_pairs = ex.submit(pairs_by_addresses, need) if need else None
+    # GeckoTerminal (shared ~24 req/min budget): open positions first (priority 0, refreshed when
+    # older than 20 s), then entry candidates (priority 1, reuse pools other bots fetched < 45 s ago)
+    pos_need = [p["pair_address"] for p in st["open_positions"]]
+    ent_need = [x["pair_address"] for x in snip_sigs if x["mint"] not in cool][:5] + \
+               [c["pair_address"] for c in cands if c["mint"] not in cool][:25]
     live = {}
-    if f_pairs is not None:
+    if pos_need:
         try:
-            live = f_pairs.result()
+            live.update(pairs_by_addresses(pos_need, max_age=20, prio=0))
         except Exception as e:
-            flog(f"batch pair fetch failed: {e}")
+            flog(f"position price fetch skipped: {e}")
+    if ent_need:
+        try:
+            live.update(pairs_by_addresses(ent_need, max_age=45, prio=1, max_calls=1))
+        except Exception as e:
+            flog(f"candidate price fetch skipped: {e}")
     try:
-        solusd = f_sol.result()
+        solusd = sol_usd()
     except Exception as e:
-        L(f"Skipped cycle: live SOL/USD price unavailable from DexScreener ({str(e)[:80]}).")
+        L(f"Skipped cycle: live SOL/USD price unavailable from GeckoTerminal ({str(e)[:80]}).")
         return finish(st, msgs, save_curve=False)
 
     # ---- manage open positions

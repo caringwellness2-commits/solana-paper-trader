@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Scout: finds Solana tokens and overwrites candidates.json. NEVER trades.
-PAPER project only. Live public data only (DexScreener + RugCheck).
+PAPER project only. Live public data only (GeckoTerminal + RugCheck).
 
 Universe + safety filters come from strategy_lib (strategy "flow-survivor"; see that file):
   pair age within [age_min_minutes, age_max_minutes]; liquidity >= liquidity_min_usd;
@@ -11,8 +11,9 @@ The entry signal (5m flow/momentum) is evaluated by trader.py on live data.
 """
 import math, os, sys, time, json, traceback, threading
 from concurrent.futures import ThreadPoolExecutor
-from common import (BASE, DEX, RUG, WSOL, STABLES, get_json, atomic_write_json, iso, now_utc,
+from common import (BASE, RUG, WSOL, STABLES, get_json, atomic_write_json, read_json, iso, now_utc,
                     sol_usd, tokens_pairs, price_sol_of)
+import gt
 from strategy_lib import load_params
 
 OUT = os.path.join(BASE, "candidates.json")
@@ -22,7 +23,6 @@ RC_TTL = 600  # seconds: reuse a RugCheck report for 10 min to respect its rate 
 MAX_RC_CALLS = 12  # per run (scout every 30 s; reports cached 10 min; ~24 calls/min max)
 RC_WORKERS = 2  # parallel RugCheck requests
 
-SEARCH_TERMS = ["pump", "solana", "SOL", "pumpswap", "raydium", "meteora", "bonk", "meme", "WSOL"]
 
 
 def log(msg):
@@ -39,55 +39,42 @@ def lin(x, x0, x1, y0, y1):
     return y0 + t * (y1 - y0)
 
 
-GT = "https://api.geckoterminal.com/api/v2"  # free public API, no key (~30 req/min)
-GT_LISTS = ["trending_pools?page=1", "new_pools?page=1", "pools?page=1&sort=h24_volume_usd_desc"]
-PROFILE_EPS = ["/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1",
-               "/community-takeovers/latest/v1"]
+# GeckoTerminal discovery lists, ONE per scout run (rotating) to respect the shared ~24 req/min
+# budget. Each list returns full pool data (price, liquidity, volume, txns) that is cached for
+# every bot. Discovered mints accumulate in data/universe.json for 2 h (recorder uses it too).
+GT_LISTS = [("/networks/solana/trending_pools", {"page": 1}), ("/networks/solana/new_pools", {"page": 1}),
+            ("/networks/solana/pools", {"page": 1, "sort": "h24_volume_usd_desc"}),
+            ("/networks/solana/dexes/pumpswap/pools", {"page": 1, "sort": "h24_volume_usd_desc"}),
+            ("/networks/solana/trending_pools", {"page": 2}),
+            ("/networks/solana/pools", {"page": 1, "sort": "h24_tx_count_desc"})]
+UNIVERSE = os.path.join(BASE, "data", "universe.json")
+ROT = os.path.join(BASE, "logs", "scout_rotation.json")
 
 
 def discover_mints():
-    """All 7 discovery calls in parallel. At one scout run per minute this is 4 req/min on the
-    60/min profile/boost endpoints; searches + batch lookups ~15-25 req/min on the 300/min endpoints."""
-    mints, errors = [], []
-    urls = [("ep", ep, DEX + ep) for ep in PROFILE_EPS] + \
-           [("q", q, f"{DEX}/latest/dex/search?q={q}") for q in SEARCH_TERMS] + \
-           [("gt", g, f"{GT}/networks/solana/{g}") for g in GT_LISTS]
-
-    def fetch(u):
-        try:
-            return u, get_json(u[2]), None
-        except Exception as e:
-            return u, None, e
-    with ThreadPoolExecutor(len(urls)) as ex:
-        results = list(ex.map(fetch, urls))
-    for (kind, name, _), data, err in results:
-        if err:
-            errors.append(f"{name}: {err}"); continue
-        if kind == "ep":
-            for it in data or []:
-                if it.get("chainId") == "solana" and it.get("tokenAddress"):
-                    mints.append(it["tokenAddress"])
-        elif kind == "gt":
-            for pool in (data or {}).get("data") or []:
-                bid = (((pool.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id", "")
-                if bid.startswith("solana_"):
-                    mints.append(bid[len("solana_"):])
-        else:
-            for p in (data or {}).get("pairs") or []:
-                if p.get("chainId") == "solana":
-                    mints.append(p["baseToken"]["address"])
-    seen, uniq = set(), []
-    for m in mints:
-        if m not in seen and m != WSOL and m not in STABLES:
-            seen.add(m)
-            uniq.append(m)
-    return uniq, errors
+    """Fetch the next GeckoTerminal list in the rotation; return (all mints seen in 2 h, errors)."""
+    errors = []
+    k = (read_json(ROT, {}) or {}).get("i", 0) % len(GT_LISTS)
+    atomic_write_json(ROT, {"i": k + 1})
+    path, params = GT_LISTS[k]
+    uni = read_json(UNIVERSE, {}) or {}
+    now = time.time()
+    try:
+        for p in gt.list_pools(path, params, prio=2, who="scout", ttl=55):
+            m = p["baseToken"]["address"]
+            if m and m != WSOL and m not in STABLES:
+                uni[m] = now
+    except Exception as e:
+        errors.append(f"{path}: {str(e)[:120]}")
+    uni = {m: t for m, t in uni.items() if now - t < 2 * 3600}
+    atomic_write_json(UNIVERSE, uni)
+    return sorted(uni, key=lambda m: -uni[m]), errors
 
 
 def best_pairs(mints):
     """Deepest-liquidity Solana pair per mint where the mint is the BASE token."""
     best = {}
-    for p in tokens_pairs(mints):
+    for p in tokens_pairs(mints, max_age=120, prio=2, max_calls=2):
         if p.get("chainId") != "solana":
             continue
         m = p["baseToken"]["address"]
@@ -154,7 +141,7 @@ def main():
     for e in errs:
         log(f"discovery warning: {e}")
     if not mints:
-        log("SKIP cycle: DexScreener discovery returned nothing; candidates.json left unchanged")
+        log("SKIP cycle: GeckoTerminal discovery returned nothing; candidates.json left unchanged")
         return 0
     try:
         pairs = best_pairs(mints)

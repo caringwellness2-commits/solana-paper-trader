@@ -38,7 +38,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
   <h1>Solana Meme Coin Paper Trader</h1>
   <div><span id="badge" class="badge stale">Loading…</span> <button id="theme" title="Toggle light/dark">◐ Theme</button></div>
 </header>
-<div class="banner">PAPER TRADING: simulated portfolio, fake money, live public market prices (DexScreener / RugCheck). No real trades. Not financial advice.</div>
+<div class="banner">PAPER TRADING: simulated portfolio, fake money, live public market data (GeckoTerminal prices/liquidity/volume, RugCheck safety, pump.fun new coins). No real trades. Not financial advice.</div>
 
 <div class="card">
   <div class="mut">Portfolio value</div>
@@ -155,7 +155,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
       $('lab').innerHTML=rows.map(function(r){var x=r.stats||{};
         var warn=(x.win_rate>=0.6&&x.avg_pnl_pct<0)?' <span class="dn" title="high win rate but negative average: small wins, big losses">⚠</span>':'';
         return '<tr><td><b>'+esc(r.name)+'</b>'+(x.promotion_eligible?' <span class="up">promotable</span>':'')+'<div class="mut" style="white-space:normal;max-width:320px;font-size:11px">'+esc(r.desc)+'</div></td><td class="mut">'+esc(r.exit_label)+'</td><td>'+(x.trades||0)+'</td><td>'+(x.win_rate==null?'–':Math.round(x.win_rate*100)+'%')+warn+'</td><td class="'+cls(x.avg_pnl_pct)+'">'+(x.avg_pnl_pct==null?'–':sg(x.avg_pnl_pct,1)+'%')+'</td><td class="'+cls(x.total_pnl_sol)+'">'+sg(x.total_pnl_sol)+' SOL</td><td>'+f(x.equity)+'</td><td>'+f(x.max_dd_pct,1)+'%</td><td>'+(x.open||0)+'</td><td class="mut">'+esc(x.confidence)+(x.lcb95_pct!=null?' (95% low '+sg(x.lcb95_pct,1)+'%)':'')+'</td></tr>'}).join('');
-      $('labnote').innerHTML=esc(lab.sizing||'')+'. '+esc(lab.promotion_rule||'')+' Updated '+esc(tl(lab.updated_at))+'.';
+      var gb=lab.gt_budget;$('labnote').innerHTML=esc(lab.sizing||'')+'. '+esc(lab.promotion_rule||'')+' Data: '+esc(lab.data_source||'')+(gb?' · GeckoTerminal calls last 60 s: '+gb.calls_last_60s+'/'+gb.budget_per_min+', HTTP 429s: '+gb.http_429:'')+'. Updated '+esc(tl(lab.updated_at))+'.';
       var bt=lab.backtest;
       if(bt){$('btnote').textContent=bt.label+' · '+bt.cost_model+' · generated '+tl(bt.generated_utc);
         $('bt').innerHTML=bt.rows.map(function(r){return '<tr><td>'+esc(r.dataset)+'</td><td><b>'+esc(r.rule)+'</b></td><td>'+r.signals+'</td><td class="mut">'+esc(r.exit)+'</td><td>'+r.test.n+'</td><td>'+Math.round(r.test.win_rate*100)+'%</td><td class="'+cls(r.test.mean_pct)+'">'+sg(r.test.mean_pct,1)+'%</td><td>'+r.wf.n+'</td><td>'+Math.round(r.wf.win_rate*100)+'%</td><td class="'+cls(r.wf.mean_pct)+'">'+sg(r.wf.mean_pct,1)+'%</td><td class="'+cls(r.wf.lcb95_mean_pct)+'">'+(r.wf.lcb95_mean_pct==null?'–':sg(r.wf.lcb95_mean_pct,1)+'%')+'</td></tr>'}).join('');}

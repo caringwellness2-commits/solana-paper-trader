@@ -3,7 +3,8 @@
 separate from the main portfolio, trading one candidate strategy on LIVE public data so we collect
 out-of-sample results fast. Same honest cost model as the main portfolio (strategy_lib.buy_fill /
 sell_value: slippage max(1,100*usd/liq) cap 100, 1% fee, 0.002 SOL per side). Fills use a fresh
-DexScreener price fetched in this run; if live data is unavailable the cycle is skipped.
+GeckoTerminal price (open positions refreshed when older than 20 s at top priority; entries use a
+pool snapshot no older than 60 s); if live data is unavailable the cycle is skipped.
 Writes data/lab_state.json; trader.py embeds it into state.json["lab"] for the site. Never pauses."""
 import json, math, os, random, sys, time, traceback
 from common import BASE, iso, read_json, atomic_write_json, sol_usd, pairs_by_addresses, price_sol_of
@@ -20,6 +21,7 @@ START = 0.5
 SIZE_FRAC, MAX_OPEN, MIN_POS = 0.30, 3, 0.03
 COOLDOWN_S = 15 * 60
 PROMOTE_MIN_TRADES = 30
+LAB_VERSION = 2  # v2: GeckoTerminal data, 13 sleeves
 
 # Sleeves under live test. "bt" = which backtest picked the exit (see lab/backtest_results.json).
 SLEEVES = json.load(open(os.path.join(BASE, "lab_sleeves.json")))
@@ -44,7 +46,7 @@ def sniper_rule(name, r):
 
 
 def new_ledger(s):
-    return {"name": s["name"], "desc": s["desc"], "exit": s["exit"], "exit_label": L.exit_label(s["exit"]),
+    return {"name": s["name"], "desc": s["desc"], "sizing": f"{int(s.get('size_frac', SIZE_FRAC)*100)}% x max {s.get('max_open', MAX_OPEN)}", "exit": s["exit"], "exit_label": L.exit_label(s["exit"]),
             "kind": s["kind"], "cash": START, "equity": START, "positions": [], "recent": [],
             "n": 0, "wins": 0, "sum": 0.0, "sumsq": 0.0, "pnl_sol": 0.0, "peak_eq": START, "max_dd_pct": 0.0,
             "started_at": iso(), "last_entry": {}, "backtest": s.get("backtest")}
@@ -56,12 +58,13 @@ def load():
     pub = st.get("lab")
     if pub and (not lab or (pub.get("updated_at") or "") > (lab.get("updated_at") or "")):
         lab = pub  # restore from the published state (survives Actions run hand-offs)
-    lab = lab or {"sleeves": {}}
+    if not lab or lab.get("version") != LAB_VERSION:
+        lab = {"sleeves": {}, "version": LAB_VERSION}  # new lab version: fresh shadow ledgers (main portfolio untouched)
     for s in SLEEVES:
         if s["name"] not in lab["sleeves"]:
             lab["sleeves"][s["name"]] = new_ledger(s)
         else:
-            lab["sleeves"][s["name"]].update({"desc": s["desc"], "exit": s["exit"], "exit_label": L.exit_label(s["exit"]),
+            lab["sleeves"][s["name"]].update({"sizing": f"{int(s.get('size_frac', SIZE_FRAC)*100)}% x max {s.get('max_open', MAX_OPEN)}", "desc": s["desc"], "exit": s["exit"], "exit_label": L.exit_label(s["exit"]),
                                               "kind": s["kind"], "backtest": s.get("backtest")})
     lab["sleeves"] = {k: v for k, v in lab["sleeves"].items() if k in {s["name"] for s in SLEEVES}}
     return lab, st
@@ -123,7 +126,7 @@ def main():
     want = {}  # sleeve -> [(mint, pair, why)]
     for s in SLEEVES:
         sl = lab["sleeves"][s["name"]]
-        if len(sl["positions"]) >= MAX_OPEN:
+        if len(sl["positions"]) >= s.get("max_open", MAX_OPEN):
             continue
         held = {p["mint"] for p in sl["positions"]}
         cands = []
@@ -150,23 +153,29 @@ def main():
                     cands.append((m, lt["pair"], f"r5 {100*(f['r5'] or 0):+.1f}%, r15 {100*(f['r15'] or 0):+.1f}%, vol x{f['vr']:.1f}, {100*f['dd60']:+.0f}% vs 60m high"))
         cands = [c for c in cands if now - sl["last_entry"].get(c[0], 0) >= COOLDOWN_S]
         if cands:
-            want[s["name"]] = cands[:MAX_OPEN - len(sl["positions"])]
-    # 2) live prices for open positions + candidates (one DexScreener batch per 30 pairs)
-    addrs = {p["pair"] for sl in lab["sleeves"].values() for p in sl["positions"]}
-    addrs |= {c[1] for cs in want.values() for c in cs}
-    live = {}
-    if addrs:
+            want[s["name"]] = cands[:s.get("max_open", MAX_OPEN) - len(sl["positions"])]
+    # 2) live GeckoTerminal prices: open positions first (priority 0), then entry candidates (priority 1)
+    pos_addrs = list({p["pair"] for sl in lab["sleeves"].values() for p in sl["positions"]})
+    cand_addrs = list({c[1] for cs in want.values() for c in cs} - set(pos_addrs))
+    live, raw = {}, {}
+    solusd = None
+    if pos_addrs or cand_addrs:
         try:
             solusd = sol_usd()
-            for p in pairs_by_addresses(list(addrs)).values():
-                ps = price_sol_of(p, solusd)
-                if ps:
-                    live[p["pairAddress"]] = (ps, (p.get("liquidity") or {}).get("usd") or 0)
+            if pos_addrs:
+                raw.update(pairs_by_addresses(pos_addrs, max_age=20, prio=0))
         except Exception as e:
             log(f"SKIP cycle: live prices unavailable ({str(e)[:120]})")
             return 0
-    else:
-        solusd = None
+        if cand_addrs:
+            try:
+                raw.update(pairs_by_addresses(cand_addrs, max_age=60, prio=1, max_calls=1))
+            except Exception as e:
+                log(f"entries skipped: candidate prices unavailable ({str(e)[:120]})")
+        for p in raw.values():
+            ps = price_sol_of(p, solusd)
+            if ps:
+                live[p["pairAddress"]] = (ps, (p.get("liquidity") or {}).get("usd") or 0)
     msgs = []
     # 3) exits
     for name, sl in lab["sleeves"].items():
@@ -194,15 +203,17 @@ def main():
             msgs.append(f"{name} SELL {p['symbol']} {pct:+.1f}% ({why})")
         sl["positions"] = keep
     # 4) entries at the fresh live price
+    cfg = {s["name"]: s for s in SLEEVES}
     for name, cands in want.items():
         sl = lab["sleeves"][name]
+        mo, fr = cfg[name].get("max_open", MAX_OPEN), cfg[name].get("size_frac", SIZE_FRAC)
         for mint, pair, why in cands:
             lv = live.get(pair)
-            if not lv or len(sl["positions"]) >= MAX_OPEN:
+            if not lv or len(sl["positions"]) >= mo:
                 continue
             price, liq = lv
             eq = sl["cash"] + sum(p.get("value", p["cost"]) for p in sl["positions"])
-            size = min(sl["cash"], max(MIN_POS, eq * SIZE_FRAC))
+            size = min(sl["cash"], max(MIN_POS, eq * fr))
             if size < MIN_POS or liq <= 0:
                 continue
             qty, sp = buy_fill(size, price, solusd, liq)
@@ -243,7 +254,13 @@ def main():
                                  "hiwin_test": {k: r["high_winrate_test"].get(k) for k in ("n", "win_rate", "mean_pct", "avg_win_pct", "avg_loss_pct")}})
         lab["backtest"] = {"label": bt["label"], "generated_utc": bt["generated_utc"], "cost_model": bt["cost_model"],
                            "series": {ds: d["series"] for ds, d in bt["datasets"].items()}, "rows": rows}
-    lab["sizing"] = f"{int(SIZE_FRAC*100)}% of sleeve equity per trade, max {MAX_OPEN} open, min {MIN_POS} SOL"
+    lab["sizing"] = f"Default {int(SIZE_FRAC*100)}% of sleeve equity per trade, max {MAX_OPEN} open, min {MIN_POS} SOL (exceptions shown per sleeve)"
+    lab["data_source"] = "GeckoTerminal (shared ~24 req/min budget; open positions refreshed every ~20 s, data may lag up to ~60 s from GeckoTerminal's cache)"
+    try:
+        import gt
+        lab["gt_budget"] = gt.budget_status()
+    except Exception:
+        pass
     atomic_write_json(LAB, lab)
     for m in msgs:
         log(m)

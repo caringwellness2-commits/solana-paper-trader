@@ -13,7 +13,25 @@
    ]
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "OHLCV best-on-train exit; walk-forward avg +6.4% (n=65) but 95% low < 0"
+  "backtest": "BACKTEST best: walk-forward 49% win, avg +9.4%, n=80 (95% low -0.4%)"
+ },
+ {
+  "name": "dip_reclaim_big_xl",
+  "entry": "dip_reclaim",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -40,
+   "time": 90,
+   "trail": [
+    15,
+    0.35
+   ]
+  },
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+  "backtest": "same rule, one 90%-of-ledger position (lower fixed-cost share): BACKTEST at 0.45 SOL walk-forward 54% win, avg +11.3%, n=80 (95% low +1.4%)",
+  "size_frac": 0.9,
+  "max_open": 1
  },
  {
   "name": "dip_reclaim_tight",
@@ -26,7 +44,33 @@
    "trail": null
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "OHLCV high-win-rate exit: test 89% win (n=27), avg +0.9%, avg loss -27% (fragile)"
+  "backtest": "BACKTEST high-win-rate exit: test 88% win (n=33) but avg only +0.7%; avg win +4.2% vs avg loss -24.7% (fragile)"
+ },
+ {
+  "name": "dip_deep_bounce",
+  "entry": "dip_deep_bounce",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -40,
+   "time": 10,
+   "trail": null
+  },
+  "desc": "mean reversion: -35% in 30m then a +2% green minute",
+  "backtest": "BACKTEST: walk-forward 57% win, avg +6.5%, n=21 (tiny sample)"
+ },
+ {
+  "name": "mom15_hl",
+  "entry": "mom15_hl",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "momentum: +15% in 15m, +3% in 5m, higher lows",
+  "backtest": "BACKTEST: walk-forward 36% win, avg -0.4%, n=171"
  },
  {
   "name": "brk60_tight",
@@ -39,46 +83,23 @@
    "trail": null
   },
   "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "OHLCV high-win-rate exit: test 71% win (n=59) but avg -1.0% (negative expectancy)"
+  "backtest": "BACKTEST high-win-rate exit: test 67% win (n=85) but avg -2.5% (negative expectancy: small wins, big losses)"
  },
  {
   "name": "brk60_strong",
   "entry": "brk60_strong",
   "kind": "series",
   "exit": {
-   "tp": 8,
-   "sl": -25,
-   "time": 30,
-   "trail": null
-  },
-  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "OHLCV best-on-train exit: test 54% win (n=59), avg -2.6%"
- },
- {
-  "name": "vol_spike",
-  "entry": "vol_spike",
-  "kind": "series",
-  "exit": {
-   "tp": 12,
+   "tp": 100,
    "sl": -40,
    "time": 90,
-   "trail": null
+   "trail": [
+    15,
+    0.35
+   ]
   },
-  "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
-  "backtest": "OHLCV: walk-forward 24% win, avg -4.6% (n=602)"
- },
- {
-  "name": "quiet_breakout",
-  "entry": "quiet_breakout",
-  "kind": "series",
-  "exit": {
-   "tp": 35,
-   "sl": -25,
-   "time": 90,
-   "trail": null
-  },
-  "desc": "breakout from a tight 30-min range (<10%) on 2x volume",
-  "backtest": "OHLCV: walk-forward 20% win, avg -4.4% (n=514)"
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
+  "backtest": "BACKTEST: walk-forward 33% win, avg -2.9%, n=210"
  },
  {
   "name": "trend_pullback",
@@ -91,7 +112,20 @@
    "trail": null
   },
   "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
-  "backtest": "OHLCV: walk-forward 40% win, avg -4.6% (n=58)"
+  "backtest": "BACKTEST: walk-forward 26% win, avg -2.3%, n=87"
+ },
+ {
+  "name": "vol_spike",
+  "entry": "vol_spike",
+  "kind": "series",
+  "exit": {
+   "tp": 12,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
+  "backtest": "BACKTEST: walk-forward 12% win, avg -6.0%, n=2097"
  },
  {
   "name": "flow_buyers",
@@ -104,7 +138,7 @@
    "trail": null
   },
   "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
-  "backtest": "SNAP only (needs txn flow): walk-forward 10% win, avg -7.5% (n=51)"
+  "backtest": "BACKTEST (own snapshots only): walk-forward 10% win, avg -7.5%, n=51"
  },
  {
   "name": "snipe_loose",
@@ -143,12 +177,9 @@
    "tp": 35,
    "sl": -40,
    "time": 90,
-   "trail": [
-    15,
-    0.35
-   ]
+   "trail": null
   },
-  "desc": "CONTROL: a random liquid token every 30 min, same exits as a real strategy (measures pure cost drag)",
-  "backtest": "OHLCV control: walk-forward 22% win, avg -5.4% (n=1893)"
+  "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
+  "backtest": "BACKTEST control: walk-forward 11% win, avg -6.0%, n=5920"
  }
 ]

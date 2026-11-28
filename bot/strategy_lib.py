@@ -93,7 +93,7 @@ def sell_value(qty, price_sol, solusd, liq_usd):
 
 
 def snap_fields(pair):
-    """Normalise a DexScreener pair into the fields the strategy uses."""
+    """Normalise a (GeckoTerminal) pair into the fields the strategy uses."""
     v = pair.get("volume") or {}
     tx = pair.get("txns") or {}
     pc = pair.get("priceChange") or {}

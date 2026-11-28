@@ -1,10 +1,10 @@
 """Shared helpers for the PAPER-trading bots. No wallets, no keys, no real trades.
-Data sources: DexScreener public API and RugCheck public API only."""
+Data sources: GeckoTerminal public API (prices, liquidity, volume, txns, pools; see gt.py),
+RugCheck public API, pump.fun public API."""
 import json, os, time, tempfile, datetime
 import requests
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DEX = "https://api.dexscreener.com"
 RUG = "https://api.rugcheck.xyz"
 WSOL = "So11111111111111111111111111111111111111112"
 STABLES = {"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",  # USDC
@@ -65,57 +65,35 @@ def read_json(path, default=None):
         return default
 
 
+import sys as _sys
+import gt as _gt
+_WHO = os.path.basename(_sys.argv[0] or "?").replace(".py", "")
+
+
 def sol_usd():
-    """Live SOL/USD from DexScreener: deepest Solana WSOL/USDC-or-USDT pair."""
-    pairs = get_json(f"{DEX}/token-pairs/v1/solana/{WSOL}")
-    best = None
-    for p in pairs or []:
-        if p.get("chainId") != "solana":
-            continue
-        if p["baseToken"]["address"] == WSOL and p["quoteToken"]["address"] in STABLES:
-            liq = (p.get("liquidity") or {}).get("usd") or 0
-            if best is None or liq > best[0]:
-                best = (liq, float(p["priceUsd"]))
-    if not best or best[1] <= 0:
-        raise RuntimeError("no live SOL/USD pair from DexScreener")
-    return best[1]
+    """Live SOL/USD from GeckoTerminal (shared cache first)."""
+    return _gt.sol_usd(who=_WHO)
 
 
-def tokens_pairs(mints):
-    """Batch pair lookup: /tokens/v1/solana/{up to 30 comma-separated mints}."""
-    from concurrent.futures import ThreadPoolExecutor
-    mints = list(mints)
-    chunks = [",".join(mints[i:i + 30]) for i in range(0, len(mints), 30)]
-    out = []
-    with ThreadPoolExecutor(4) as ex:
-        for res in ex.map(lambda c: get_json(f"{DEX}/tokens/v1/solana/{c}") or [], chunks):
-            out.extend(res)
-    return out
+def tokens_pairs(mints, max_age=60, prio=2, max_calls=3):
+    """Deepest pool per mint (mint = base token) from GeckoTerminal /tokens/multi (30 per call)."""
+    return list(_gt.tokens_best_pairs(mints, max_age=max_age, prio=prio, who=_WHO, max_calls=max_calls).values())
 
 
-def pair_by_address(pair_address):
-    d = get_json(f"{DEX}/latest/dex/pairs/solana/{pair_address}")
-    pairs = (d or {}).get("pairs") or []
-    return pairs[0] if pairs else None
+def pair_by_address(pair_address, max_age=20, prio=1):
+    return _gt.pools_multi([pair_address], max_age=max_age, prio=prio, who=_WHO).get(pair_address)
+
+
+def pairs_by_addresses(addrs, max_age=20, prio=1, max_calls=4):
+    """{pairAddress: pair} from GeckoTerminal /pools/multi (30 per call) + shared cache."""
+    return _gt.pools_multi(addrs, max_age=max_age, prio=prio, who=_WHO, max_calls=max_calls)
 
 
 def price_sol_of(pair, solusd):
-    """price_sol: priceNative when quote is SOL, else priceUsd / live SOL/USD."""
-    if pair["quoteToken"]["address"] == WSOL and pair.get("priceNative"):
+    """price in SOL: GeckoTerminal's native-currency price (SOL on Solana), else priceUsd / SOL/USD."""
+    if pair.get("priceNative"):
         return float(pair["priceNative"])
     pu = pair.get("priceUsd")
-    if not pu:
+    if not pu or not solusd:
         return None
     return float(pu) / solusd
-
-
-def pairs_by_addresses(addrs):
-    """Batch live pair lookup: /latest/dex/pairs/solana/{up to 30 comma-separated pair addresses}.
-    Returns {pairAddress: pair}."""
-    out = {}
-    addrs = [a for a in dict.fromkeys(addrs) if a]
-    for i in range(0, len(addrs), 30):
-        d = get_json(f"{DEX}/latest/dex/pairs/solana/{','.join(addrs[i:i + 30])}", sleep=0)
-        for p in (d or {}).get("pairs") or []:
-            out[p["pairAddress"]] = p
-    return out

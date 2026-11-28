@@ -95,3 +95,41 @@ Honest takeaway: published evidence says short-term meme coin strategies rarely 
   Push was REJECTED: PAT lacks the Workflows permission. After adding it run ./push_workflow.sh — it pushes the
   workflow, dispatches, waits for a run in progress, then touches MOVED_TO_ACTIONS and stops the box.
 - Box fallback (only if Actions is down): rm MOVED_TO_ACTIONS; ./start.sh   (or FORCE_BOX=1 ./start.sh)
+
+## 2026-11-29 06:03 AM Manila — Actions is live
+- Workflow pushed: commit a068ee002d on main (`.github/workflows/paper-trader.yml`).
+- First run (workflow_dispatch): https://github.com/caringwellness2-commits/solana-paper-trader/actions/runs/46194184079
+  started 2026-11-28T21:57:25Z (5:57:25 AM Manila time). Author of state.json commits is github-actions[bot].
+- Box workers stopped; `/workspace/paper-trader/MOVED_TO_ACTIONS` blocks `./start.sh`.
+  Fallback only if Actions is down: `cd /workspace/paper-trader && FORCE_BOX=1 ./start.sh` (or `rm MOVED_TO_ACTIONS && ./start.sh`).
+- After adding the Workflows permission, `./push_workflow.sh` was run once and succeeded (dispatch HTTP 204).
+- Self-chain: the job's final step is `gh workflow run paper-trader.yml --ref main` with the in-workflow GITHUB_TOKEN and `permissions: actions: write`.
+  Official docs (2022-09-08 changelog and "Triggering a workflow from a workflow") say workflow_dispatch from GITHUB_TOKEN always starts a run.
+  Cron `*/5` is the fallback if that step fails (`|| true`). Concurrency group `paper-trader` keeps one running + at most one queued.
+- Pages: live site stays in sync (~40s–2 min lag). Each state commit currently kicks off a twin Pages build (one errors instantly, one succeeds). The site still advances; no action required unless lag grows past a few minutes.
+
+## 2026-11-29 ~06:30 AM Manila — data source switched to GeckoTerminal; strategy lab live
+DexScreener has been REMOVED from all code (user decision). Data now:
+- GeckoTerminal public API (gt.py) for prices (native SOL price), liquidity (reserve_in_usd), volume
+  and txn counts (m5/m15/m30/h1/h6/h24), price change, pool age, trending/new/top pools, token info
+  (websites, X/Telegram handles, description, holder count) and 1-minute OHLCV.
+- pump.fun public API: new-coin detection + metadata links. RugCheck: safety. Website checks unchanged.
+- One shared budget across all processes: 24 calls/min (GeckoTerminal free limit ~30), file-locked
+  sliding window in logs/gt_bucket.json. Priorities: 0 open positions (whole budget), 1 entries/sniper
+  (keeps 4 spare), 2 discovery/recorder/charts/social (keeps 9 spare). HTTP 429 -> every bot backs off
+  15 s doubling to 120 s. Batched endpoints only (/pools/multi, /tokens/multi?include=top_pools, 30 per call).
+  Shared pool cache data/gt_pools.json; token->top pool map data/gt_token_pool.json.
+- Refresh rates: open positions (main + shadow) every ~20 s (one call covers 30 pools); entry candidates
+  reuse pool data <= 45-60 s old; recorder snapshots up to 90 tokens/min (tracked first); scout fetches one
+  discovery list per 30 s (rotating 6 lists; universe kept 2 h in data/universe.json); sniper new_pools every
+  ~30 s and its focus coins every 15 s. GeckoTerminal's CDN caches ~60 s, so prices can lag up to ~1 min.
+- Budget status is published in state.json lab.gt_budget and shown on the site.
+
+Strategy lab (lab_strategies.py, lab/backtest.py, lab/fetch_history.py, shadow.py, lab_sleeves.json):
+- 11 entry rules x 120 exit plans, backtested on real data only (own snapshots + GeckoTerminal 1-min
+  OHLCV for 280 pools), honest costs, exits at bar close, 70/30 time split + 4-fold walk-forward.
+- 13 shadow sleeves trade live on Actions, each with its own virtual 0.5 SOL ledger (lab_state.json,
+  embedded in state.json["lab"], restored from the published state after a run hand-off).
+- Promotion rule: >= 30 live closed trades, 95% lower bound of avg P&L > 0 after costs, avg P&L and win rate
+  >= main's. Flagged "promotable" on the site; promotion into the main portfolio is a manual code change.
+- Re-run backtest: cd /workspace/paper-trader && python3 lab/fetch_history.py && python3 lab/backtest.py

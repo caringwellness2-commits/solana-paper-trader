@@ -1,6 +1,7 @@
 """Social analysis for a token (PAPER project; read-only public data, no accounts, never the
-user's X account). Sources: DexScreener pair `info` (websites, socials) and, for pump.fun coins,
-the coin's public metadata JSON (metadata_uri recorded by sniper.py: twitter/telegram/website/
+user's X account). Sources: GeckoTerminal token info (/tokens/{mint}/info: websites, X and
+Telegram handles, description, holder count; shared budget, priority 2, cached 30 min) and, for
+pump.fun coins, the coin's public metadata JSON (metadata_uri recorded by sniper.py: twitter/telegram/website/
 description). Checks:
   * links present (count, which platforms)
   * website reachable (HTTP GET < 400 within 5 s)
@@ -47,25 +48,38 @@ def analyze(mint, pair, budget):
     if budget[0] <= 0:
         return None
     budget[0] -= 1
-    info = (pair or {}).get("info") or {}
     links = {}
-    for w in info.get("websites") or []:
-        links.setdefault("website", w.get("url"))
-    for s in info.get("socials") or []:
-        t = (s.get("type") or "").lower()
-        links.setdefault("x" if t in ("twitter", "x") else t, s.get("url"))
     desc_len = None
+    gti = None
     w = (read_json(WATCH, {}) or {}).get(mint) or {}
+    try:
+        import gt
+        d = gt.get(f"/networks/solana/tokens/{mint}/info", prio=2, who="social", ttl=1800)
+        gti = ((d or {}).get("data") or {}).get("attributes") or {}
+    except Exception:
+        if not w.get("metadata_uri"):
+            return None  # no data this cycle (budget/429): defer, never guess
+    if gti:
+        for u in gti.get("websites") or []:
+            links.setdefault("website", u)
+        if gti.get("twitter_handle"):
+            links.setdefault("x", "https://x.com/" + gti["twitter_handle"])
+        if gti.get("telegram_handle"):
+            links.setdefault("telegram", "https://t.me/" + gti["telegram_handle"])
+        if gti.get("description"):
+            desc_len = len(gti["description"].split())
     if w.get("metadata_uri"):
         try:
             md = requests.get(w["metadata_uri"], headers=UA, timeout=5).json()
             for k, key in (("twitter", "x"), ("telegram", "telegram"), ("website", "website")):
                 if md.get(k):
                     links.setdefault(key, md[k])
-            desc_len = len((md.get("description") or "").split())
+            if md.get("description") is not None:
+                desc_len = len((md.get("description") or "").split())
         except Exception:
             pass
-    r = {"links": links, "n_links": len(links), "desc_words": desc_len, "x_account_age": "unavailable (no free public endpoint)"}
+    r = {"links": links, "n_links": len(links), "desc_words": desc_len, "x_account_age": "unavailable (no free public endpoint)",
+         "holders": ((gti or {}).get("holders") or {}).get("count"), "gt_score": (gti or {}).get("gt_score")}
     reasons = []
     if links.get("website"):
         r["website_reachable"] = reachable(links["website"])
@@ -102,7 +116,8 @@ def analyze(mint, pair, budget):
     r["reasons"] = reasons
     r["summary"] = (f"{len(links)} links ({','.join(sorted(links))})" + (f", website {'up' if r.get('website_reachable') else 'down'}" if links.get('website') else "")
                     + (f", recycled {recycled}" if recycled else "") + (", X=single tweet" if r["x_single_tweet"] else "")
-                    + (f", desc {desc_len} words" if desc_len is not None else ""))
+                    + (f", desc {desc_len} words" if desc_len is not None else "")
+                    + (f", {r['holders']} holders" if r.get("holders") else ""))
     cache = {k: v for k, v in cache.items() if time.time() - v["ts"] < TTL}
     cache[mint] = {"ts": time.time(), "r": r}
     atomic_write_json(CACHE, cache)

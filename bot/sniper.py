@@ -4,19 +4,20 @@ an automated 'research' check before the trader may buy. NEVER trades itself; wr
 sniper_signals.json (trader.py executes, sole writer of state.json). PAPER project only.
 
 Sources (all free, no account): pump.fun public frontend API (newest coins + recently traded
-coins, with created_timestamp), GeckoTerminal new_pools (pool_created_at; CDN-cached ~60 s),
-DexScreener token-profiles/latest. Detection latency = first time we saw it - its creation time;
+coins, with created_timestamp), GeckoTerminal new_pools (pool_created_at; CDN-cached ~60 s).
+Prices/liquidity/txns come from GeckoTerminal (shared ~24 req/min budget, cached 15 s). Detection latency = first time we saw it - its creation time;
 measured and logged (data/sniper_detections.jsonl). Polling public APIs cannot reliably reach
 < 1 s; the real figures are recorded.
 
-Research (all must pass for a buy signal): DexScreener-priced pair with liquidity >= $12k,
->= 30 txns in 5m with >= 60% buys, 5m change -5%..+40%, at least one social/website on the
-DexScreener profile; RugCheck: no danger risk, mint+freeze revoked, top-10 ex-LP < 30%,
+Research (all must pass for a buy signal): GeckoTerminal-priced pool with liquidity >= $12k,
+>= 30 txns in 5m with >= 60% buys, 5m change -5%..+40%, at least one social/website link in the
+pump.fun metadata; RugCheck: no danger risk, mint+freeze revoked, top-10 ex-LP < 30%,
 creator holds < 5%, LP locked/burned >= 90% when reported, insider-graph count <= 30.
 Watches each coin for 30 min after creation; re-checks every run while it is young."""
 import json, os, sys, time, traceback, datetime
 from concurrent.futures import ThreadPoolExecutor
-from common import BASE, DEX, RUG, iso, get_json, atomic_write_json, read_json, tokens_pairs
+from common import BASE, RUG, iso, get_json, atomic_write_json, read_json, tokens_pairs
+import gt
 from strategy_lib import SLEEVES
 from scout import top10_ex_lp
 import social
@@ -55,15 +56,14 @@ def main():
         "pump_new": f"{PUMP}?offset=0&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
         "pump_active": f"{PUMP}?offset=0&limit=50&sort=last_trade_timestamp&order=DESC&includeNsfw=false",
     }
-    # GeckoTerminal is CDN-cached ~60 s and allows ~30 req/min: poll it every ~30 s only;
-    # DexScreener profiles every ~15 s (limit 60/min shared with scout/recorder).
-    slot = int(now // 5)
-    if slot % 6 == 0:
-        urls["gt_new"] = f"{GT}/networks/solana/new_pools?page=1"
-    if slot % 3 == 0:
-        urls["dex_profiles"] = f"{DEX}/token-profiles/latest/v1"
     with ThreadPoolExecutor(len(urls)) as ex:
         res = dict(zip(urls, ex.map(fetch, urls.values())))
+    # GeckoTerminal new_pools: CDN-cached ~60 s and the budget is shared, so at most every ~30 s
+    if int(now // 5) % 6 == 0:
+        try:
+            res["gt_new"] = gt.list_pools("/networks/solana/new_pools", {"page": 1}, prio=1, who="sniper", ttl=25)
+        except Exception as e:
+            res["gt_new"] = e
     det_t = time.time()
     new_det, errs = [], []
     for k, v in res.items():
@@ -87,29 +87,21 @@ def main():
                 w["complete"] = c.get("complete")
                 w["metadata_uri"] = c.get("metadata_uri")
                 w["creator"] = c.get("creator")
+                w["links"] = {k: c.get(k) for k in ("twitter", "telegram", "website") if c.get(k)}
                 if k == "pump_new" and c.get("creator"):
                     lst = creators.setdefault(c["creator"], [])
                     if m not in lst:
                         lst.append(m)
     v = res.get("gt_new")
-    if isinstance(v, dict):
-        for pool in v.get("data") or []:
-            a = pool.get("attributes") or {}
-            bid = (((pool.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id", "")
-            if not bid.startswith("solana_") or not a.get("pool_created_at"):
-                continue
-            m = bid[7:]
-            ct = datetime.datetime.fromisoformat(a["pool_created_at"].replace("Z", "+00:00")).timestamp()
-            if m not in watch:
-                watch[m] = {"symbol": (a.get("name") or "").split(" / ")[0], "created": ct, "detected": det_t,
-                            "source": "gt_new", "reserve_usd": a.get("reserve_in_usd")}
-                new_det.append((m, watch[m]))
-    v = res.get("dex_profiles")
     if isinstance(v, list):
-        for it in v:
-            if it.get("chainId") == "solana" and it.get("tokenAddress") and it["tokenAddress"] not in watch:
-                # creation time unknown until the pair lookup below; latency filled in then
-                watch[it["tokenAddress"]] = {"symbol": None, "created": None, "detected": det_t, "source": "dex_profiles"}
+        for p in v:
+            m = p["baseToken"]["address"]
+            if not m or not p.get("pairCreatedAt"):
+                continue
+            if m not in watch:
+                watch[m] = {"symbol": p["baseToken"]["symbol"], "created": p["pairCreatedAt"] / 1000, "detected": det_t,
+                            "source": "gt_new", "reserve_usd": p["liquidity"]["usd"]}
+                new_det.append((m, watch[m]))
     # latency records for new detections with known creation time
     lat = []
     os.makedirs(os.path.dirname(DET), exist_ok=True)
@@ -123,20 +115,20 @@ def main():
     watch = {m: w for m, w in watch.items() if now - (w.get("created") or w["detected"]) <= C["max_age_min"] * 60}
     # deeper check only for coins plausibly tradable: graduated / big enough / from DEX lists
     focus = [m for m, w in watch.items()
-             if w["source"] in ("gt_new", "dex_profiles") or w.get("complete") or (w.get("mcap") or 0) >= 20000]
-    focus = sorted(focus, key=lambda m: -(watch[m].get("mcap") or 0))[:60]
+             if w["source"] == "gt_new" or w.get("complete") or (w.get("mcap") or 0) >= 20000]
+    focus = sorted(focus, key=lambda m: -(watch[m].get("mcap") or 0))[:30]
     signals, checked, passed, reasons = [], 0, 0, {}
     pairs = {}
     if focus:
         try:
-            for p in tokens_pairs(focus):
+            for p in tokens_pairs(focus, max_age=15, prio=1, max_calls=1):
                 if p.get("chainId") != "solana":
                     continue
                 b = p["baseToken"]["address"]
                 if b in watch and ((p.get("liquidity") or {}).get("usd") or 0) > ((pairs.get(b, {}).get("liquidity") or {}).get("usd") or 0):
                     pairs[b] = p
         except Exception as e:
-            errs.append(f"dex pairs: {str(e)[:80]}")
+            errs.append(f"geckoterminal pools: {str(e)[:80]}")
     rcc = read_json(RCC, {}) or {}
     rcc = {k: v for k, v in rcc.items() if now - v["ts"] < RC_TTL}
     rc_budget = MAX_RC
@@ -163,8 +155,7 @@ def main():
         tx = ((p.get("txns") or {}).get("m5") or {})
         b, s = tx.get("buys", 0), tx.get("sells", 0)
         ch = ((p.get("priceChange") or {}).get("m5")) or 0
-        info = p.get("info") or {}
-        socials = len(info.get("socials") or []) + len(info.get("websites") or [])
+        socials = len(w.get("links") or {})  # pump.fun metadata links (GeckoTerminal has no socials in pool data)
         rec = {"mint": m, "symbol": p["baseToken"].get("symbol"), "pair": p["pairAddress"], "age": round(age_min, 2),
                "liq": liq, "buys": b, "sells": s, "chg5": ch, "socials": socials, "meta": bool(w.get("metadata_uri")),
                "latency": round(w["detected"] - w["created"], 2) if w.get("created") else None, "fail": None}
@@ -178,7 +169,7 @@ def main():
         if not (C["chg_5m_min"] <= ch <= C["chg_5m_max"]):
             why(m, f"5m change: {ch:+.1f}%"); continue
         if socials < 1 and not w.get("metadata_uri"):
-            why(m, "no socials/website on DexScreener"); continue
+            why(m, "no socials/website in pump.fun metadata"); continue
         rep = (rcc.get(m) or {}).get("r")
         if rep is None:
             if rc_budget <= 0:

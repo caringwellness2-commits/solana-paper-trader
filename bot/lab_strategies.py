@@ -1,7 +1,7 @@
 """Strategy lab: candidate entry rules + exit plans shared by the backtester (lab/backtest.py)
 and the live shadow sleeves (shadow.py). PAPER trading only. Every rule looks only at data up to
 and including the current bar (no lookahead). Bars are 1 minute; v = USD volume per minute
-(OHLCV bar volume, or DexScreener 5-minute volume / 5 for our own snapshots)."""
+(OHLCV bar volume, or the 5-minute volume / 5 for our own snapshots)."""
 import math
 
 MIN_BARS = 36

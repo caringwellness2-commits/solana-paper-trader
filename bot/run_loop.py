@@ -4,11 +4,11 @@ A job that is still running when its next slot comes is SKIPPED (never overlaps)
 a job exceeding its timeout is killed. One failure never kills the loop. PAPER trading only.
 
 Intervals (tuned from measured runtimes, see NOTES.md):
-  trader    every 10 s  (~0.2-0.5 s; 2 DexScreener calls/run -> ~12 req/min of the 300/min pair limit)
+  trader    every 10 s  (~0.2-0.5 s; GeckoTerminal via the shared ~24 req/min budget, positions first)
   publisher every 15 s  (~0.5-2 s; commits only when state.json changed AND no Pages build is
                           queued/building, so each Pages build completes; ~1 commit per ~45-60 s,
                           well under GitHub's 500 content-writes/hour secondary limit)
-  sniper    every 5 s   (~0.3 s; pump.fun newest coins + GeckoTerminal/DexScreener new lists, research -> sniper_signals.json)
+  sniper    every 5 s   (~0.3 s; pump.fun newest coins + GeckoTerminal new pools, research -> sniper_signals.json)
   recorder  every 60 s  (~0.5 s; snapshots every discovered token to data/*.jsonl for the tuner)
   tuner     every 45 min (walk-forward replay of recorded snapshots -> strategy.json)
   scout     every 30 s  (~0.5 s warm, up to ~15 s with fresh RugCheck calls; 4 req/run on the
