@@ -1,10 +1,32 @@
 {
-  "updated_at": "2026-11-28T19:31:58Z",
+  "updated_at": "2026-11-28T19:32:48Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.393048,
-  "equity": 0.393048,
-  "open_positions": [],
+  "cash": 0.353743,
+  "equity": 0.387581,
+  "open_positions": [
+    {
+      "symbol": "nelson",
+      "mint": "GsL7U8YEcFJE2NrQ5mAALjuUm3giPk71WraLAuBCpump",
+      "opened_at": "2026-11-28T19:32:48Z",
+      "strategy": "sniper",
+      "cost_sol": 0.039305,
+      "value_sol": 0.033838,
+      "pnl_pct": -13.91,
+      "qty": 44609.11441882263,
+      "entry_price_sol": 8.197e-07,
+      "entry_slippage_pct": 1.0,
+      "pair_address": "HkszmWg2LBDyTBWiGkibaqUFasvf1JoB6TU9hqdhXjWz",
+      "entry_liquidity_usd": 16100.25,
+      "entry_signal": "new pair (age 29.6 min, detected 5.84s after creation) passed research: liq $16,100; 5m 398 buys/246 sells (62% buys), 5m -4.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 7.8%, creator 0.0%, LP locked 100%, insiders 0",
+      "tp1_done": false,
+      "peak_value_sol": 0.033838,
+      "peak_pnl_pct": -13.91,
+      "move_pct": 0.0,
+      "peak_move_pct": 0.0,
+      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits"
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -3630,6 +3652,26 @@
     {
       "t": "2026-11-28T19:31:58Z",
       "equity": 0.393048
+    },
+    {
+      "t": "2026-11-28T19:32:08Z",
+      "equity": 0.393048
+    },
+    {
+      "t": "2026-11-28T19:32:18Z",
+      "equity": 0.393048
+    },
+    {
+      "t": "2026-11-28T19:32:28Z",
+      "equity": 0.393048
+    },
+    {
+      "t": "2026-11-28T19:32:38Z",
+      "equity": 0.393048
+    },
+    {
+      "t": "2026-11-28T19:32:48Z",
+      "equity": 0.387581
     }
   ],
   "log": [
@@ -3794,12 +3836,16 @@
       "msg": "SELL [sniper] ZK6900: emergency exit: liquidity $2,326 < $5k. Proceeds 0.0000 SOL vs cost 0.0201 (P&L -0.0201 SOL) at live price 3.061e-08 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T19:31:58Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; BRUH flow weak)."
+      "t": "2026-11-28T19:32:48Z",
+      "msg": "BUY [sniper] nelson: new pair (age 29.6 min, detected 5.84s after creation) passed research: liq $16,100; 5m 398 buys/246 sells (62% buys), 5m -4.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 7.8%, creator 0.0%, LP locked 100%, insiders 0. 0.0393 SOL at live price 8.197e-07 SOL, liquidity $16,100, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T19:31:58Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.31x of 1h avg (<1.5); MoonBoy: 5m volume pace 0.63x of 1h avg (<1.5); BRUH: only 14 txns in 5m (<25)). Holding 0 position(s). Equity 0.3930 SOL, cash 0.3930 SOL."
+      "t": "2026-11-28T19:32:48Z",
+      "msg": "No new entry: sleeves: scalper: none clears costs (MoonBoy flow weak; BRUH flow weak)."
+    },
+    {
+      "t": "2026-11-28T19:32:48Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.29x of 1h avg (<1.5); MoonBoy: 5m volume pace 0.56x of 1h avg (<1.5); STEADY: 5m volume pace 0.24x of 1h avg (<1.5)). Holding 1 position(s). Equity 0.3876 SOL, cash 0.3537 SOL."
     }
   ],
   "milestones_reached": [],
@@ -3838,7 +3884,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T19:31:58Z",
+    "t": "2026-11-28T19:32:48Z",
     "loop_pid": 108048,
     "guard_pid": 54265,
     "candidates": 7
@@ -3862,7 +3908,7 @@
       "expectancy_pct": 10.93,
       "lcb_pct": -14.97,
       "today_pnl_sol": -0.00713,
-      "open": 0
+      "open": 1
     },
     "scalper": {
       "trades": 0,
@@ -3875,7 +3921,7 @@
       "open": 0
     },
     "cap_sol": 0.07861,
-    "exposure_sol": 0
+    "exposure_sol": 0.039305
   },
   "sleeve_warnings": {}
 }
