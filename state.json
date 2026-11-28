@@ -1,10 +1,32 @@
 {
-  "updated_at": "2026-11-28T15:59:02Z",
+  "updated_at": "2026-11-28T15:59:42Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.439792,
-  "equity": 0.439792,
-  "open_positions": [],
+  "cash": 0.395813,
+  "equity": 0.434142,
+  "open_positions": [
+    {
+      "symbol": "TIMMY",
+      "mint": "B6JwxRFd5Nomou9v2CELN3rjgwVxCzoAZbZqLHszpump",
+      "opened_at": "2026-11-28T15:59:42Z",
+      "strategy": "sniper",
+      "cost_sol": 0.043979,
+      "value_sol": 0.038329,
+      "pnl_pct": -12.85,
+      "qty": 27634.6062544468,
+      "entry_price_sol": 1.489e-06,
+      "entry_slippage_pct": 1.0,
+      "pair_address": "BHPzXjba7Bu1sj26Syp11P9WAvLUv7XDhysXk864pXUB",
+      "entry_liquidity_usd": 22351.63,
+      "entry_signal": "new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0",
+      "tp1_done": false,
+      "peak_value_sol": 0.038329,
+      "peak_pnl_pct": -12.85,
+      "move_pct": 0.0,
+      "peak_move_pct": 0.0,
+      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits"
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -2335,6 +2357,22 @@
     {
       "t": "2026-11-28T15:59:02Z",
       "equity": 0.439792
+    },
+    {
+      "t": "2026-11-28T15:59:12Z",
+      "equity": 0.439792
+    },
+    {
+      "t": "2026-11-28T15:59:22Z",
+      "equity": 0.439792
+    },
+    {
+      "t": "2026-11-28T15:59:32Z",
+      "equity": 0.439792
+    },
+    {
+      "t": "2026-11-28T15:59:42Z",
+      "equity": 0.434142
     }
   ],
   "log": [
@@ -2463,12 +2501,16 @@
       "msg": "SELL [sniper] Artcoin: sniper trailing stop: peak +98.8%, now +48.9%. Proceeds 0.0270 SOL vs cost 0.0213 (P&L +0.0057 SOL) at live price 2.396e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T15:59:02Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (FIONA flow weak; PUMPCHAN flow weak)."
+      "t": "2026-11-28T15:59:42Z",
+      "msg": "BUY [sniper] TIMMY: new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0. 0.0440 SOL at live price 1.489e-06 SOL, liquidity $22,352, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T15:59:02Z",
-      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. MoonBoy: 5m buy share 53% (<58%); FIONA: 5m volume pace 0.68x of 1h avg (<1.5); Fireball: 5m volume pace 0.85x of 1h avg (<1.5)). Holding 0 position(s). Equity 0.4398 SOL, cash 0.4398 SOL."
+      "t": "2026-11-28T15:59:42Z",
+      "msg": "No new entry: sleeves: scalper: none clears costs (FIONA flow weak; PUMPCHAN flow weak)."
+    },
+    {
+      "t": "2026-11-28T15:59:42Z",
+      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. FIONA: 5m volume pace 0.91x of 1h avg (<1.5); MoonBoy: 5m buy share 51% (<58%); Fireball: 5m volume pace 0.66x of 1h avg (<1.5)). Holding 1 position(s). Equity 0.4341 SOL, cash 0.3958 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2507,7 +2549,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T15:59:02Z",
+    "t": "2026-11-28T15:59:42Z",
     "loop_pid": 77703,
     "guard_pid": 54265,
     "candidates": 9
@@ -2531,7 +2573,7 @@
       "expectancy_pct": 58.22,
       "lcb_pct": 39.68,
       "today_pnl_sol": 0.04667,
-      "open": 0
+      "open": 1
     },
     "scalper": {
       "trades": 0,
@@ -2544,7 +2586,7 @@
       "open": 0
     },
     "cap_sol": 0.087958,
-    "exposure_sol": 0
+    "exposure_sol": 0.043979
   },
   "sleeve_warnings": {}
 }
