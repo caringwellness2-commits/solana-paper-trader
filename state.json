@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T21:17:42Z",
+  "updated_at": "2026-11-28T21:18:32Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.343479,
-  "equity": 0.36911,
+  "equity": 0.368689,
   "open_positions": [
     {
       "symbol": "CEO",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T19:58:36Z",
       "strategy": "sniper",
       "cost_sol": 0.017687,
-      "value_sol": 0.025631,
-      "pnl_pct": 44.91,
+      "value_sol": 0.02521,
+      "pnl_pct": 42.53,
       "qty": 11303.877944808992,
       "entry_price_sol": 1.447e-06,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": true,
       "peak_value_sol": 0.030129,
       "peak_pnl_pct": 70.34,
-      "move_pct": 72.36,
+      "move_pct": 69.73,
       "peak_move_pct": 100.41,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 2.494e-06,
-      "last_liquidity_usd": 72210.32
+      "last_price_sol": 2.456e-06,
+      "last_liquidity_usd": 71652.49
     }
   ],
   "closed_trades": [
@@ -260,26 +260,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T13:03:47Z",
-      "equity": 0.5
-    },
-    {
-      "t": "2026-11-28T13:03:57Z",
-      "equity": 0.5
-    },
-    {
-      "t": "2026-11-28T13:04:07Z",
-      "equity": 0.5
-    },
-    {
-      "t": "2026-11-28T13:04:17Z",
-      "equity": 0.5
-    },
-    {
-      "t": "2026-11-28T13:04:27Z",
-      "equity": 0.5
-    },
     {
       "t": "2026-11-28T13:04:37Z",
       "equity": 0.5
@@ -4259,6 +4239,26 @@
     {
       "t": "2026-11-28T21:17:42Z",
       "equity": 0.36911
+    },
+    {
+      "t": "2026-11-28T21:17:52Z",
+      "equity": 0.36911
+    },
+    {
+      "t": "2026-11-28T21:18:02Z",
+      "equity": 0.368689
+    },
+    {
+      "t": "2026-11-28T21:18:12Z",
+      "equity": 0.368689
+    },
+    {
+      "t": "2026-11-28T21:18:22Z",
+      "equity": 0.368689
+    },
+    {
+      "t": "2026-11-28T21:18:32Z",
+      "equity": 0.368689
     }
   ],
   "log": [
@@ -4443,12 +4443,12 @@
       "msg": "PARTIAL SELL [sniper] CEO: sniper partial take-profit: price +69.1% >= +60.0%. Proceeds 0.0251 SOL vs cost 0.0177 (P&L +0.0074 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T21:17:42Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (MoonBoy flow weak)."
+      "t": "2026-11-28T21:18:32Z",
+      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (MoonBoy flow weak; FIONA flow weak)."
     },
     {
-      "t": "2026-11-28T21:17:42Z",
-      "msg": "No new entry: no entry signal among 5 shortlisted tokens (e.g. MoonBoy: 5m volume pace 0.49x of 1h avg (<1.5); BITCOINU: 5m volume pace 1.28x of 1h avg (<1.5); STEADY: 5m volume pace 0.61x of 1h avg (<1.5)). Holding 1 position(s): CEO +44.9%. Equity 0.3691 SOL, cash 0.3435 SOL."
+      "t": "2026-11-28T21:18:32Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. Artcoin: 5m buy share 56% (<58%); MoonBoy: 5m volume pace 0.58x of 1h avg (<1.5); BITCOINU: 5m volume pace 1.16x of 1h avg (<1.5)). Holding 1 position(s): CEO +42.5%. Equity 0.3687 SOL, cash 0.3435 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4487,10 +4487,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T21:17:42Z",
+    "t": "2026-11-28T21:18:32Z",
     "loop_pid": 108048,
     "guard_pid": 54265,
-    "candidates": 5
+    "candidates": 7
   },
   "sleeves": {
     "main": {
@@ -4523,7 +4523,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.073822,
+    "cap_sol": 0.073738,
     "exposure_sol": 0.017687
   },
   "sleeve_warnings": {
