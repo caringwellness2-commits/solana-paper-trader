@@ -68,7 +68,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
 <tbody id="closed"></tbody></table></div></div>
 
 <div class="card"><h2>Latest log (20)</h2><div class="log" id="log"></div></div>
-<footer>Refreshes every 10 s from state.json. Simulation only. Nothing here is a real position or financial advice.</footer>
+<footer>Refreshes every 5 s from state.json (freshest of the raw GitHub copy and the Pages copy). Simulation only. Nothing here is a real position or financial advice.</footer>
 </div>
 <script>
 (function(){
@@ -91,7 +91,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     var age=(Date.now()-Date.parse(s.updated_at))/1000, b=$('badge');
     var live=isFinite(age)&&age<=180;
     b.className='badge '+(live?'live':'stale'); b.textContent=live?'Live':'Stale';
-    $('updated').textContent='Updated '+tl(s.updated_at)+' ('+Math.max(0,Math.round(age))+'s ago)';
+    $('updated').textContent='Updated '+tl(s.updated_at)+' ('+Math.max(0,Math.round(age))+'s ago'+(window._src?', via '+window._src:'')+')';
   }
   function chart(curve){
     var svg=$('chart'), W=svg.clientWidth||600, H=svg.clientHeight||240, p=30;
@@ -130,11 +130,26 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     $('log').innerHTML=lg.map(function(l){return '<div><span class="mut">'+esc(tl(l.t))+'</span> '+esc(l.msg)+'</div>'}).join('')||'<div class="mut">No log yet</div>';
     chart(s.equity_curve||[]); badge(s);
   }
-  function load(){
-    fetch('state.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);return r.json()})
-    .then(render).catch(function(e){var b=$('badge');b.className='badge stale';b.textContent='Stale';$('updated').textContent='Could not load state.json ('+e.message+')'});
+  // Sources: GitHub Pages copy (./state.json) can lag because Pages rebuilds are rate-limited,
+  // so we also read the raw GitHub copy (CORS-enabled, no auth) with a cache-busting query,
+  // and show whichever has the newer updated_at.
+  var SOURCES=[{name:'raw.githubusercontent.com',url:'https://raw.githubusercontent.com/caringwellness2-commits/solana-paper-trader/main/state.json'},
+               {name:'GitHub Pages',url:'state.json'}];
+  function get(src){
+    return fetch(src.url+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);return r.json()})
+      .then(function(j){return {src:src.name,data:j}},function(e){return {src:src.name,err:e}});
   }
-  load(); setInterval(load,10000);
+  function load(){
+    Promise.all(SOURCES.map(get)).then(function(res){
+      var best=null;
+      res.forEach(function(r){ if(r.data&&r.data.updated_at&&(!best||Date.parse(r.data.updated_at)>Date.parse(best.data.updated_at))) best=r; });
+      if(window._last&&best&&Date.parse(best.data.updated_at)<Date.parse(window._last.updated_at)) best={src:window._src,data:window._last};
+      if(!best){var b=$('badge');b.className='badge stale';b.textContent='Stale';
+        $('updated').textContent='Could not load state.json ('+res.map(function(r){return r.src+': '+(r.err&&r.err.message)}).join('; ')+')';return}
+      window._src=best.src; render(best.data);
+    });
+  }
+  load(); setInterval(load,5000);
   setInterval(function(){if(window._last) badge(window._last)},5000);
   window.addEventListener('resize',function(){if(window._last) chart(window._last.equity_curve||[])});
 })();
