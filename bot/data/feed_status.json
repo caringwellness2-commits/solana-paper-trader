@@ -1,37 +1,39 @@
 {
   "pumpdev": {
-    "up": false,
-    "events": 0,
-    "launches": 0,
+    "up": true,
+    "events": 72,
+    "launches": 70,
     "reconnects": 150,
-    "last_error": "pumpdev auth failed",
-    "connected_at": null,
-    "last_event_at": null,
-    "auth": "key",
+    "last_error": "auth status=error reason=connection_limit",
+    "connected_at": "2026-11-28T23:53:22Z",
+    "last_event_at": "2026-11-28T23:55:55Z",
+    "auth": "anonymous",
     "trades": 0,
     "trade_subs": [],
     "trade_sub_cap": 25,
     "trades_month": 0,
     "trades_month_cap": 50000,
-    "usage_month": null,
-    "trade_budget_stopped": false
+    "usage_month": "2026-11",
+    "trade_budget_stopped": false,
+    "auth_status": "error",
+    "auth_reason": "connection_limit"
   },
   "portal": {
     "up": true,
-    "events": 3,
-    "migrations": 3,
+    "events": 5,
+    "migrations": 5,
     "reconnects": 0,
     "last_error": null,
-    "connected_at": "2026-11-28T23:43:32Z",
-    "last_event_at": "2026-11-28T23:46:31Z"
+    "connected_at": "2026-11-28T23:53:22Z",
+    "last_event_at": "2026-11-28T23:54:41Z"
   },
   "accounts": {
     "up": true,
-    "events": 0,
+    "events": 1316,
     "reconnects": 0,
     "last_error": null,
-    "connected_at": "2026-11-28T23:43:32Z",
-    "last_event_at": null,
+    "connected_at": "2026-11-28T23:53:22Z",
+    "last_event_at": "2026-11-28T23:54:44Z",
     "backend": "helius",
     "subscribed": [],
     "watched_mints": []
@@ -39,12 +41,20 @@
   "jupiter": {
     "ok": true,
     "last_error": null,
-    "last_at": "2026-11-28T23:43:33Z",
-    "calls": 1
+    "last_at": "2026-11-28T23:53:22Z",
+    "calls": 2
   },
   "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-  "latency": {},
-  "updated_at": "2026-11-28T23:47:06Z",
+  "latency": {
+    "launch_to_detect": {
+      "n": 256,
+      "median": 0.48,
+      "p90": 0.93,
+      "min": -0.01,
+      "max": 1.1
+    }
+  },
+  "updated_at": "2026-11-28T23:55:55Z",
   "go_live_unix": 1795909526.740028,
   "go_live_at": "2026-11-28T23:45:26Z",
   "go_live_source": "pumpportal"
