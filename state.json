@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T23:20:36Z",
+  "updated_at": "2026-11-28T23:21:25Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,26 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T17:03:55Z",
-      "equity": 0.432864
-    },
-    {
-      "t": "2026-11-28T17:04:32Z",
-      "equity": 0.428415
-    },
-    {
-      "t": "2026-11-28T17:29:22Z",
-      "equity": 0.40147
-    },
-    {
-      "t": "2026-11-28T17:29:32Z",
-      "equity": 0.40147
-    },
-    {
-      "t": "2026-11-28T17:29:42Z",
-      "equity": 0.40147
-    },
     {
       "t": "2026-11-28T17:29:51Z",
       "equity": 0.40147
@@ -4277,6 +4257,26 @@
     {
       "t": "2026-11-28T23:20:36Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:20:45Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:20:55Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:21:05Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:21:15Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:21:25Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T23:20:35Z",
+      "t": "2026-11-28T23:21:25Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T23:20:35Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T23:21:25Z",
+      "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4555,10 +4555,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T23:20:36Z",
+    "t": "2026-11-28T23:21:25Z",
     "loop_pid": null,
     "guard_pid": null,
-    "candidates": 11
+    "candidates": 0
   },
   "sleeves": {
     "main": {
@@ -5113,7 +5113,7 @@
         },
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
-        "cash": 0.6825016892761187,
+        "cash": 0.33442582774529817,
         "equity": 0.6825016892761187,
         "positions": [],
         "recent": [
@@ -5190,7 +5190,32 @@
         ],
         "control": false,
         "apply_avoid_filters": false,
-        "pending": [],
+        "pending": [
+          {
+            "side": "buy",
+            "pair": "HkA65Z1hxp69sjNt3z9d4vwcA2vyxXNH5koFgkLCr67D",
+            "decision_t": 1795908065.7450173,
+            "delay_s": 2.0,
+            "queued_at": "2026-11-28T23:21:05Z",
+            "mint": "93bVouE3fMrFbVrLa2iTjaVMjh8u4J5MWkgUQdZoLTXK",
+            "symbol": "FORTNITE2",
+            "why": "age 1.2m, liq $13,982, 5m 45b/28s, 5m +9.0%",
+            "reserved": 0.2047505067828356,
+            "decision_price_age_s": 4.1
+          },
+          {
+            "side": "buy",
+            "pair": "9Z1xs4b1Et38gq2Bb9sjoa1cvCm62XUvrHM5qBqCGsW",
+            "decision_t": 1795908065.7450173,
+            "delay_s": 2.0,
+            "queued_at": "2026-11-28T23:21:05Z",
+            "mint": "APKNfdqyMmMxpEq6NXDd2HZG88X3MV4anV7A8X7ev8LW",
+            "symbol": "SpaceXCoin",
+            "why": "age 1.4m, liq $30,127, 5m 55b/6s, 5m +3.5%",
+            "reserved": 0.1433253547479849,
+            "decision_price_age_s": 4.1
+          }
+        ],
         "day_pnl": {},
         "start_sol": 0.5
       },
@@ -5776,7 +5801,7 @@
             "fill_delay_s": 20.63,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 19.8,
+            "price_age_s": 20.0,
             "decision_price_age_s": 9.9,
             "regime": {
               "bucket": "normal",
@@ -6232,7 +6257,7 @@
             "fill_delay_s": 41.01,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 19.8,
+            "price_age_s": 20.0,
             "decision_price_age_s": 19.7,
             "regime": {
               "bucket": "normal",
@@ -6507,7 +6532,7 @@
       }
     },
     "version": 4,
-    "updated_at": "2026-11-28T23:20:25Z",
+    "updated_at": "2026-11-28T23:21:05Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json, v4). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/26 (Bonferroni over 26 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -7611,23 +7636,23 @@
     "sizing": "Existing sleeves: default 30% of equity, max 3 open, min 0.03 SOL. H2H arms: 12% / 0.04\u20130.07 SOL, max 1, ledger 0.322 SOL (live equity at v4 start). C-* and R-* : fixed 0.04 SOL, 0.50 SOL ledger, max 1.",
     "data_source": "GeckoTerminal (shared 10 req/min, >= 5.5 s apart; open positions refreshed together; token info fetched once per mint and cached 30 min; no DexScreener, no PumpPortal). Fills wait 2s and use the first later trade/snapshot with actual pool trades; price_age_s and fill liq_usd are logged. Market regime is a stratifier only.",
     "gt_budget": {
-      "calls_last_60s": 8,
+      "calls_last_60s": 7,
       "budget_per_min": 10,
-      "total_calls": 48,
-      "http_429": 15,
+      "total_calls": 53,
+      "http_429": 16,
       "refused_by_priority": {
-        "2": 14,
-        "1": 20
+        "2": 17,
+        "1": 23
       },
       "calls_by_bot": {
         "scout": 1,
-        "sniper": 22,
-        "trader": 16,
+        "sniper": 24,
+        "trader": 19,
         "shadow": 8,
         "recorder": 1
       },
       "backoff_s": 0,
-      "http_429_last_10min": 15
+      "http_429_last_10min": 16
     },
     "version_history": [
       {
@@ -7678,8 +7703,8 @@
     "fill_delay_s": 2.0,
     "fee_model": "pump.fun official (16 Nov 2026): 1.25%/side on the bonding curve and on PumpSwap below 420 SOL mcap; stepwise down by SOL mcap (1.00% from 4420 SOL); 1.25% if mcap unknown; + 0.002 SOL/side + max(1%, AMM impact)",
     "regime": {
-      "bucket": "normal",
-      "launches_1h": 266,
+      "bucket": "hot",
+      "launches_1h": 286,
       "graduates_1h": 15,
       "sol_usd": null,
       "utc_hour": 23
