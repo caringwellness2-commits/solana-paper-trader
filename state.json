@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:45:47Z",
+  "updated_at": "2026-11-28T22:47:07Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,10 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T15:01:32Z",
-      "equity": 0.42543
-    },
     {
       "t": "2026-11-28T15:01:42Z",
       "equity": 0.419836
@@ -4277,6 +4273,10 @@
     {
       "t": "2026-11-28T22:45:47Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:47:07Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T22:45:46Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
+      "t": "2026-11-28T22:46:55Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy no chart breakout (not enough chart history); STEADY flow weak)."
     },
     {
-      "t": "2026-11-28T22:45:46Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T22:46:55Z",
+      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. nelson: 5m volume pace 1.22x of 1h avg (<1.3); Artcoin: 5m volume pace 0.64x of 1h avg (<1.3); MoonBoy: chart: not enough chart history). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4522,7 +4522,7 @@
   "strategy": {
     "name": "flow-structure v2",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T22:41:36Z",
+    "tuned_at": "2026-11-28T21:31:10Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.3x, buys >= 55%, 5m -3..+20% | + chart (VWAP, breakout/higher lows, volume) + social checks | exit on price: SL -18%, sell 50% at +40%, trail 20% after +30%, time 40m",
     "params": {
       "age_min_minutes": 20,
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:45:47Z",
+    "t": "2026-11-28T22:47:07Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 11
@@ -4625,10 +4625,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST best: walk-forward 49% win, avg +9.4%, n=80 (95% low -0.4%)",
+        "backtest": "BACKTEST held-out (last 20%, untouched): 32% win, avg -6.2%, n=22; drop-top-10 avg -31.9%. Walk-forward looked positive (+7.6%) but did not hold. Research #4: post-migration dip buying loses.",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4669,10 +4671,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "same rule, one 90%-of-ledger position (lower fixed-cost share): BACKTEST at 0.45 SOL walk-forward 54% win, avg +11.3%, n=80 (95% low +1.4%)",
+        "backtest": "same rule at 0.45 SOL: held-out 32% win, avg -4.5%, n=22 (not significant)",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4710,10 +4714,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST high-win-rate exit: test 88% win (n=33) but avg only +0.7%; avg win +4.2% vs avg loss -24.7% (fragile)",
+        "backtest": "BACKTEST high-win-rate trap: 88% win on the test split but avg win ~+1% vs avg loss ~-25% -> negative average",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4734,11 +4740,11 @@
         "sizing": "30% x max 3",
         "exit": {
           "tp": 100,
-          "sl": -40,
-          "time": 10,
+          "sl": -15,
+          "time": 90,
           "trail": null
         },
-        "exit_label": "TP +100% / SL -40% / 10m",
+        "exit_label": "TP +100% / SL -15% / 90m",
         "kind": "series",
         "cash": 0.5,
         "equity": 0.5,
@@ -4751,10 +4757,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST: walk-forward 57% win, avg +6.5%, n=21 (tiny sample)",
+        "backtest": "BACKTEST held-out: 57% win, avg +4.1%, n=7 (far too few to mean anything)",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4792,10 +4800,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST: walk-forward 36% win, avg -0.4%, n=171",
+        "backtest": "BACKTEST held-out: 35% win, avg -2.6%, n=51",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4833,10 +4843,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST high-win-rate exit: test 67% win (n=85) but avg -2.5% (negative expectancy: small wins, big losses)",
+        "backtest": "BACKTEST high-win-rate trap: 67% win but avg -7.1% (wins +1%, losses -24%)",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4877,10 +4889,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST: walk-forward 33% win, avg -2.9%, n=210",
+        "backtest": "BACKTEST held-out: 28% win, avg -8.6%, n=57",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4918,10 +4932,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST: walk-forward 26% win, avg -2.3%, n=87",
+        "backtest": "BACKTEST held-out: 25% win, avg -8.0%, n=24",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -4941,12 +4957,12 @@
         "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
         "sizing": "30% x max 3",
         "exit": {
-          "tp": 12,
+          "tp": 35,
           "sl": -40,
           "time": 90,
           "trail": null
         },
-        "exit_label": "TP +12% / SL -40% / 90m",
+        "exit_label": "TP +35% / SL -40% / 90m",
         "kind": "series",
         "cash": 0.5,
         "equity": 0.5,
@@ -4959,10 +4975,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST: walk-forward 12% win, avg -6.0%, n=2097",
+        "backtest": "BACKTEST held-out: 10% win, avg -6.1%, n=559",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -5000,10 +5018,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST (own snapshots only): walk-forward 10% win, avg -7.5%, n=51",
+        "backtest": "BACKTEST (own snapshots) held-out: 0% win, avg -7.1%, n=14",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -5020,7 +5040,7 @@
       },
       "snipe_loose": {
         "name": "snipe_loose",
-        "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable)",
+        "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
         "sizing": "30% x max 3",
         "exit": {
           "tp": 40,
@@ -5033,126 +5053,40 @@
         },
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
-        "cash": 0.05640562521735404,
-        "equity": 0.4918416252173541,
-        "positions": [
-          {
-            "mint": "sp9nFfBdsMHxFgeaH1m179mHGXhuJ9gq3V1NZ8hAwcm",
-            "pair": "7ad7EW3tpGjGkhJs7YDnCxfF6ukBMJjqG82LvCYRQscz",
-            "symbol": "GORP",
-            "t_open": 1795905067.0686836,
-            "opened_at": "2026-11-28T22:31:07Z",
-            "entry_price": 2.57177844380992e-07,
-            "entry_liq": 32745.4274,
-            "qty": 541762.783982619,
-            "cost": 0.14414411999999996,
-            "peak": 34.04375288936008,
-            "value": 0.17438,
-            "why": "age 3.9m, liq $32,745, 5m 423b/80s, 5m +16.5%",
-            "last_move": 29.16,
-            "price_age_s": -6
-          },
-          {
-            "mint": "5PYEWa1aYvP88wdEeTDB3PhjrfDiBN3RHismx3V2pump",
-            "pair": "Gpz1UQeudGrUvkTPYQVmBQdnYbW2EZ1dAa8HWLD3oxy1",
-            "symbol": "Shuki",
-            "t_open": 1795905551.1558518,
-            "opened_at": "2026-11-28T22:39:11Z",
-            "entry_price": 3.85570574798549e-07,
-            "entry_liq": 19701.5285,
-            "qty": 324006.58276465983,
-            "cost": 0.12945119030165086,
-            "peak": 0.0,
-            "value": 0.12039,
-            "why": "age 7.0m, liq $19,702, 5m 27b/14s, 5m -0.0%",
-            "last_move": -0.04,
-            "price_age_s": -6
-          },
-          {
-            "mint": "7ANMUA6V6US9UnJguguGJfnAiTCJQcwLaJNJP58Upump",
-            "pair": "GVBi4WCVHRsR9JENSba41SMktQfQABGS8Et6QrsFpvai",
-            "symbol": "KarenBench",
-            "t_open": 1795905936.2623985,
-            "opened_at": "2026-11-28T22:45:41Z",
-            "entry_price": 2.242e-06,
-            "entry_liq": 35512.3401,
-            "qty": 64925.588444315676,
-            "cost": 0.15050383937886597,
-            "peak": 0.0,
-            "value": 0.140666,
-            "why": "age 12.1m, liq $35,512, 5m 560b/394s, 5m -8.7%"
-          }
-        ],
-        "recent": [
-          {
-            "t": "2026-11-28T22:33:07Z",
-            "symbol": "OFFICIAL",
-            "pnl_pct": 74.59,
-            "pnl_sol": 0.109691,
-            "held_min": 2.0,
-            "reason": "take-profit +85.7% >= +40%"
-          },
-          {
-            "t": "2026-11-28T22:35:07Z",
-            "symbol": "SPSC",
-            "pnl_pct": -81.85,
-            "pnl_sol": -0.122772,
-            "held_min": 4.0,
-            "reason": "stop -79.4% <= -25%"
-          },
-          {
-            "t": "2026-11-28T22:38:31Z",
-            "symbol": "KarenBench",
-            "pnl_pct": -38.81,
-            "pnl_sol": -0.059736,
-            "held_min": 0.3,
-            "reason": "stop -34.1% <= -25%"
-          },
-          {
-            "t": "2026-11-28T22:41:59Z",
-            "symbol": "X",
-            "pnl_pct": 34.72,
-            "pnl_sol": 0.053321,
-            "held_min": 6.8,
-            "reason": "take-profit +43.5% >= +40%"
-          }
-        ],
-        "n": 4,
-        "wins": 2,
-        "sum": -11.345296915518794,
-        "sumsq": 14974.29106220496,
-        "pnl_sol": -0.01949522510212913,
-        "peak_eq": 0.616760251841739,
-        "max_dd_pct": 26.544228710080386,
-        "started_at": "2026-11-28T22:27:06Z",
-        "last_entry": {
-          "5nRhXmkm4VZtevyi2cSwdUn8Vj1wCADA1rJwegAnpump": 1795905067.0686836,
-          "5yot2EeScKKC1mCdqoYsi4ErNkx4Hk2nWbiXrsnc214s": 1795905067.0686836,
-          "sp9nFfBdsMHxFgeaH1m179mHGXhuJ9gq3V1NZ8hAwcm": 1795905067.0686836,
-          "d9xpa9ejyw6pJYrh47DrMJC8oJL7MAKUuQUachEpump": 1795905307.426558,
-          "6wypr7QfYzmN3aQ7JnCXLgBWCQZDJ2uGGHuw3Kq7pump": 1795905491.0705829,
-          "5PYEWa1aYvP88wdEeTDB3PhjrfDiBN3RHismx3V2pump": 1795905551.1558518,
-          "7ANMUA6V6US9UnJguguGJfnAiTCJQcwLaJNJP58Upump": 1795905936.2623985
-        },
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:46:55Z",
+        "last_entry": {},
         "backtest": null,
         "stats": {
-          "trades": 4,
-          "wins": 2,
-          "win_rate": 0.5,
-          "avg_pnl_pct": -2.84,
-          "lcb95_pct": -72.0,
-          "total_pnl_sol": -0.019495,
-          "equity": 0.491842,
-          "return_pct": -1.6,
-          "max_dd_pct": 26.5,
-          "open": 3,
-          "confidence": "very low (<10 trades)",
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
           "promotion_eligible": false
         }
       },
       "snipe_safe_quick": {
         "name": "snipe_safe_quick",
-        "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only)",
+        "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
         "sizing": "30% x max 3",
         "exit": {
           "tp": 25,
@@ -5173,10 +5107,12 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
         "backtest": null,
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -5196,12 +5132,12 @@
         "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
         "sizing": "30% x max 3",
         "exit": {
-          "tp": 35,
+          "tp": 60,
           "sl": -40,
           "time": 90,
           "trail": null
         },
-        "exit_label": "TP +35% / SL -40% / 90m",
+        "exit_label": "TP +60% / SL -40% / 90m",
         "kind": "series",
         "cash": 0.5,
         "equity": 0.5,
@@ -5214,10 +5150,98 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:27:06Z",
+        "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {},
-        "backtest": "BACKTEST control: walk-forward 11% win, avg -6.0%, n=5920",
+        "backtest": "CONTROL. BACKTEST held-out: 14% win, avg -5.5%, n=1595 (pure cost drag)",
         "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "ctrl_postmig_dip": {
+        "name": "ctrl_postmig_dip",
+        "desc": "NEGATIVE CONTROL from research #4 (published -15.7%/trade): pool <= 24 h old, >= 40% below its 60-min high; fixed +30%/-30% bracket",
+        "sizing": "30% x max 3",
+        "exit": {
+          "tp": 30,
+          "sl": -30,
+          "time": 90,
+          "trail": null
+        },
+        "exit_label": "TP +30% / SL -30% / 90m",
+        "kind": "series",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:46:55Z",
+        "last_entry": {},
+        "backtest": "BACKTEST held-out: 31% win, avg -9.8%, n=71 (own-picked pools: -11.7%, n=55) - replicates the published loss",
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "baseline_age30": {
+        "name": "baseline_age30",
+        "desc": "BASELINE: buy every pool when it is 30 minutes old (liq >= $10k), hold 60 minutes",
+        "sizing": "30% x max 3",
+        "exit": {
+          "tp": 100000,
+          "sl": -100,
+          "time": 60,
+          "trail": null
+        },
+        "exit_label": "TP +100000% / SL -100% / 60m",
+        "kind": "baseline",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:46:55Z",
+        "last_entry": {},
+        "backtest": "BACKTEST: own real-time snapshots (no survivor bias) avg -71% held-out (n=10), -65% walk-forward (n=29); candle data for pools picked later looks positive only because those pools survived",
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "p_mean_gt0": null,
           "trades": 0,
           "wins": 0,
           "win_rate": null,
@@ -5233,449 +5257,1104 @@
         }
       }
     },
-    "version": 2,
-    "updated_at": "2026-11-28T22:45:41Z",
-    "promotion_rule": "Promote to the main portfolio only after >= 30 live closed trades with the 95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's and win rate at least main's.",
+    "version": 3,
+    "updated_at": "2026-11-28T22:46:55Z",
+    "promotion_rule": "Pre-registered (lab/preregistration.json). Promote to the main portfolio only after >= 30 live closed trades with average P&L > 0 after costs at p < 0.05/15 (Bonferroni over all sleeves), average still > 0 after dropping the 10 best trades, average P&L and win rate at least main's; controls/baselines are never promoted.",
     "ledger_start_sol": 0.5,
     "backtest": {
+      "survivor_bias_note": "OHLCV includes pools taken from GeckoTerminal trending / top-24h-volume lists at fetch time; those pools survived by construction, so their past looks better than a live entry would have been. OHLCV_REC and SNAP use only pools our bot picked in real time.",
       "label": "BACKTEST on real recorded data (not live results)",
-      "generated_utc": "2026-11-28T22:25:25Z",
-      "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; 0.15 SOL positions; exits at bar close",
+      "generated_utc": "2026-11-28T22:43:54Z",
+      "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; 0.15 SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
       "series": {
         "SNAP": 187,
-        "OHLCV": 169
+        "OHLCV": 306,
+        "OHLCV_REC": 99
       },
       "rows": [
         {
           "dataset": "SNAP",
           "rule": "brk30_vol",
-          "signals": 65,
-          "exit": "TP +60% / SL -15% / 90m",
+          "signals": 63,
+          "exit": "TP +20% / SL -8% / 10m",
           "test": {
-            "n": 20,
-            "win_rate": 0.1,
-            "mean_pct": -8.45,
-            "median_pct": -6.57
+            "n": 15,
+            "win_rate": 0.133,
+            "mean_pct": -4.29,
+            "median_pct": -6.44
           },
           "wf": {
-            "n": 48,
-            "win_rate": 0.104,
-            "mean_pct": -6.8,
-            "lcb95_mean_pct": -9.03,
-            "max_dd_ledger_pct": 104.4
+            "n": 37,
+            "win_rate": 0.108,
+            "mean_pct": -5.22,
+            "lcb95_mean_pct": -6.51,
+            "max_dd_ledger_pct": 57.9
           },
+          "ho": {
+            "n": 13,
+            "win_rate": 0.0,
+            "mean_pct": -8.46,
+            "mean_ex_top10_pct": -15.15,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -15% / 90m",
           "hiwin_test": {
-            "n": 20,
-            "win_rate": 0.1,
-            "mean_pct": -8.41,
-            "avg_win_pct": 0.92,
-            "avg_loss_pct": -9.45
+            "n": 15,
+            "win_rate": 0.4,
+            "mean_pct": -4.79,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -8.67
           }
         },
         {
           "dataset": "SNAP",
           "rule": "brk60_strong",
           "signals": 40,
-          "exit": "TP +8% / SL -8% / 10m",
+          "exit": "TP +20% / SL -15% / 10m",
           "test": {
-            "n": 12,
-            "win_rate": 0.167,
-            "mean_pct": -3.71,
-            "median_pct": -4.29
+            "n": 10,
+            "win_rate": 0.2,
+            "mean_pct": -4.81,
+            "median_pct": -6.48
           },
           "wf": {
-            "n": 30,
-            "win_rate": 0.233,
-            "mean_pct": -4.2,
-            "lcb95_mean_pct": -8.33,
-            "max_dd_ledger_pct": 41.4
+            "n": 24,
+            "win_rate": 0.167,
+            "mean_pct": -6.99,
+            "lcb95_mean_pct": -10.38,
+            "max_dd_ledger_pct": 52.9
           },
-          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "ho": {
+            "n": 8,
+            "win_rate": 0.0,
+            "mean_pct": -18.27,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.9389
+          },
+          "sig": false,
+          "hiwin_exit": "TP +12% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 12,
-            "win_rate": 0.333,
-            "mean_pct": -10.67,
-            "avg_win_pct": 8.45,
-            "avg_loss_pct": -20.23
+            "n": 10,
+            "win_rate": 0.4,
+            "mean_pct": -12.67,
+            "avg_win_pct": 4.83,
+            "avg_loss_pct": -24.33
           }
         },
         {
           "dataset": "SNAP",
           "rule": "dip_reclaim",
-          "signals": 22,
-          "exit": "TP +12% / SL -15% / 10m",
+          "signals": 21,
+          "exit": "TP +8% / SL -8% / 10m",
           "test": {
-            "n": 7,
-            "win_rate": 0.143,
-            "mean_pct": -5.7,
-            "median_pct": -4.33
+            "n": 5,
+            "win_rate": 0.4,
+            "mean_pct": -5.81,
+            "median_pct": -3.66
           },
           "wf": {
-            "n": 16,
+            "n": 12,
             "win_rate": 0.25,
-            "mean_pct": -4.75,
-            "lcb95_mean_pct": -8.79,
-            "max_dd_ledger_pct": 23.1
+            "mean_pct": -7.06,
+            "lcb95_mean_pct": -10.5,
+            "max_dd_ledger_pct": 25.7
           },
-          "hiwin_exit": "TP +12% / SL -40% / 90m",
+          "ho": {
+            "n": 5,
+            "win_rate": 0.4,
+            "mean_pct": -2.66,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.9684
+          },
+          "sig": false,
+          "hiwin_exit": "TP +20% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 7,
-            "win_rate": 0.571,
-            "mean_pct": -5.1,
-            "avg_win_pct": 7.41,
-            "avg_loss_pct": -21.79
+            "n": 5,
+            "win_rate": 0.2,
+            "mean_pct": -21.4,
+            "avg_win_pct": 12.41,
+            "avg_loss_pct": -29.85
           }
         },
         {
           "dataset": "SNAP",
           "rule": "vol_spike",
-          "signals": 72,
+          "signals": 69,
           "exit": "TP +60% / SL -8% / 90m",
           "test": {
-            "n": 22,
-            "win_rate": 0.091,
-            "mean_pct": -7.08,
-            "median_pct": -6.03
+            "n": 17,
+            "win_rate": 0.118,
+            "mean_pct": -7.07,
+            "median_pct": -5.21
           },
           "wf": {
-            "n": 54,
-            "win_rate": 0.13,
-            "mean_pct": -6.68,
-            "lcb95_mean_pct": -8.98,
-            "max_dd_ledger_pct": 108.2
+            "n": 41,
+            "win_rate": 0.122,
+            "mean_pct": -5.56,
+            "lcb95_mean_pct": -7.91,
+            "max_dd_ledger_pct": 68.3
           },
-          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "ho": {
+            "n": 14,
+            "win_rate": 0.0,
+            "mean_pct": -7.98,
+            "mean_ex_top10_pct": -13.94,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +20% / SL -15% / 90m",
           "hiwin_test": {
-            "n": 22,
-            "win_rate": 0.136,
-            "mean_pct": -7.55,
-            "avg_win_pct": 1.57,
-            "avg_loss_pct": -8.99
+            "n": 17,
+            "win_rate": 0.118,
+            "mean_pct": -7.05,
+            "avg_win_pct": 6.71,
+            "avg_loss_pct": -8.88
           }
         },
         {
           "dataset": "SNAP",
           "rule": "quiet_breakout",
-          "signals": 57,
-          "exit": "TP +20% / SL -25% / 90m",
+          "signals": 55,
+          "exit": "TP +20% / SL -15% / 90m",
           "test": {
-            "n": 18,
-            "win_rate": 0.111,
-            "mean_pct": -8.17,
-            "median_pct": -6.55
+            "n": 14,
+            "win_rate": 0.286,
+            "mean_pct": -2.82,
+            "median_pct": -5.2
           },
           "wf": {
-            "n": 42,
-            "win_rate": 0.143,
-            "mean_pct": -4.84,
-            "lcb95_mean_pct": -7.41,
-            "max_dd_ledger_pct": 69.5
+            "n": 33,
+            "win_rate": 0.182,
+            "mean_pct": -5.33,
+            "lcb95_mean_pct": -7.51,
+            "max_dd_ledger_pct": 52.8
           },
-          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "ho": {
+            "n": 11,
+            "win_rate": 0.0,
+            "mean_pct": -9.08,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -15% / 90m",
           "hiwin_test": {
-            "n": 18,
-            "win_rate": 0.111,
-            "mean_pct": -8.13,
-            "avg_win_pct": 0.92,
-            "avg_loss_pct": -9.26
+            "n": 14,
+            "win_rate": 0.357,
+            "mean_pct": -5.03,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -8.41
           }
         },
         {
           "dataset": "SNAP",
           "rule": "flow_buyers",
-          "signals": 69,
-          "exit": "TP +35% / SL -15% / 10m",
+          "signals": 68,
+          "exit": "TP +12% / SL -15% / 10m",
           "test": {
-            "n": 21,
-            "win_rate": 0.095,
-            "mean_pct": -10.63,
-            "median_pct": -6.65
+            "n": 17,
+            "win_rate": 0.059,
+            "mean_pct": -11.65,
+            "median_pct": -6.55
           },
           "wf": {
-            "n": 51,
-            "win_rate": 0.098,
-            "mean_pct": -7.47,
-            "lcb95_mean_pct": -11.24,
-            "max_dd_ledger_pct": 114.3
+            "n": 40,
+            "win_rate": 0.075,
+            "mean_pct": -8.11,
+            "lcb95_mean_pct": -12.86,
+            "max_dd_ledger_pct": 97.3
           },
+          "ho": {
+            "n": 14,
+            "win_rate": 0.0,
+            "mean_pct": -7.09,
+            "mean_ex_top10_pct": -12.67,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 21,
-            "win_rate": 0.333,
-            "mean_pct": -8.73,
-            "avg_win_pct": 2.92,
-            "avg_loss_pct": -14.56
+            "n": 17,
+            "win_rate": 0.412,
+            "mean_pct": -17.06,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -29.72
           }
         },
         {
           "dataset": "SNAP",
           "rule": "control_any",
-          "signals": 116,
-          "exit": "TP +8% / SL -8% / 10m",
+          "signals": 115,
+          "exit": "TP +20% / SL -25% / 10m",
           "test": {
-            "n": 35,
-            "win_rate": 0.057,
-            "mean_pct": -7.21,
-            "median_pct": -6.79
+            "n": 28,
+            "win_rate": 0.036,
+            "mean_pct": -9.36,
+            "median_pct": -6.55
           },
           "wf": {
-            "n": 87,
-            "win_rate": 0.069,
-            "mean_pct": -7.64,
-            "lcb95_mean_pct": -9.21,
-            "max_dd_ledger_pct": 199.4
+            "n": 69,
+            "win_rate": 0.043,
+            "mean_pct": -8.56,
+            "lcb95_mean_pct": -10.34,
+            "max_dd_ledger_pct": 177.1
           },
-          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "ho": {
+            "n": 23,
+            "win_rate": 0.087,
+            "mean_pct": -6.13,
+            "mean_ex_top10_pct": -9.72,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 35,
-            "win_rate": 0.057,
-            "mean_pct": -7.47,
-            "avg_win_pct": 3.36,
-            "avg_loss_pct": -8.12
+            "n": 28,
+            "win_rate": 0.107,
+            "mean_pct": -14.58,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -16.46
+          }
+        },
+        {
+          "dataset": "SNAP",
+          "rule": "ctrl_postmig_dip",
+          "signals": 127,
+          "exit": "TP +30% / SL -30% / 90m",
+          "test": {
+            "n": 31,
+            "win_rate": 0.29,
+            "mean_pct": -5.21,
+            "median_pct": -6.55
+          },
+          "wf": {
+            "n": 75,
+            "win_rate": 0.307,
+            "mean_pct": -6.18,
+            "lcb95_mean_pct": -10.86,
+            "max_dd_ledger_pct": 139.0
+          },
+          "ho": {
+            "n": 26,
+            "win_rate": 0.308,
+            "mean_pct": -8.65,
+            "mean_ex_top10_pct": -18.28,
+            "p_mean_gt0": 0.995
+          },
+          "sig": false,
+          "hiwin_exit": "TP +30% / SL -30% / 90m",
+          "hiwin_test": {
+            "n": 31,
+            "win_rate": 0.29,
+            "mean_pct": -5.21,
+            "avg_win_pct": 17.05,
+            "avg_loss_pct": -14.31
+          }
+        },
+        {
+          "dataset": "SNAP",
+          "rule": "baseline_age30",
+          "signals": 49,
+          "exit": "TP +100000% / SL -100% / 60m",
+          "test": {
+            "n": 12,
+            "win_rate": 0.0,
+            "mean_pct": -84.3,
+            "median_pct": -99.8
+          },
+          "wf": {
+            "n": 29,
+            "win_rate": 0.069,
+            "mean_pct": -65.22,
+            "lcb95_mean_pct": -81.32,
+            "max_dd_ledger_pct": 567.5
+          },
+          "ho": {
+            "n": 10,
+            "win_rate": 0.1,
+            "mean_pct": -71.87,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +100000% / SL -100% / 60m",
+          "hiwin_test": {
+            "n": 12,
+            "win_rate": 0.0,
+            "mean_pct": -84.3,
+            "avg_win_pct": null,
+            "avg_loss_pct": -84.3
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "brk30_vol",
-          "signals": 2406,
+          "signals": 2408,
           "exit": "TP +35% / SL -40% / 90m",
           "test": {
-            "n": 722,
-            "win_rate": 0.126,
-            "mean_pct": -5.84,
-            "median_pct": -6.86
+            "n": 578,
+            "win_rate": 0.112,
+            "mean_pct": -6.49,
+            "median_pct": -6.89
           },
           "wf": {
-            "n": 1804,
-            "win_rate": 0.113,
-            "mean_pct": -6.14,
-            "lcb95_mean_pct": -6.57,
-            "max_dd_ledger_pct": 3321.7
+            "n": 1444,
+            "win_rate": 0.09,
+            "mean_pct": -6.34,
+            "lcb95_mean_pct": -6.71,
+            "max_dd_ledger_pct": 2747.8
           },
+          "ho": {
+            "n": 482,
+            "win_rate": 0.127,
+            "mean_pct": -6.16,
+            "mean_ex_top10_pct": -6.86,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 722,
-            "win_rate": 0.213,
-            "mean_pct": -6.17,
-            "avg_win_pct": 4.84,
-            "avg_loss_pct": -9.16
+            "n": 578,
+            "win_rate": 0.171,
+            "mean_pct": -7.08,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -8.76
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "brk60_strong",
-          "signals": 281,
+          "signals": 282,
           "exit": "TP +100% / SL -40% / 90m / trail 35% after +15%",
           "test": {
-            "n": 85,
-            "win_rate": 0.282,
-            "mean_pct": -1.69,
-            "median_pct": -12.43
+            "n": 68,
+            "win_rate": 0.338,
+            "mean_pct": -2.19,
+            "median_pct": -8.76
           },
           "wf": {
-            "n": 210,
-            "win_rate": 0.329,
-            "mean_pct": -2.92,
-            "lcb95_mean_pct": -7.14,
-            "max_dd_ledger_pct": 205.8
+            "n": 168,
+            "win_rate": 0.345,
+            "mean_pct": -4.31,
+            "lcb95_mean_pct": -7.8,
+            "max_dd_ledger_pct": 245.9
           },
+          "ho": {
+            "n": 57,
+            "win_rate": 0.281,
+            "mean_pct": -8.6,
+            "mean_ex_top10_pct": -16.1,
+            "p_mean_gt0": 0.9975
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 85,
-            "win_rate": 0.671,
-            "mean_pct": -2.48,
-            "avg_win_pct": 7.99,
-            "avg_loss_pct": -23.8
+            "n": 68,
+            "win_rate": 0.691,
+            "mean_pct": -5.96,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -21.61
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "mom15_hl",
-          "signals": 228,
-          "exit": "TP +100% / SL -40% / 90m",
+          "signals": 253,
+          "exit": "TP +100% / SL -25% / 90m",
           "test": {
-            "n": 69,
-            "win_rate": 0.333,
-            "mean_pct": -3.08,
-            "median_pct": -14.18
+            "n": 61,
+            "win_rate": 0.311,
+            "mean_pct": 0.41,
+            "median_pct": -15.62
           },
           "wf": {
-            "n": 171,
-            "win_rate": 0.357,
-            "mean_pct": -0.36,
-            "lcb95_mean_pct": -7.17,
-            "max_dd_ledger_pct": 193.9
+            "n": 151,
+            "win_rate": 0.377,
+            "mean_pct": 1.9,
+            "lcb95_mean_pct": -4.79,
+            "max_dd_ledger_pct": 124.9
           },
-          "hiwin_exit": "TP +8% / SL -40% / 90m",
+          "ho": {
+            "n": 51,
+            "win_rate": 0.353,
+            "mean_pct": -2.59,
+            "mean_ex_top10_pct": -17.04,
+            "p_mean_gt0": 0.6925
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 69,
-            "win_rate": 0.594,
-            "mean_pct": -7.9,
-            "avg_win_pct": 7.55,
-            "avg_loss_pct": -30.54
+            "n": 61,
+            "win_rate": 0.639,
+            "mean_pct": -10.94,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -32.17
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "dip_reclaim",
-          "signals": 107,
-          "exit": "TP +100% / SL -40% / 90m / trail 35% after +15%",
+          "signals": 108,
+          "exit": "TP +100% / SL -40% / 90m",
           "test": {
-            "n": 33,
-            "win_rate": 0.394,
-            "mean_pct": 7.08,
-            "median_pct": -5.61
+            "n": 26,
+            "win_rate": 0.462,
+            "mean_pct": 5.11,
+            "median_pct": -1.37
           },
           "wf": {
-            "n": 80,
-            "win_rate": 0.487,
-            "mean_pct": 9.42,
-            "lcb95_mean_pct": -0.36,
-            "max_dd_ledger_pct": 38.1
+            "n": 64,
+            "win_rate": 0.562,
+            "mean_pct": 7.61,
+            "lcb95_mean_pct": -0.74,
+            "max_dd_ledger_pct": 60.1
           },
-          "hiwin_exit": "TP +8% / SL -40% / 90m",
+          "ho": {
+            "n": 22,
+            "win_rate": 0.318,
+            "mean_pct": -6.21,
+            "mean_ex_top10_pct": -31.92,
+            "p_mean_gt0": 0.7713
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 33,
-            "win_rate": 0.879,
-            "mean_pct": 0.65,
-            "avg_win_pct": 4.15,
-            "avg_loss_pct": -24.68
+            "n": 26,
+            "win_rate": 0.692,
+            "mean_pct": -8.34,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -29.45
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "dip_deep_bounce",
-          "signals": 29,
-          "exit": "TP +100% / SL -40% / 10m",
+          "signals": 32,
+          "exit": "TP +100% / SL -25% / 90m",
           "test": {
-            "n": 9,
-            "win_rate": 0.667,
-            "mean_pct": 3.39,
-            "median_pct": 6.2
+            "n": 8,
+            "win_rate": 0.125,
+            "mean_pct": -14.06,
+            "median_pct": -30.35
           },
           "wf": {
-            "n": 21,
-            "win_rate": 0.571,
-            "mean_pct": 6.53,
-            "lcb95_mean_pct": -5.6,
-            "max_dd_ledger_pct": 20.7
+            "n": 18,
+            "win_rate": 0.333,
+            "mean_pct": -7.96,
+            "lcb95_mean_pct": -20.73,
+            "max_dd_ledger_pct": 46.6
           },
-          "hiwin_exit": "TP +8% / SL -15% / 90m",
+          "ho": {
+            "n": 7,
+            "win_rate": 0.571,
+            "mean_pct": 4.14,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.3118
+          },
+          "sig": false,
+          "hiwin_exit": "TP +12% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 9,
-            "win_rate": 0.778,
-            "mean_pct": 0.78,
-            "avg_win_pct": 7.5,
-            "avg_loss_pct": -22.73
+            "n": 8,
+            "win_rate": 0.625,
+            "mean_pct": -13.59,
+            "avg_win_pct": 4.83,
+            "avg_loss_pct": -44.28
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "vol_spike",
-          "signals": 2796,
-          "exit": "TP +12% / SL -40% / 90m",
+          "signals": 2794,
+          "exit": "TP +35% / SL -40% / 90m",
           "test": {
-            "n": 839,
-            "win_rate": 0.135,
-            "mean_pct": -5.68,
-            "median_pct": -6.72
+            "n": 671,
+            "win_rate": 0.094,
+            "mean_pct": -6.26,
+            "median_pct": -6.8
           },
           "wf": {
-            "n": 2097,
-            "win_rate": 0.124,
-            "mean_pct": -6.02,
-            "lcb95_mean_pct": -6.29,
-            "max_dd_ledger_pct": 3787.1
+            "n": 1676,
+            "win_rate": 0.068,
+            "mean_pct": -6.34,
+            "lcb95_mean_pct": -6.59,
+            "max_dd_ledger_pct": 3197.6
           },
-          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "ho": {
+            "n": 559,
+            "win_rate": 0.1,
+            "mean_pct": -6.11,
+            "mean_ex_top10_pct": -6.7,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 839,
-            "win_rate": 0.169,
-            "mean_pct": -5.83,
-            "avg_win_pct": 4.62,
-            "avg_loss_pct": -7.96
+            "n": 671,
+            "win_rate": 0.13,
+            "mean_pct": -6.72,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -7.87
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "trend_pullback",
-          "signals": 117,
-          "exit": "TP +35% / SL -40% / 90m",
+          "signals": 118,
+          "exit": "TP +100% / SL -15% / 90m",
           "test": {
-            "n": 36,
-            "win_rate": 0.389,
-            "mean_pct": -0.91,
-            "median_pct": -11.6
+            "n": 29,
+            "win_rate": 0.241,
+            "mean_pct": -3.5,
+            "median_pct": -21.32
           },
           "wf": {
-            "n": 87,
-            "win_rate": 0.264,
-            "mean_pct": -2.3,
-            "lcb95_mean_pct": -8.96,
-            "max_dd_ledger_pct": 97.8
+            "n": 70,
+            "win_rate": 0.329,
+            "mean_pct": -3.12,
+            "lcb95_mean_pct": -10.76,
+            "max_dd_ledger_pct": 142.9
           },
+          "ho": {
+            "n": 24,
+            "win_rate": 0.25,
+            "mean_pct": -8.04,
+            "mean_ex_top10_pct": -32.45,
+            "p_mean_gt0": 0.8302
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 36,
-            "win_rate": 0.667,
-            "mean_pct": -4.87,
-            "avg_win_pct": 7.05,
-            "avg_loss_pct": -28.7
+            "n": 29,
+            "win_rate": 0.655,
+            "mean_pct": -7.57,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -23.92
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "quiet_breakout",
-          "signals": 2256,
-          "exit": "TP +12% / SL -25% / 90m",
+          "signals": 2258,
+          "exit": "TP +35% / SL -25% / 90m",
           "test": {
-            "n": 677,
-            "win_rate": 0.137,
-            "mean_pct": -5.82,
-            "median_pct": -6.75
+            "n": 542,
+            "win_rate": 0.089,
+            "mean_pct": -6.33,
+            "median_pct": -6.89
           },
           "wf": {
-            "n": 1692,
-            "win_rate": 0.102,
-            "mean_pct": -6.13,
-            "lcb95_mean_pct": -6.45,
-            "max_dd_ledger_pct": 3112.8
+            "n": 1354,
+            "win_rate": 0.078,
+            "mean_pct": -6.21,
+            "lcb95_mean_pct": -6.54,
+            "max_dd_ledger_pct": 2527.9
           },
+          "ho": {
+            "n": 452,
+            "win_rate": 0.102,
+            "mean_pct": -5.31,
+            "mean_ex_top10_pct": -6.82,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 677,
-            "win_rate": 0.164,
-            "mean_pct": -5.97,
-            "avg_win_pct": 4.49,
-            "avg_loss_pct": -8.02
+            "n": 542,
+            "win_rate": 0.12,
+            "mean_pct": -6.81,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -7.87
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "control_any",
-          "signals": 7894,
-          "exit": "TP +35% / SL -40% / 90m",
+          "signals": 7974,
+          "exit": "TP +100% / SL -25% / 90m",
           "test": {
-            "n": 2369,
-            "win_rate": 0.142,
-            "mean_pct": -5.77,
-            "median_pct": -6.66
+            "n": 1914,
+            "win_rate": 0.134,
+            "mean_pct": -5.51,
+            "median_pct": -6.65
           },
           "wf": {
-            "n": 5920,
-            "win_rate": 0.111,
-            "mean_pct": -6.0,
-            "lcb95_mean_pct": -6.26,
-            "max_dd_ledger_pct": 10654.7
+            "n": 4784,
+            "win_rate": 0.093,
+            "mean_pct": -6.16,
+            "lcb95_mean_pct": -6.42,
+            "max_dd_ledger_pct": 8913.9
           },
+          "ho": {
+            "n": 1595,
+            "win_rate": 0.137,
+            "mean_pct": -5.52,
+            "mean_ex_top10_pct": -6.11,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 1914,
+            "win_rate": 0.205,
+            "mean_pct": -6.69,
+            "avg_win_pct": 1.03,
+            "avg_loss_pct": -8.69
+          }
+        },
+        {
+          "dataset": "OHLCV",
+          "rule": "ctrl_postmig_dip",
+          "signals": 353,
+          "exit": "TP +30% / SL -30% / 90m",
+          "test": {
+            "n": 85,
+            "win_rate": 0.329,
+            "mean_pct": -11.63,
+            "median_pct": -7.46
+          },
+          "wf": {
+            "n": 211,
+            "win_rate": 0.365,
+            "mean_pct": -11.44,
+            "lcb95_mean_pct": -15.26,
+            "max_dd_ledger_pct": 762.2
+          },
+          "ho": {
+            "n": 71,
+            "win_rate": 0.31,
+            "mean_pct": -9.79,
+            "mean_ex_top10_pct": -14.99,
+            "p_mean_gt0": 0.9996
+          },
+          "sig": false,
+          "hiwin_exit": "TP +30% / SL -30% / 90m",
+          "hiwin_test": {
+            "n": 85,
+            "win_rate": 0.329,
+            "mean_pct": -11.63,
+            "avg_win_pct": 21.03,
+            "avg_loss_pct": -27.67
+          }
+        },
+        {
+          "dataset": "OHLCV",
+          "rule": "baseline_age30",
+          "signals": 59,
+          "exit": "TP +100000% / SL -100% / 60m",
+          "test": {
+            "n": 15,
+            "win_rate": 0.667,
+            "mean_pct": 8.35,
+            "median_pct": 16.84
+          },
+          "wf": {
+            "n": 35,
+            "win_rate": 0.743,
+            "mean_pct": 7.9,
+            "lcb95_mean_pct": -8.0,
+            "max_dd_ledger_pct": 38.9
+          },
+          "ho": {
+            "n": 12,
+            "win_rate": 0.75,
+            "mean_pct": 23.26,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.0367
+          },
+          "sig": false,
+          "hiwin_exit": "TP +100000% / SL -100% / 60m",
+          "hiwin_test": {
+            "n": 15,
+            "win_rate": 0.667,
+            "mean_pct": 8.35,
+            "avg_win_pct": 32.57,
+            "avg_loss_pct": -40.1
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "brk30_vol",
+          "signals": 923,
+          "exit": "TP +20% / SL -25% / 90m",
+          "test": {
+            "n": 222,
+            "win_rate": 0.257,
+            "mean_pct": -5.53,
+            "median_pct": -6.35
+          },
+          "wf": {
+            "n": 553,
+            "win_rate": 0.159,
+            "mean_pct": -5.28,
+            "lcb95_mean_pct": -6.03,
+            "max_dd_ledger_pct": 876.2
+          },
+          "ho": {
+            "n": 185,
+            "win_rate": 0.238,
+            "mean_pct": -6.47,
+            "mean_ex_top10_pct": -8.36,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 222,
+            "win_rate": 0.333,
+            "mean_pct": -6.73,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -10.6
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "brk60_strong",
+          "signals": 214,
+          "exit": "TP +35% / SL -40% / 90m",
+          "test": {
+            "n": 52,
+            "win_rate": 0.423,
+            "mean_pct": -2.93,
+            "median_pct": -4.27
+          },
+          "wf": {
+            "n": 128,
+            "win_rate": 0.398,
+            "mean_pct": -5.56,
+            "lcb95_mean_pct": -8.6,
+            "max_dd_ledger_pct": 230.9
+          },
+          "ho": {
+            "n": 43,
+            "win_rate": 0.279,
+            "mean_pct": -10.2,
+            "mean_ex_top10_pct": -21.36,
+            "p_mean_gt0": 0.997
+          },
+          "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 2369,
-            "win_rate": 0.22,
-            "mean_pct": -5.98,
-            "avg_win_pct": 4.4,
-            "avg_loss_pct": -8.9
+            "n": 52,
+            "win_rate": 0.673,
+            "mean_pct": -6.15,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -20.96
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "mom15_hl",
+          "signals": 192,
+          "exit": "TP +100% / SL -25% / 90m",
+          "test": {
+            "n": 46,
+            "win_rate": 0.283,
+            "mean_pct": -3.58,
+            "median_pct": -16.4
+          },
+          "wf": {
+            "n": 114,
+            "win_rate": 0.342,
+            "mean_pct": -3.58,
+            "lcb95_mean_pct": -11.13,
+            "max_dd_ledger_pct": 158.8
+          },
+          "ho": {
+            "n": 39,
+            "win_rate": 0.231,
+            "mean_pct": -9.07,
+            "mean_ex_top10_pct": -25.72,
+            "p_mean_gt0": 0.9434
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 46,
+            "win_rate": 0.652,
+            "mean_pct": -10.98,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -33.52
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "dip_reclaim",
+          "signals": 90,
+          "exit": "TP +100% / SL -25% / 90m",
+          "test": {
+            "n": 22,
+            "win_rate": 0.409,
+            "mean_pct": -0.85,
+            "median_pct": -6.62
+          },
+          "wf": {
+            "n": 54,
+            "win_rate": 0.5,
+            "mean_pct": 3.38,
+            "lcb95_mean_pct": -5.76,
+            "max_dd_ledger_pct": 57.3
+          },
+          "ho": {
+            "n": 18,
+            "win_rate": 0.333,
+            "mean_pct": -4.28,
+            "mean_ex_top10_pct": -33.11,
+            "p_mean_gt0": 0.6763
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 22,
+            "win_rate": 0.773,
+            "mean_pct": -6.14,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -30.56
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "dip_deep_bounce",
+          "signals": 22,
+          "exit": "TP +8% / SL -8% / 10m",
+          "test": {
+            "n": 6,
+            "win_rate": 0.833,
+            "mean_pct": -2.44,
+            "median_pct": 1.04
+          },
+          "wf": {
+            "n": 12,
+            "win_rate": 0.583,
+            "mean_pct": -8.1,
+            "lcb95_mean_pct": -14.74,
+            "max_dd_ledger_pct": 29.2
+          },
+          "ho": {
+            "n": 5,
+            "win_rate": 0.4,
+            "mean_pct": 1.63,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.3743
+          },
+          "sig": false,
+          "hiwin_exit": "TP +12% / SL -15% / 90m",
+          "hiwin_test": {
+            "n": 6,
+            "win_rate": 0.833,
+            "mean_pct": -0.01,
+            "avg_win_pct": 4.83,
+            "avg_loss_pct": -24.23
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "vol_spike",
+          "signals": 946,
+          "exit": "TP +20% / SL -25% / 90m",
+          "test": {
+            "n": 227,
+            "win_rate": 0.247,
+            "mean_pct": -4.83,
+            "median_pct": -6.13
+          },
+          "wf": {
+            "n": 567,
+            "win_rate": 0.139,
+            "mean_pct": -5.67,
+            "lcb95_mean_pct": -6.23,
+            "max_dd_ledger_pct": 965.0
+          },
+          "ho": {
+            "n": 190,
+            "win_rate": 0.232,
+            "mean_pct": -5.25,
+            "mean_ex_top10_pct": -7.02,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 227,
+            "win_rate": 0.335,
+            "mean_pct": -5.74,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -9.13
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "trend_pullback",
+          "signals": 93,
+          "exit": "TP +35% / SL -40% / 90m / trail 35% after +15%",
+          "test": {
+            "n": 23,
+            "win_rate": 0.435,
+            "mean_pct": -0.48,
+            "median_pct": -8.52
+          },
+          "wf": {
+            "n": 55,
+            "win_rate": 0.436,
+            "mean_pct": -4.73,
+            "lcb95_mean_pct": -11.9,
+            "max_dd_ledger_pct": 94.1
+          },
+          "ho": {
+            "n": 19,
+            "win_rate": 0.368,
+            "mean_pct": -8.42,
+            "mean_ex_top10_pct": -34.82,
+            "p_mean_gt0": 0.8895
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -40% / 90m",
+          "hiwin_test": {
+            "n": 23,
+            "win_rate": 0.652,
+            "mean_pct": -6.62,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -20.97
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "quiet_breakout",
+          "signals": 803,
+          "exit": "TP +60% / SL -25% / 90m",
+          "test": {
+            "n": 193,
+            "win_rate": 0.249,
+            "mean_pct": -3.99,
+            "median_pct": -5.88
+          },
+          "wf": {
+            "n": 481,
+            "win_rate": 0.139,
+            "mean_pct": -5.32,
+            "lcb95_mean_pct": -5.96,
+            "max_dd_ledger_pct": 768.1
+          },
+          "ho": {
+            "n": 161,
+            "win_rate": 0.211,
+            "mean_pct": -4.75,
+            "mean_ex_top10_pct": -6.7,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 193,
+            "win_rate": 0.326,
+            "mean_pct": -5.31,
+            "avg_win_pct": 1.01,
+            "avg_loss_pct": -8.38
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "control_any",
+          "signals": 2943,
+          "exit": "TP +35% / SL -25% / 90m",
+          "test": {
+            "n": 707,
+            "win_rate": 0.26,
+            "mean_pct": -4.87,
+            "median_pct": -6.59
+          },
+          "wf": {
+            "n": 1765,
+            "win_rate": 0.18,
+            "mean_pct": -5.36,
+            "lcb95_mean_pct": -5.94,
+            "max_dd_ledger_pct": 2843.5
+          },
+          "ho": {
+            "n": 589,
+            "win_rate": 0.233,
+            "mean_pct": -5.31,
+            "mean_ex_top10_pct": -6.92,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
+          "hiwin_test": {
+            "n": 707,
+            "win_rate": 0.412,
+            "mean_pct": -6.57,
+            "avg_win_pct": 1.04,
+            "avg_loss_pct": -11.88
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "ctrl_postmig_dip",
+          "signals": 273,
+          "exit": "TP +30% / SL -30% / 90m",
+          "test": {
+            "n": 66,
+            "win_rate": 0.303,
+            "mean_pct": -10.32,
+            "median_pct": -7.44
+          },
+          "wf": {
+            "n": 163,
+            "win_rate": 0.313,
+            "mean_pct": -13.38,
+            "lcb95_mean_pct": -17.67,
+            "max_dd_ledger_pct": 694.3
+          },
+          "ho": {
+            "n": 55,
+            "win_rate": 0.273,
+            "mean_pct": -11.7,
+            "mean_ex_top10_pct": -19.16,
+            "p_mean_gt0": 0.9997
+          },
+          "sig": false,
+          "hiwin_exit": "TP +30% / SL -30% / 90m",
+          "hiwin_test": {
+            "n": 66,
+            "win_rate": 0.303,
+            "mean_pct": -10.32,
+            "avg_win_pct": 21.89,
+            "avg_loss_pct": -24.32
+          }
+        },
+        {
+          "dataset": "OHLCV_REC",
+          "rule": "baseline_age30",
+          "signals": 37,
+          "exit": "TP +100000% / SL -100% / 60m",
+          "test": {
+            "n": 9,
+            "win_rate": 0.667,
+            "mean_pct": 4.72,
+            "median_pct": 1.54
+          },
+          "wf": {
+            "n": 21,
+            "win_rate": 0.762,
+            "mean_pct": 6.92,
+            "lcb95_mean_pct": -16.57,
+            "max_dd_ledger_pct": 34.4
+          },
+          "ho": {
+            "n": 8,
+            "win_rate": 0.75,
+            "mean_pct": 34.31,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 0.0319
+          },
+          "sig": false,
+          "hiwin_exit": "TP +100000% / SL -100% / 60m",
+          "hiwin_test": {
+            "n": 9,
+            "win_rate": 0.667,
+            "mean_pct": 4.72,
+            "avg_win_pct": 29.34,
+            "avg_loss_pct": -44.54
           }
         }
       ]
@@ -5683,23 +6362,16 @@
     "sizing": "Default 30% of sleeve equity per trade, max 3 open, min 0.03 SOL (exceptions shown per sleeve)",
     "data_source": "GeckoTerminal (shared 10 req/min budget, calls >= 5.5 s apart; all open positions refreshed together, target every ~25 s, slower when GeckoTerminal rate-limits the shared GitHub runner IP; its own cache can add up to ~60 s)",
     "gt_budget": {
-      "calls_last_60s": 7,
+      "calls_last_60s": 1,
       "budget_per_min": 10,
-      "total_calls": 31,
-      "http_429": 7,
-      "refused_by_priority": {
-        "2": 16,
-        "1": 14
-      },
+      "total_calls": 1,
+      "http_429": 0,
+      "refused_by_priority": {},
       "calls_by_bot": {
-        "recorder": 1,
-        "scout": 1,
-        "trader": 13,
-        "sniper": 13,
-        "shadow": 3
+        "recorder": 1
       },
       "backoff_s": 0,
-      "http_429_last_10min": 7
+      "http_429_last_10min": 0
     }
   }
 }
