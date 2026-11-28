@@ -232,6 +232,25 @@ def _summarize_latency():
                 if r.get("value_s") is None:
                     continue
                 kinds[r.get("kind") or "unknown"].append(float(r["value_s"]))
+        det = os.path.join(DATA, "sniper_detections.jsonl")
+        go = (_load(STATUS, {}) or {}).get("go_live_unix")
+        if os.path.exists(det):
+            with open(det) as f:
+                dlines = f.readlines()[-8000:]
+            for line in dlines:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("latency_s") is None:
+                    continue
+                if (r.get("source") or "") not in ("pumpdev", "pumpportal"):
+                    continue
+                # live-feed era only, once go-live is known
+                ts = r.get("detected")
+                if go and ts and ts < go:
+                    continue
+                kinds["launch_to_detect"].append(float(r["latency_s"]))
     except OSError:
         pass
     return {k: {"n": len(xs), "median": _pct(xs, 50), "p90": _pct(xs, 90),

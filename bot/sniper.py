@@ -43,6 +43,30 @@ def log(m):
         f.write(f"{iso()} {m}\n")
 
 
+def _record_detect_latency(mint, w):
+    """Write launch→detect once we have both timestamps (often created is back-filled from pump.fun)."""
+    if not w or not w.get("created") or not w.get("detected"):
+        return
+    if w.get("_lat_logged"):
+        return
+    w["_lat_logged"] = True
+    l = round(w["detected"] - w["created"], 2)
+    try:
+        os.makedirs(os.path.dirname(DET), exist_ok=True)
+        with open(DET, "a") as f:
+            f.write(json.dumps({"t": iso(), "mint": mint, "source": w.get("source"), "latency_s": l,
+                                "detected": w.get("detected"), "created": w.get("created"),
+                                "backfilled": True}) + "\n")
+    except OSError:
+        pass
+    if (w.get("source") or "") in ("pumpdev", "pumpportal"):
+        try:
+            import feeds as _feeds
+            _feeds.record_latency("launch_to_detect", l, source=w.get("source"), mint=mint)
+        except Exception:
+            pass
+
+
 def fetch(url):
     try:
         return get_json(url, timeout=8, retries=2)
@@ -122,6 +146,7 @@ def main():
                     new_det.append((m, w))
                 elif not w.get("created"):
                     w["created"] = ct / 1000
+                    _record_detect_latency(m, w)
                 w["mcap"] = c.get("usd_market_cap")
                 w["complete"] = c.get("complete")
                 w["metadata_uri"] = c.get("metadata_uri")
@@ -160,6 +185,13 @@ def main():
                 lat.append((w["source"], l))
                 f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l,
                                     "detected": w.get("detected"), "created": w.get("created")}) + "\n")
+                w["_lat_logged"] = True
+                if (w.get("source") or "") in ("pumpdev", "pumpportal"):
+                    try:
+                        import feeds as _feeds
+                        _feeds.record_latency("launch_to_detect", l, source=w.get("source"), mint=mint if False else m)
+                    except Exception:
+                        pass
             else:
                 f.write(json.dumps({"t": iso(), "mint": m, "source": w.get("source"), "latency_s": None,
                                     "detected": w.get("detected")}) + "\n")
@@ -199,6 +231,7 @@ def main():
         if not w.get("created") and p.get("pairCreatedAt"):
             w["created"] = p["pairCreatedAt"] / 1000
             l = round(w["detected"] - w["created"], 2)
+            _record_detect_latency(m, w)
             with open(DET, "a") as f:
                 f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l}) + "\n")
         checked += 1
