@@ -1099,6 +1099,32 @@ async def pumpdev_loop():
             if trade_key_ok:
                 await sync_trade_subs()
             last_msg = time.time()
+            last_auth_try = time.time()
+
+            def apply_auth_frame(ev):
+                """Apply a PumpDev auth ack or mid-connection tier change. Never logs the key."""
+                nonlocal authed, trade_key_ok, auth_status, auth_reason
+                auth_status = str(ev.get("status") or "").lower() or "unknown"
+                auth_reason = ev.get("reason") or ev.get("code") or ev.get("message")
+                if isinstance(auth_reason, str):
+                    auth_reason = _redact(auth_reason)[:160]
+                if auth_status in ("ok", "success", "authenticated"):
+                    if not authed:
+                        log("pumpdev: authenticated (keyed free-plan limits)")
+                    authed = True
+                    trade_key_ok = True
+                elif auth_status == "free":
+                    authed = False
+                    trade_key_ok = False
+                    log(f"pumpdev: key not applied (status=free reason={auth_reason}); launches only")
+                elif auth_status == "error":
+                    # keep whatever tier we already have; retry later on this same socket
+                    log(f"pumpdev: auth error reason={auth_reason}; will retry on this connection")
+                patch_status("pumpdev", up=True,
+                             last_error=(None if authed else f"auth status={auth_status} reason={auth_reason}"),
+                             auth=("key" if authed else ("free" if auth_status == "free" else "anonymous")),
+                             auth_status=auth_status, auth_reason=auth_reason, **usage_fields())
+
             while not _stop:
                 timeout = max(3, min(5, PUMPDEV_SILENCE_S - (time.time() - last_msg)))
                 try:
@@ -1107,6 +1133,10 @@ async def pumpdev_loop():
                     if time.time() - last_msg > PUMPDEV_SILENCE_S:
                         log(f"pumpdev: silence >{PUMPDEV_SILENCE_S}s, reconnecting")
                         break
+                    if key and not trade_key_ok and time.time() - last_auth_try >= 45:
+                        last_auth_try = time.time()
+                        await ws.send(json.dumps({"method": "auth", "key": key}))
+                        log("pumpdev: retrying auth on the same connection")
                     if trade_key_ok:
                         await sync_trade_subs()
                     continue
@@ -1114,6 +1144,11 @@ async def pumpdev_loop():
                 receipt = last_msg
                 for ev in unwrap(raw):
                     typ = tx_type(ev)
+                    if str(ev.get("type") or "").lower() == "auth":
+                        apply_auth_frame(ev)
+                        if trade_key_ok:
+                            await sync_trade_subs()
+                        continue
                     if typ in ("subscription_limit", "subscriptionlimit") or ev.get("type") == "SUBSCRIPTION_LIMIT":
                         note_schema("pumpdev_sub_limit", ev)
                         acked = ev.get("subscribed") or ev.get("keys") or ev.get("mints") or []
