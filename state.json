@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T23:12:06Z",
+  "updated_at": "2026-11-28T23:12:47Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,22 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T16:31:46Z",
-      "equity": 0.431379
-    },
-    {
-      "t": "2026-11-28T16:31:55Z",
-      "equity": 0.431379
-    },
-    {
-      "t": "2026-11-28T16:32:05Z",
-      "equity": 0.431379
-    },
-    {
-      "t": "2026-11-28T16:32:15Z",
-      "equity": 0.431379
-    },
     {
       "t": "2026-11-28T16:32:25Z",
       "equity": 0.423218
@@ -4277,6 +4261,22 @@
     {
       "t": "2026-11-28T23:12:06Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:12:17Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:12:27Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:12:45Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:12:47Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T23:12:06Z",
+      "t": "2026-11-28T23:12:47Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T23:12:06Z",
-      "msg": "No new entry: no entry signal among 2 shortlisted tokens (e.g. nelson: 5m volume pace 0.13x of 1h avg (<1.3); Fireball: 5m volume pace 0.40x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T23:12:47Z",
+      "msg": "No new entry: no entry signal among 2 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T23:12:06Z",
+    "t": "2026-11-28T23:12:47Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 2
@@ -5316,7 +5316,7 @@
       }
     },
     "version": 3,
-    "updated_at": "2026-11-28T23:11:57Z",
+    "updated_at": "2026-11-28T23:12:37Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json). Promote to the main portfolio only after >= 30 live closed trades with average P&L > 0 after costs at p < 0.05/15 (Bonferroni over all sleeves), average still > 0 after dropping the 10 best trades, average P&L and win rate at least main's; controls/baselines are never promoted.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -6422,7 +6422,7 @@
     "gt_budget": {
       "calls_last_60s": 5,
       "budget_per_min": 10,
-      "total_calls": 178,
+      "total_calls": 181,
       "http_429": 55,
       "refused_by_priority": {
         "2": 78,
@@ -6431,12 +6431,12 @@
       "calls_by_bot": {
         "recorder": 1,
         "trader": 50,
-        "sniper": 109,
+        "sniper": 110,
         "shadow": 16,
-        "scout": 2
+        "scout": 4
       },
       "backoff_s": 0,
-      "http_429_last_10min": 24
+      "http_429_last_10min": 22
     }
   }
 }
