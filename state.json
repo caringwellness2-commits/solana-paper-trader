@@ -1,32 +1,32 @@
 {
-  "updated_at": "2026-11-28T19:36:48Z",
+  "updated_at": "2026-11-28T19:59:06Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.353743,
-  "equity": 0.389514,
+  "cash": 0.318369,
+  "equity": 0.34883,
   "open_positions": [
     {
-      "symbol": "nelson",
-      "mint": "GsL7U8YEcFJE2NrQ5mAALjuUm3giPk71WraLAuBCpump",
-      "opened_at": "2026-11-28T19:32:48Z",
+      "symbol": "CEO",
+      "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
+      "opened_at": "2026-11-28T19:58:36Z",
       "strategy": "sniper",
-      "cost_sol": 0.039305,
-      "value_sol": 0.035771,
-      "pnl_pct": -8.99,
-      "qty": 44609.11441882263,
-      "entry_price_sol": 8.197e-07,
+      "cost_sol": 0.035374,
+      "value_sol": 0.030461,
+      "pnl_pct": -13.89,
+      "qty": 22607.755889617983,
+      "entry_price_sol": 1.447e-06,
       "entry_slippage_pct": 1.0,
-      "pair_address": "HkszmWg2LBDyTBWiGkibaqUFasvf1JoB6TU9hqdhXjWz",
-      "entry_liquidity_usd": 16100.25,
-      "entry_signal": "new pair (age 29.6 min, detected 5.84s after creation) passed research: liq $16,100; 5m 398 buys/246 sells (62% buys), 5m -4.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 7.8%, creator 0.0%, LP locked 100%, insiders 0",
+      "pair_address": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+      "entry_liquidity_usd": 55268.03,
+      "entry_signal": "new pair (age 26.4 min, detected 118.78s after creation) passed research: liq $55,268; 5m 35 buys/21 sells (62% buys), 5m +1.5%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 22.7%, creator 0.0%, LP locked 99.9899999999908%, insiders 0",
       "tp1_done": false,
-      "peak_value_sol": 0.035771,
-      "peak_pnl_pct": -8.99,
-      "move_pct": 5.39,
-      "peak_move_pct": 5.39,
+      "peak_value_sol": 0.030461,
+      "peak_pnl_pct": -13.89,
+      "move_pct": 1.24,
+      "peak_move_pct": 1.24,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 8.639e-07,
-      "last_liquidity_usd": 16692
+      "last_price_sol": 1.465e-06,
+      "last_liquidity_usd": 55627.23
     }
   ],
   "closed_trades": [
@@ -227,6 +227,20 @@
       "reason": "emergency exit: liquidity $2,326 < $5k",
       "strategy": "sniper",
       "exit_price_sol": 3.061e-08,
+      "exit_slippage_pct": 1.0
+    },
+    {
+      "symbol": "nelson",
+      "mint": "GsL7U8YEcFJE2NrQ5mAALjuUm3giPk71WraLAuBCpump",
+      "opened_at": "2026-11-28T19:32:48Z",
+      "closed_at": "2026-11-28T19:58:27Z",
+      "cost_sol": 0.039305,
+      "proceeds_sol": 0.0,
+      "pnl_sol": -0.039305,
+      "pnl_pct": -100.0,
+      "reason": "emergency exit: liquidity $1,397 < $5k",
+      "strategy": "sniper",
+      "exit_price_sol": 1.896e-08,
       "exit_slippage_pct": 1.0
     }
   ],
@@ -3770,6 +3784,26 @@
     {
       "t": "2026-11-28T19:36:48Z",
       "equity": 0.389514
+    },
+    {
+      "t": "2026-11-28T19:58:27Z",
+      "equity": 0.353743
+    },
+    {
+      "t": "2026-11-28T19:58:36Z",
+      "equity": 0.348431
+    },
+    {
+      "t": "2026-11-28T19:58:46Z",
+      "equity": 0.348431
+    },
+    {
+      "t": "2026-11-28T19:58:56Z",
+      "equity": 0.348431
+    },
+    {
+      "t": "2026-11-28T19:59:06Z",
+      "equity": 0.34883
     }
   ],
   "log": [
@@ -3938,12 +3972,24 @@
       "msg": "BUY [sniper] nelson: new pair (age 29.6 min, detected 5.84s after creation) passed research: liq $16,100; 5m 398 buys/246 sells (62% buys), 5m -4.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 7.8%, creator 0.0%, LP locked 100%, insiders 0. 0.0393 SOL at live price 8.197e-07 SOL, liquidity $16,100, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T19:36:48Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (MoonBoy flow weak; BRUH flow weak)."
+      "t": "2026-11-28T19:58:27Z",
+      "msg": "SELL [sniper] nelson: emergency exit: liquidity $1,397 < $5k. Proceeds 0.0000 SOL vs cost 0.0393 (P&L -0.0393 SOL) at live price 1.896e-08 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T19:36:48Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.24x of 1h avg (<1.5); MoonBoy: 5m volume pace 0.58x of 1h avg (<1.5); STEADY: 5m volume pace 0.43x of 1h avg (<1.5)). Holding 1 position(s): nelson -9.0%. Equity 0.3895 SOL, cash 0.3537 SOL."
+      "t": "2026-11-28T19:58:27Z",
+      "msg": "WARNING [sniper]: today's realized loss -0.0464 SOL >= 30% of the 20% sleeve cap; continuing (no pause, per user)."
+    },
+    {
+      "t": "2026-11-28T19:58:36Z",
+      "msg": "BUY [sniper] CEO: new pair (age 26.4 min, detected 118.78s after creation) passed research: liq $55,268; 5m 35 buys/21 sells (62% buys), 5m +1.5%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 22.7%, creator 0.0%, LP locked 99.9899999999908%, insiders 0. 0.0354 SOL at live price 1.447e-06 SOL, liquidity $55,268, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
+    },
+    {
+      "t": "2026-11-28T19:59:06Z",
+      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: no sleeve room/cash."
+    },
+    {
+      "t": "2026-11-28T19:59:06Z",
+      "msg": "No new entry: candidates.json is stale (22 min old). Holding 1 position(s): CEO -13.9%. Equity 0.3488 SOL, cash 0.3184 SOL."
     }
   ],
   "milestones_reached": [],
@@ -3951,7 +3997,7 @@
   "strategy": {
     "name": "flow-survivor v1",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T18:57:21Z",
+    "tuned_at": "2026-11-28T19:58:27Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.5x, buys >= 58%, 5m +1..+15% | exit: SL -15%, sell 50% at +35%, trail 15% after +25%, time 45m",
     "params": {
       "age_min_minutes": 120,
@@ -3982,7 +4028,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T19:36:48Z",
+    "t": "2026-11-28T19:59:06Z",
     "loop_pid": 108048,
     "guard_pid": 54265,
     "candidates": 7
@@ -3999,13 +4045,13 @@
       "open": 0
     },
     "sniper": {
-      "trades": 8,
+      "trades": 9,
       "wins": 5,
-      "win_rate": 0.625,
-      "pnl_sol": -0.00713,
-      "expectancy_pct": 10.93,
-      "lcb_pct": -14.97,
-      "today_pnl_sol": -0.00713,
+      "win_rate": 0.556,
+      "pnl_sol": -0.046435,
+      "expectancy_pct": -1.39,
+      "lcb_pct": -27.35,
+      "today_pnl_sol": -0.046435,
       "open": 1
     },
     "scalper": {
@@ -4018,8 +4064,10 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.077903,
-    "exposure_sol": 0.039305
+    "cap_sol": 0.069766,
+    "exposure_sol": 0.035374
   },
-  "sleeve_warnings": {}
+  "sleeve_warnings": {
+    "sniper_day": "2026-11-28"
+  }
 }
