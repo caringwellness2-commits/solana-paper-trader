@@ -25,7 +25,7 @@ button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat b{display:block;font-size:20px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--bd);white-space:nowrap}
-th{color:var(--mut);font-weight:600}.tw{overflow-x:auto}
+th{color:var(--mut);font-weight:600}.tw{overflow-x:auto}.tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--bd)}.tag.sniper{color:var(--warn)}.tag.scalper{color:var(--acc)}
 #chart{width:100%;height:240px;display:block}
 .log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:360px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed var(--bd)}
 footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
@@ -62,11 +62,11 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
 <div class="card"><h2>Equity curve (SOL)</h2><svg id="chart" preserveAspectRatio="none"></svg></div>
 
 <div class="card"><h2>Open positions</h2><div class="tw"><table>
-<thead><tr><th>Token</th><th>Opened (local)</th><th>Cost SOL</th><th>Value SOL</th><th>P&amp;L</th><th>Exit plan</th></tr></thead>
+<thead><tr><th>Token</th><th>Strategy</th><th>Opened (local)</th><th>Cost SOL</th><th>Value SOL</th><th>P&amp;L</th><th>Exit plan</th></tr></thead>
 <tbody id="open"></tbody></table></div></div>
 
 <div class="card"><h2>Recent closed trades</h2><div class="tw"><table>
-<thead><tr><th>Token</th><th>Closed (local)</th><th>Cost</th><th>Proceeds</th><th>P&amp;L SOL</th><th>P&amp;L %</th><th>Reason</th></tr></thead>
+<thead><tr><th>Token</th><th>Strategy</th><th>Closed (local)</th><th>Cost</th><th>Proceeds</th><th>P&amp;L SOL</th><th>P&amp;L %</th><th>Reason</th></tr></thead>
 <tbody id="closed"></tbody></table></div></div>
 
 <div class="card"><h2>Latest log (20)</h2><div class="log" id="log"></div></div>
@@ -88,6 +88,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
   function f(n,d){return (n==null||isNaN(n))?'–':Number(n).toFixed(d==null?4:d)}
   function cls(n){return n>0?'up':(n<0?'dn':'mut')}
   function sg(n,d){return (n>0?'+':'')+f(n,d)}
+  function tag(x){x=x||'main';return '<span class="tag '+esc(x)+'">'+esc(x)+'</span>'}
   function tl(s){try{return new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
   function ago(sec){sec=Math.max(0,Math.round(sec));if(sec<90)return sec+'s';if(sec<5400)return Math.round(sec/60)+' min';return (sec/3600).toFixed(1)+' h'}
   function badge(s){
@@ -127,13 +128,17 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     $('winrate').textContent=cl.length?(wins/cl.length*100).toFixed(0)+'% ('+wins+'/'+cl.length+')':'–';
     var real=cl.reduce(function(a,c){return a+(c.pnl_sol||0)},0);
     $('realized').innerHTML='<span class="'+cls(real)+'">'+sg(real)+' SOL</span>';
-    $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mut">No open positions</td></tr>';
+    $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+tag(p.strategy)+'</td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mut">No open positions</td></tr>';
     var rc=cl.slice(-25).reverse();
-    $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mut">No closed trades yet</td></tr>';
+    $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+tag(c.strategy)+(c.partial?' <span class="mut">partial</span>':'')+'</td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No closed trades yet</td></tr>';
     var lg=(s.log||[]).slice(-20).reverse();
     $('log').innerHTML=lg.map(function(l){return '<div><span class="mut">'+esc(tl(l.t))+'</span> '+esc(l.msg)+'</div>'}).join('')||'<div class="mut">No log yet</div>';
     var sg2=s.strategy;
     $('strat').innerHTML=sg2?('<b>'+esc(sg2.name)+'</b> <span class="mut">('+esc(sg2.source)+(sg2.tuned_at?', tuner checked '+esc(tl(sg2.tuned_at)):'')+')</span><br>'+esc(sg2.summary)):'–';
+    var sl=s.sleeves;
+    if(sl){var h='<div style="margin-top:8px">';['main','sniper','scalper'].forEach(function(k){var x=sl[k];if(!x)return;
+      h+=tag(k)+' '+x.trades+' trades, win '+(x.win_rate==null?'–':Math.round(x.win_rate*100)+'%')+', P&amp;L <span class="'+cls(x.pnl_sol)+'">'+sg(x.pnl_sol)+' SOL</span>, open '+x.open+' &nbsp; ';});
+      h+='<br><span class="mut">Sniper + scalper cap 20% of equity: '+f(sl.exposure_sol)+' / '+f(sl.cap_sol)+' SOL in use</span></div>';$('strat').innerHTML+=h;}
     chart(s.equity_curve||[]); badge(s);
   }
   // Sources: GitHub Pages copy (./state.json) can lag because Pages rebuilds are rate-limited,
