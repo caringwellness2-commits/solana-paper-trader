@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T23:33:26Z",
+  "updated_at": "2026-11-28T23:33:56Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,18 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T18:08:14Z",
-      "equity": 0.40147
-    },
-    {
-      "t": "2026-11-28T18:08:24Z",
-      "equity": 0.40147
-    },
-    {
-      "t": "2026-11-28T18:08:34Z",
-      "equity": 0.40147
-    },
     {
       "t": "2026-11-28T18:08:45Z",
       "equity": 0.40147
@@ -4277,6 +4265,18 @@
     {
       "t": "2026-11-28T23:33:26Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:33:36Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:33:46Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:33:56Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,11 +4509,11 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T23:33:26Z",
+      "t": "2026-11-28T23:33:56Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T23:33:26Z",
+      "t": "2026-11-28T23:33:56Z",
       "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T23:33:26Z",
+    "t": "2026-11-28T23:33:56Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 0
@@ -5113,63 +5113,9 @@
         },
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
-        "cash": 0.278837828185112,
-        "equity": 0.499465828185112,
-        "positions": [
-          {
-            "mint": "i55ZCTBHhTAXBuY4KVALn38um97npqS7UETspZ6pump",
-            "pair": "39n2tDEho4WhFqYJTtGxaCHZ3rNNdZGXqjBSWP8R7F2h",
-            "symbol": "Diarrhea",
-            "t_open": 1795908506.3048642,
-            "opened_at": "2026-11-28T23:28:27Z",
-            "entry_price": 9.50591887376214e-07,
-            "entry_liq": 17216.1373,
-            "qty": 165713.71482461624,
-            "cost": 0.1630337794217087,
-            "peak": 44.48908778410727,
-            "value": 0.220628,
-            "why": "age 11.0m, liq $17,216, 5m 383b/323s, 5m +22.1%",
-            "fee": 0.012,
-            "fill_delay_s": 35.87,
-            "fill_source": "snapshot_after_delay",
-            "delayed": true,
-            "price_age_s": -0.2,
-            "decision_price_age_s": 4.6,
-            "regime": {
-              "bucket": "hot",
-              "launches_1h": 500,
-              "graduates_1h": 21,
-              "sol_usd": null,
-              "utc_hour": 23
-            },
-            "entry_fields": {
-              "holder_count": null,
-              "top10_gt": null,
-              "top10_rc": null,
-              "top10_source": null,
-              "single_holder_pct": null,
-              "dev_holding_pct": null,
-              "is_honeypot": null,
-              "rc_rugged": null,
-              "rc_danger": null,
-              "rc_risks": null,
-              "insiders": null,
-              "insider_networks_n": null,
-              "creator": "7yXNQHNTvahAKsvBoRuZ4wuWnE5AdSrFbqqqptDnUZQJ",
-              "prior_rug": false,
-              "prior_rug_evidence": null,
-              "created_at": 1795907735.0,
-              "migrated_at": 1795907799.0,
-              "grad_gap_s": 64.0,
-              "complete": true,
-              "dex": "pumpswap",
-              "token_info_ok": false
-            },
-            "lab_version": 4,
-            "creator": "7yXNQHNTvahAKsvBoRuZ4wuWnE5AdSrFbqqqptDnUZQJ",
-            "last_move": 44.49
-          }
-        ],
+        "cash": 0.49946580779866867,
+        "equity": 0.49946580779866867,
+        "positions": [],
         "recent": [
           {
             "t": "2026-11-28T22:55:16Z",
@@ -5241,13 +5187,26 @@
             "price_age_s": -1.6,
             "liq_usd": 0.0071,
             "sell_result": "failed"
+          },
+          {
+            "t": "2026-11-28T23:33:47Z",
+            "symbol": "Diarrhea",
+            "pnl_pct": 35.33,
+            "pnl_sol": 0.057594,
+            "held_min": 5.3,
+            "reason": "take-profit +44.5% >= +40%",
+            "unique_mint": "i55ZCTBHhTAXBuY4KVALn38um97npqS7UETspZ6pump",
+            "fill_delay_s": 40.11,
+            "price_age_s": 0.0,
+            "liq_usd": 20153.1456,
+            "sell_result": "full"
           }
         ],
-        "n": 7,
-        "wins": 4,
-        "sum": -49.45052203995903,
-        "sumsq": 28562.6477067614,
-        "pnl_sol": -0.05812839239317938,
+        "n": 8,
+        "wins": 5,
+        "sum": -14.123977813272809,
+        "sumsq": 29810.612433761416,
+        "pnl_sol": -0.0005341922013313849,
         "peak_eq": 0.6825016892761187,
         "max_dd_pct": 36.86215947067397,
         "started_at": "2026-11-28T22:46:55Z",
@@ -5264,18 +5223,18 @@
         "backtest": null,
         "stats": {
           "mean_ex_top10_pct": null,
-          "mean_ex_topN_pct": -46.89,
-          "p_mean_gt0": 0.6074,
-          "trades": 7,
-          "wins": 4,
-          "win_rate": 0.571,
-          "avg_pnl_pct": -7.06,
-          "lcb95_pct": -57.86,
-          "total_pnl_sol": -0.058128,
+          "mean_ex_topN_pct": -30.45,
+          "p_mean_gt0": 0.5305,
+          "trades": 8,
+          "wins": 5,
+          "win_rate": 0.625,
+          "avg_pnl_pct": -1.77,
+          "lcb95_pct": -46.97,
+          "total_pnl_sol": -0.000534,
           "equity": 0.499466,
           "return_pct": -0.1,
           "max_dd_pct": 36.9,
-          "open": 1,
+          "open": 0,
           "confidence": "very low (<10 trades)",
           "promotion_eligible": false
         },
@@ -5283,6 +5242,7 @@
           64.8893794707443,
           37.03694337488755,
           36.18419439657631,
+          35.326544226686224,
           34.447313858048126,
           -22.008353140215302,
           -100.0,
@@ -5290,23 +5250,9 @@
         ],
         "control": false,
         "apply_avoid_filters": false,
-        "pending": [
-          {
-            "side": "sell",
-            "pair": "39n2tDEho4WhFqYJTtGxaCHZ3rNNdZGXqjBSWP8R7F2h",
-            "decision_t": 1795908786.7276862,
-            "delay_s": 2.0,
-            "queued_at": "2026-11-28T23:33:07Z",
-            "mint": "i55ZCTBHhTAXBuY4KVALn38um97npqS7UETspZ6pump",
-            "symbol": "Diarrhea",
-            "why": "take-profit +44.5% >= +40%",
-            "frac": 1.0,
-            "fail": false,
-            "decision_price_age_s": -0.2
-          }
-        ],
+        "pending": [],
         "day_pnl": {
-          "2026-11-28": -0.24063008166929797
+          "2026-11-28": -0.18303588147744998
         },
         "start_sol": 0.5
       },
@@ -5892,7 +5838,7 @@
             "fill_delay_s": 20.63,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -0.2,
+            "price_age_s": 0.0,
             "decision_price_age_s": 9.9,
             "regime": {
               "bucket": "normal",
@@ -6098,7 +6044,7 @@
             "fill_delay_s": 26.05,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -0.2,
+            "price_age_s": 0.0,
             "decision_price_age_s": 29.6,
             "regime": {
               "bucket": "hot",
@@ -6404,7 +6350,7 @@
             "fill_delay_s": 41.01,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -0.2,
+            "price_age_s": 0.0,
             "decision_price_age_s": 19.7,
             "regime": {
               "bucket": "normal",
@@ -6679,7 +6625,7 @@
       }
     },
     "version": 4,
-    "updated_at": "2026-11-28T23:33:07Z",
+    "updated_at": "2026-11-28T23:33:47Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json, v4). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/26 (Bonferroni over 26 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -7783,18 +7729,18 @@
     "sizing": "Existing sleeves: default 30% of equity, max 3 open, min 0.03 SOL. H2H arms: 12% / 0.04\u20130.07 SOL, max 1, ledger 0.322 SOL (live equity at v4 start). C-* and R-* : fixed 0.04 SOL, 0.50 SOL ledger, max 1.",
     "data_source": "GeckoTerminal (shared 10 req/min, >= 5.5 s apart; open positions refreshed together; token info fetched once per mint and cached 30 min; no DexScreener, no PumpPortal). Fills wait 2s and use the first later trade/snapshot with actual pool trades; price_age_s and fill liq_usd are logged. Market regime is a stratifier only.",
     "gt_budget": {
-      "calls_last_60s": 7,
+      "calls_last_60s": 8,
       "budget_per_min": 10,
-      "total_calls": 139,
-      "http_429": 42,
+      "total_calls": 144,
+      "http_429": 44,
       "refused_by_priority": {
-        "2": 62,
+        "2": 64,
         "1": 51
       },
       "calls_by_bot": {
         "scout": 1,
-        "sniper": 65,
-        "trader": 53,
+        "sniper": 68,
+        "trader": 55,
         "shadow": 19,
         "recorder": 1
       },
@@ -7851,8 +7797,8 @@
     "fee_model": "pump.fun official (16 Nov 2026): 1.25%/side on the bonding curve and on PumpSwap below 420 SOL mcap; stepwise down by SOL mcap (1.00% from 4420 SOL); 1.25% if mcap unknown; + 0.002 SOL/side + max(1%, AMM impact)",
     "regime": {
       "bucket": "hot",
-      "launches_1h": 657,
-      "graduates_1h": 23,
+      "launches_1h": 680,
+      "graduates_1h": 24,
       "sol_usd": null,
       "utc_hour": 23
     }
