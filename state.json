@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:26:18Z",
+  "updated_at": "2026-11-28T22:27:16Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,14 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T14:12:14Z",
-      "equity": 0.387233
-    },
-    {
-      "t": "2026-11-28T14:12:24Z",
-      "equity": 0.387233
-    },
     {
       "t": "2026-11-28T14:12:34Z",
       "equity": 0.387233
@@ -4277,6 +4269,14 @@
     {
       "t": "2026-11-28T22:26:18Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:27:06Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:27:16Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4485,12 +4485,12 @@
       "msg": "SELL [sniper] ALYA: liquidity drained 48% since entry (rug risk). Proceeds 0.0077 SOL vs cost 0.0350 (P&L -0.0273 SOL) at live price 1.761e-07 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T22:26:17Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (FIONA flow weak; MoonBoy flow weak)."
+      "t": "2026-11-28T22:27:16Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; STEADY flow weak)."
     },
     {
-      "t": "2026-11-28T22:26:17Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. KarenBench: 5m volume pace 0.28x of 1h avg (<1.3); nelson: 5m volume pace 0.38x of 1h avg (<1.3); Artcoin: 5m volume pace 1.05x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T22:27:16Z",
+      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. nelson: 5m volume pace 0.44x of 1h avg (<1.3); Artcoin: 5m volume pace 0.98x of 1h avg (<1.3); MoonBoy: 5m volume pace 1.16x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4498,7 +4498,7 @@
   "strategy": {
     "name": "flow-structure v2",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T22:18:37Z",
+    "tuned_at": "2026-11-28T22:27:06Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.3x, buys >= 55%, 5m -3..+20% | + chart (VWAP, breakout/higher lows, volume) + social checks | exit on price: SL -18%, sell 50% at +40%, trail 20% after +30%, time 40m",
     "params": {
       "age_min_minutes": 20,
@@ -4531,7 +4531,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:26:18Z",
+    "t": "2026-11-28T22:27:16Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 11
@@ -4578,6 +4578,7 @@
       "dip_reclaim_big": {
         "name": "dip_reclaim_big",
         "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 100,
           "sl": -40,
@@ -4600,9 +4601,53 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV best-on-train exit; walk-forward avg +6.4% (n=65) but 95% low < 0",
+        "backtest": "BACKTEST best: walk-forward 49% win, avg +9.4%, n=80 (95% low -0.4%)",
+        "stats": {
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "dip_reclaim_big_xl": {
+        "name": "dip_reclaim_big_xl",
+        "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+        "sizing": "90% x max 1",
+        "exit": {
+          "tp": 100,
+          "sl": -40,
+          "time": 90,
+          "trail": [
+            15,
+            0.35
+          ]
+        },
+        "exit_label": "TP +100% / SL -40% / 90m / trail 35% after +15%",
+        "kind": "series",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
+        "backtest": "same rule, one 90%-of-ledger position (lower fixed-cost share): BACKTEST at 0.45 SOL walk-forward 54% win, avg +11.3%, n=80 (95% low +1.4%)",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4621,6 +4666,7 @@
       "dip_reclaim_tight": {
         "name": "dip_reclaim_tight",
         "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 8,
           "sl": -40,
@@ -4640,9 +4686,91 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV high-win-rate exit: test 89% win (n=27), avg +0.9%, avg loss -27% (fragile)",
+        "backtest": "BACKTEST high-win-rate exit: test 88% win (n=33) but avg only +0.7%; avg win +4.2% vs avg loss -24.7% (fragile)",
+        "stats": {
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "dip_deep_bounce": {
+        "name": "dip_deep_bounce",
+        "desc": "mean reversion: -35% in 30m then a +2% green minute",
+        "sizing": "30% x max 3",
+        "exit": {
+          "tp": 100,
+          "sl": -40,
+          "time": 10,
+          "trail": null
+        },
+        "exit_label": "TP +100% / SL -40% / 10m",
+        "kind": "series",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
+        "backtest": "BACKTEST: walk-forward 57% win, avg +6.5%, n=21 (tiny sample)",
+        "stats": {
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "mom15_hl": {
+        "name": "mom15_hl",
+        "desc": "momentum: +15% in 15m, +3% in 5m, higher lows",
+        "sizing": "30% x max 3",
+        "exit": {
+          "tp": 100,
+          "sl": -40,
+          "time": 90,
+          "trail": null
+        },
+        "exit_label": "TP +100% / SL -40% / 90m",
+        "kind": "series",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
+        "backtest": "BACKTEST: walk-forward 36% win, avg -0.4%, n=171",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4661,6 +4789,7 @@
       "brk60_tight": {
         "name": "brk60_tight",
         "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 8,
           "sl": -40,
@@ -4680,9 +4809,9 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV high-win-rate exit: test 71% win (n=59) but avg -1.0% (negative expectancy)",
+        "backtest": "BACKTEST high-win-rate exit: test 67% win (n=85) but avg -2.5% (negative expectancy: small wins, big losses)",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4701,53 +4830,17 @@
       "brk60_strong": {
         "name": "brk60_strong",
         "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
+        "sizing": "30% x max 3",
         "exit": {
-          "tp": 8,
-          "sl": -25,
-          "time": 30,
-          "trail": null
-        },
-        "exit_label": "TP +8% / SL -25% / 30m",
-        "kind": "series",
-        "cash": 0.5,
-        "equity": 0.5,
-        "positions": [],
-        "recent": [],
-        "n": 0,
-        "wins": 0,
-        "sum": 0.0,
-        "sumsq": 0.0,
-        "pnl_sol": 0.0,
-        "peak_eq": 0.5,
-        "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
-        "last_entry": {},
-        "backtest": "OHLCV best-on-train exit: test 54% win (n=59), avg -2.6%",
-        "stats": {
-          "trades": 0,
-          "wins": 0,
-          "win_rate": null,
-          "avg_pnl_pct": null,
-          "lcb95_pct": null,
-          "total_pnl_sol": 0.0,
-          "equity": 0.5,
-          "return_pct": 0.0,
-          "max_dd_pct": 0.0,
-          "open": 0,
-          "confidence": "none yet",
-          "promotion_eligible": false
-        }
-      },
-      "vol_spike": {
-        "name": "vol_spike",
-        "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
-        "exit": {
-          "tp": 12,
+          "tp": 100,
           "sl": -40,
           "time": 90,
-          "trail": null
+          "trail": [
+            15,
+            0.35
+          ]
         },
-        "exit_label": "TP +12% / SL -40% / 90m",
+        "exit_label": "TP +100% / SL -40% / 90m / trail 35% after +15%",
         "kind": "series",
         "cash": 0.5,
         "equity": 0.5,
@@ -4760,49 +4853,9 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV: walk-forward 24% win, avg -4.6% (n=602)",
-        "stats": {
-          "trades": 0,
-          "wins": 0,
-          "win_rate": null,
-          "avg_pnl_pct": null,
-          "lcb95_pct": null,
-          "total_pnl_sol": 0.0,
-          "equity": 0.5,
-          "return_pct": 0.0,
-          "max_dd_pct": 0.0,
-          "open": 0,
-          "confidence": "none yet",
-          "promotion_eligible": false
-        }
-      },
-      "quiet_breakout": {
-        "name": "quiet_breakout",
-        "desc": "breakout from a tight 30-min range (<10%) on 2x volume",
-        "exit": {
-          "tp": 35,
-          "sl": -25,
-          "time": 90,
-          "trail": null
-        },
-        "exit_label": "TP +35% / SL -25% / 90m",
-        "kind": "series",
-        "cash": 0.5,
-        "equity": 0.5,
-        "positions": [],
-        "recent": [],
-        "n": 0,
-        "wins": 0,
-        "sum": 0.0,
-        "sumsq": 0.0,
-        "pnl_sol": 0.0,
-        "peak_eq": 0.5,
-        "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
-        "last_entry": {},
-        "backtest": "OHLCV: walk-forward 20% win, avg -4.4% (n=514)",
+        "backtest": "BACKTEST: walk-forward 33% win, avg -2.9%, n=210",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4821,6 +4874,7 @@
       "trend_pullback": {
         "name": "trend_pullback",
         "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 35,
           "sl": -40,
@@ -4840,9 +4894,50 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV: walk-forward 40% win, avg -4.6% (n=58)",
+        "backtest": "BACKTEST: walk-forward 26% win, avg -2.3%, n=87",
+        "stats": {
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "vol_spike": {
+        "name": "vol_spike",
+        "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
+        "sizing": "30% x max 3",
+        "exit": {
+          "tp": 12,
+          "sl": -40,
+          "time": 90,
+          "trail": null
+        },
+        "exit_label": "TP +12% / SL -40% / 90m",
+        "kind": "series",
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
+        "backtest": "BACKTEST: walk-forward 12% win, avg -6.0%, n=2097",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4861,6 +4956,7 @@
       "flow_buyers": {
         "name": "flow_buyers",
         "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 35,
           "sl": -15,
@@ -4880,9 +4976,9 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "SNAP only (needs txn flow): walk-forward 10% win, avg -7.5% (n=51)",
+        "backtest": "BACKTEST (own snapshots only): walk-forward 10% win, avg -7.5%, n=51",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -4901,6 +4997,7 @@
       "snipe_loose": {
         "name": "snipe_loose",
         "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable)",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 40,
           "sl": -25,
@@ -4912,115 +5009,39 @@
         },
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
-        "cash": 0.0,
-        "equity": 0.429972,
-        "positions": [
-          {
-            "mint": "AugWRpFGk52u7s5o6rPWm3MhNmG1QaKRJnNGeVk1bonk",
-            "pair": "6WwwF6u7pwnfzG42Z7pYneAAsAYoBoyu847DqGZykcXC",
-            "symbol": "Cloak",
-            "t_open": 1795904477.3908172,
-            "opened_at": "2026-11-28T22:21:17Z",
-            "entry_price": 0.000177,
-            "entry_liq": 91774.14,
-            "qty": 888.404306290766,
-            "cost": 0.16242428064202047,
-            "peak": 19.83050847457628,
-            "value": 0.182681,
-            "why": "age 1.6m, liq $91,203, 5m 69b/19s, 5m +16.5%",
-            "last_move": 19.83
-          },
-          {
-            "mint": "Gm3TVkZypmFb5KR4suMG7vhbESaXiur6Peg8mQxJpN2s",
-            "pair": "5WznzM7ZxTWMW2cBFPDrTAo257xmz79Q27ithG3MaHJT",
-            "symbol": "Slopmas",
-            "t_open": 1795904617.605922,
-            "opened_at": "2026-11-28T22:23:37Z",
-            "entry_price": 3.124e-07,
-            "entry_liq": 41645.36,
-            "qty": 465037.78092167975,
-            "cost": 0.15021270786619403,
-            "peak": 11.779769526248396,
-            "value": 0.156066,
-            "why": "age 2.0m, liq $41,969, 5m 288b/137s, 5m +13.3%",
-            "last_move": 11.01
-          },
-          {
-            "mint": "B7ByE3KSYB5ET1HT6DMwwGAnPWLQbg3bpmgKYKRFpump",
-            "pair": "79vGWZnLXuS5mWnut8jBLFbv6Z2vqGNrsaACJDWd3VaL",
-            "symbol": "monitor",
-            "t_open": 1795904777.719219,
-            "opened_at": "2026-11-28T22:26:17Z",
-            "entry_price": 4.913e-07,
-            "entry_liq": 11910.82,
-            "qty": 193603.6725467605,
-            "cost": 0.09903904966206632,
-            "peak": 0.0,
-            "value": 0.091225,
-            "why": "age 1.5m, liq $11,911, 5m 381b/210s, 5m +18.0%"
-          }
-        ],
-        "recent": [
-          {
-            "t": "2026-11-28T22:21:17Z",
-            "symbol": "MUSKMEME",
-            "pnl_pct": 39.89,
-            "pnl_sol": 0.057998,
-            "held_min": 1.0,
-            "reason": "take-profit +49.1% >= +40%"
-          },
-          {
-            "t": "2026-11-28T22:23:17Z",
-            "symbol": "KarenBench",
-            "pnl_pct": -35.99,
-            "pnl_sol": -0.061787,
-            "held_min": 0.7,
-            "reason": "stop -31.4% <= -25%"
-          },
-          {
-            "t": "2026-11-28T22:25:57Z",
-            "symbol": "CROCS",
-            "pnl_pct": -56.36,
-            "pnl_sol": -0.084535,
-            "held_min": 6.0,
-            "reason": "stop -52.6% <= -25%"
-          }
-        ],
-        "n": 3,
-        "wins": 1,
-        "sum": -52.45504600583421,
-        "sumsq": 6062.71527965308,
-        "pnl_sol": -0.0883239618297191,
-        "peak_eq": 0.5779689881647145,
-        "max_dd_pct": 25.60638913078448,
-        "started_at": "2026-11-28T22:18:37Z",
-        "last_entry": {
-          "24fX96RRnLtchpepshHFtRy6qFXDzt4WKMubLzHMwe5r": 1795904397.3052995,
-          "4h1oMgfyvnicpYeG5eQXgJZ66JoRojtwGwdLJh72pump": 1795904417.3282511,
-          "AugWRpFGk52u7s5o6rPWm3MhNmG1QaKRJnNGeVk1bonk": 1795904477.3908172,
-          "EQiqKPgXSNwnH1jh8v9EDpiQbMLb4ufXXdhfe2t2pump": 1795904557.548459,
-          "Gm3TVkZypmFb5KR4suMG7vhbESaXiur6Peg8mQxJpN2s": 1795904617.605922,
-          "B7ByE3KSYB5ET1HT6DMwwGAnPWLQbg3bpmgKYKRFpump": 1795904777.719219
-        },
+        "cash": 0.5,
+        "equity": 0.5,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
         "backtest": null,
         "stats": {
-          "trades": 3,
-          "wins": 1,
-          "win_rate": 0.333,
-          "avg_pnl_pct": -17.49,
-          "lcb95_pct": -74.88,
-          "total_pnl_sol": -0.088324,
-          "equity": 0.429972,
-          "return_pct": -14.0,
-          "max_dd_pct": 25.6,
-          "open": 3,
-          "confidence": "very low (<10 trades)",
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
           "promotion_eligible": false
         }
       },
       "snipe_safe_quick": {
         "name": "snipe_safe_quick",
         "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only)",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 25,
           "sl": -20,
@@ -5029,59 +5050,46 @@
         },
         "exit_label": "TP +25% / SL -20% / 15m",
         "kind": "sniper",
-        "cash": 0.5262115543746368,
-        "equity": 0.5262115543746368,
+        "cash": 0.5,
+        "equity": 0.5,
         "positions": [],
-        "recent": [
-          {
-            "t": "2026-11-28T22:21:17Z",
-            "symbol": "MUSKMEME",
-            "pnl_pct": 17.47,
-            "pnl_sol": 0.026212,
-            "held_min": 0.3,
-            "reason": "take-profit +25.3% >= +25%"
-          }
-        ],
-        "n": 1,
-        "wins": 1,
-        "sum": 17.474369583091214,
-        "sumsq": 305.3535923264634,
-        "pnl_sol": 0.02621155437463682,
-        "peak_eq": 0.5262115543746368,
-        "max_dd_pct": 1.9635999999999987,
-        "started_at": "2026-11-28T22:18:37Z",
-        "last_entry": {
-          "4h1oMgfyvnicpYeG5eQXgJZ66JoRojtwGwdLJh72pump": 1795904457.3719056
-        },
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.5,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-28T22:27:06Z",
+        "last_entry": {},
         "backtest": null,
         "stats": {
-          "trades": 1,
-          "wins": 1,
-          "win_rate": 1.0,
-          "avg_pnl_pct": 17.47,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
           "lcb95_pct": null,
-          "total_pnl_sol": 0.026212,
-          "equity": 0.526212,
-          "return_pct": 5.2,
-          "max_dd_pct": 2.0,
+          "total_pnl_sol": 0.0,
+          "equity": 0.5,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
           "open": 0,
-          "confidence": "very low (<10 trades)",
+          "confidence": "none yet",
           "promotion_eligible": false
         }
       },
       "control_any": {
         "name": "control_any",
-        "desc": "CONTROL: a random liquid token every 30 min, same exits as a real strategy (measures pure cost drag)",
+        "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
+        "sizing": "30% x max 3",
         "exit": {
           "tp": 35,
           "sl": -40,
           "time": 90,
-          "trail": [
-            15,
-            0.35
-          ]
+          "trail": null
         },
-        "exit_label": "TP +35% / SL -40% / 90m / trail 35% after +15%",
+        "exit_label": "TP +35% / SL -40% / 90m",
         "kind": "series",
         "cash": 0.5,
         "equity": 0.5,
@@ -5094,9 +5102,9 @@
         "pnl_sol": 0.0,
         "peak_eq": 0.5,
         "max_dd_pct": 0.0,
-        "started_at": "2026-11-28T22:18:37Z",
+        "started_at": "2026-11-28T22:27:06Z",
         "last_entry": {},
-        "backtest": "OHLCV control: walk-forward 22% win, avg -5.4% (n=1893)",
+        "backtest": "BACKTEST control: walk-forward 11% win, avg -6.0%, n=5920",
         "stats": {
           "trades": 0,
           "wins": 0,
@@ -5113,16 +5121,17 @@
         }
       }
     },
-    "updated_at": "2026-11-28T22:26:17Z",
+    "version": 2,
+    "updated_at": "2026-11-28T22:27:06Z",
     "promotion_rule": "Promote to the main portfolio only after >= 30 live closed trades with the 95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's and win rate at least main's.",
     "ledger_start_sol": 0.5,
     "backtest": {
       "label": "BACKTEST on real recorded data (not live results)",
-      "generated_utc": "2026-11-28T22:16:25Z",
+      "generated_utc": "2026-11-28T22:25:25Z",
       "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; 0.15 SOL positions; exits at bar close",
       "series": {
         "SNAP": 187,
-        "OHLCV": 61
+        "OHLCV": 169
       },
       "rows": [
         {
@@ -5317,221 +5326,258 @@
         {
           "dataset": "OHLCV",
           "rule": "brk30_vol",
-          "signals": 800,
-          "exit": "TP +20% / SL -40% / 90m",
+          "signals": 2406,
+          "exit": "TP +35% / SL -40% / 90m",
           "test": {
-            "n": 240,
-            "win_rate": 0.275,
-            "mean_pct": -5.46,
-            "median_pct": -6.23
+            "n": 722,
+            "win_rate": 0.126,
+            "mean_pct": -5.84,
+            "median_pct": -6.86
           },
           "wf": {
-            "n": 600,
-            "win_rate": 0.247,
-            "mean_pct": -5.02,
-            "lcb95_mean_pct": -6.01,
-            "max_dd_ledger_pct": 904.3
+            "n": 1804,
+            "win_rate": 0.113,
+            "mean_pct": -6.14,
+            "lcb95_mean_pct": -6.57,
+            "max_dd_ledger_pct": 3321.7
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 240,
-            "win_rate": 0.433,
-            "mean_pct": -5.2,
-            "avg_win_pct": 5.3,
-            "avg_loss_pct": -13.24
+            "n": 722,
+            "win_rate": 0.213,
+            "mean_pct": -6.17,
+            "avg_win_pct": 4.84,
+            "avg_loss_pct": -9.16
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "brk60_strong",
-          "signals": 196,
-          "exit": "TP +8% / SL -25% / 30m",
+          "signals": 281,
+          "exit": "TP +100% / SL -40% / 90m / trail 35% after +15%",
           "test": {
-            "n": 59,
-            "win_rate": 0.542,
-            "mean_pct": -2.55,
-            "median_pct": 1.36
+            "n": 85,
+            "win_rate": 0.282,
+            "mean_pct": -1.69,
+            "median_pct": -12.43
           },
           "wf": {
-            "n": 147,
-            "win_rate": 0.347,
-            "mean_pct": -5.91,
-            "lcb95_mean_pct": -8.75,
-            "max_dd_ledger_pct": 280.8
+            "n": 210,
+            "win_rate": 0.329,
+            "mean_pct": -2.92,
+            "lcb95_mean_pct": -7.14,
+            "max_dd_ledger_pct": 205.8
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 59,
-            "win_rate": 0.712,
-            "mean_pct": -1.01,
-            "avg_win_pct": 8.51,
-            "avg_loss_pct": -24.55
+            "n": 85,
+            "win_rate": 0.671,
+            "mean_pct": -2.48,
+            "avg_win_pct": 7.99,
+            "avg_loss_pct": -23.8
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "mom15_hl",
-          "signals": 155,
-          "exit": "TP +8% / SL -40% / 30m",
+          "signals": 228,
+          "exit": "TP +100% / SL -40% / 90m",
           "test": {
-            "n": 47,
-            "win_rate": 0.511,
-            "mean_pct": -6.55,
-            "median_pct": 0.03
+            "n": 69,
+            "win_rate": 0.333,
+            "mean_pct": -3.08,
+            "median_pct": -14.18
           },
           "wf": {
-            "n": 116,
-            "win_rate": 0.276,
-            "mean_pct": -10.17,
-            "lcb95_mean_pct": -14.63,
-            "max_dd_ledger_pct": 358.3
+            "n": 171,
+            "win_rate": 0.357,
+            "mean_pct": -0.36,
+            "lcb95_mean_pct": -7.17,
+            "max_dd_ledger_pct": 193.9
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 47,
-            "win_rate": 0.617,
-            "mean_pct": -8.59,
-            "avg_win_pct": 5.41,
-            "avg_loss_pct": -31.15
+            "n": 69,
+            "win_rate": 0.594,
+            "mean_pct": -7.9,
+            "avg_win_pct": 7.55,
+            "avg_loss_pct": -30.54
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "dip_reclaim",
-          "signals": 87,
+          "signals": 107,
           "exit": "TP +100% / SL -40% / 90m / trail 35% after +15%",
           "test": {
-            "n": 27,
-            "win_rate": 0.37,
-            "mean_pct": 4.33,
-            "median_pct": -9.35
+            "n": 33,
+            "win_rate": 0.394,
+            "mean_pct": 7.08,
+            "median_pct": -5.61
           },
           "wf": {
-            "n": 65,
-            "win_rate": 0.462,
-            "mean_pct": 6.39,
-            "lcb95_mean_pct": -3.99,
+            "n": 80,
+            "win_rate": 0.487,
+            "mean_pct": 9.42,
+            "lcb95_mean_pct": -0.36,
             "max_dd_ledger_pct": 38.1
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 27,
-            "win_rate": 0.889,
-            "mean_pct": 0.86,
-            "avg_win_pct": 4.38,
-            "avg_loss_pct": -27.31
+            "n": 33,
+            "win_rate": 0.879,
+            "mean_pct": 0.65,
+            "avg_win_pct": 4.15,
+            "avg_loss_pct": -24.68
+          }
+        },
+        {
+          "dataset": "OHLCV",
+          "rule": "dip_deep_bounce",
+          "signals": 29,
+          "exit": "TP +100% / SL -40% / 10m",
+          "test": {
+            "n": 9,
+            "win_rate": 0.667,
+            "mean_pct": 3.39,
+            "median_pct": 6.2
+          },
+          "wf": {
+            "n": 21,
+            "win_rate": 0.571,
+            "mean_pct": 6.53,
+            "lcb95_mean_pct": -5.6,
+            "max_dd_ledger_pct": 20.7
+          },
+          "hiwin_exit": "TP +8% / SL -15% / 90m",
+          "hiwin_test": {
+            "n": 9,
+            "win_rate": 0.778,
+            "mean_pct": 0.78,
+            "avg_win_pct": 7.5,
+            "avg_loss_pct": -22.73
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "vol_spike",
-          "signals": 803,
+          "signals": 2796,
           "exit": "TP +12% / SL -40% / 90m",
           "test": {
-            "n": 241,
-            "win_rate": 0.32,
-            "mean_pct": -3.98,
-            "median_pct": -5.78
+            "n": 839,
+            "win_rate": 0.135,
+            "mean_pct": -5.68,
+            "median_pct": -6.72
           },
           "wf": {
-            "n": 602,
-            "win_rate": 0.241,
-            "mean_pct": -4.55,
-            "lcb95_mean_pct": -5.32,
-            "max_dd_ledger_pct": 821.0
+            "n": 2097,
+            "win_rate": 0.124,
+            "mean_pct": -6.02,
+            "lcb95_mean_pct": -6.29,
+            "max_dd_ledger_pct": 3787.1
           },
-          "hiwin_exit": "TP +8% / SL -40% / 90m",
+          "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 241,
-            "win_rate": 0.382,
-            "mean_pct": -4.34,
-            "avg_win_pct": 4.77,
-            "avg_loss_pct": -9.97
+            "n": 839,
+            "win_rate": 0.169,
+            "mean_pct": -5.83,
+            "avg_win_pct": 4.62,
+            "avg_loss_pct": -7.96
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "trend_pullback",
-          "signals": 78,
+          "signals": 117,
           "exit": "TP +35% / SL -40% / 90m",
           "test": {
-            "n": 24,
-            "win_rate": 0.292,
-            "mean_pct": -6.76,
-            "median_pct": -14.12
+            "n": 36,
+            "win_rate": 0.389,
+            "mean_pct": -0.91,
+            "median_pct": -11.6
           },
           "wf": {
-            "n": 58,
-            "win_rate": 0.397,
-            "mean_pct": -4.59,
-            "lcb95_mean_pct": -12.13,
-            "max_dd_ledger_pct": 101.4
+            "n": 87,
+            "win_rate": 0.264,
+            "mean_pct": -2.3,
+            "lcb95_mean_pct": -8.96,
+            "max_dd_ledger_pct": 97.8
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 24,
-            "win_rate": 0.625,
-            "mean_pct": -7.93,
-            "avg_win_pct": 5.91,
-            "avg_loss_pct": -31.0
+            "n": 36,
+            "win_rate": 0.667,
+            "mean_pct": -4.87,
+            "avg_win_pct": 7.05,
+            "avg_loss_pct": -28.7
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "quiet_breakout",
-          "signals": 686,
-          "exit": "TP +35% / SL -25% / 90m",
+          "signals": 2256,
+          "exit": "TP +12% / SL -25% / 90m",
           "test": {
-            "n": 206,
-            "win_rate": 0.199,
-            "mean_pct": -4.41,
-            "median_pct": -6.24
+            "n": 677,
+            "win_rate": 0.137,
+            "mean_pct": -5.82,
+            "median_pct": -6.75
           },
           "wf": {
-            "n": 514,
-            "win_rate": 0.196,
-            "mean_pct": -4.41,
-            "lcb95_mean_pct": -5.3,
-            "max_dd_ledger_pct": 679.9
+            "n": 1692,
+            "win_rate": 0.102,
+            "mean_pct": -6.13,
+            "lcb95_mean_pct": -6.45,
+            "max_dd_ledger_pct": 3112.8
           },
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
-            "n": 206,
-            "win_rate": 0.325,
-            "mean_pct": -4.26,
-            "avg_win_pct": 5.59,
-            "avg_loss_pct": -9.01
+            "n": 677,
+            "win_rate": 0.164,
+            "mean_pct": -5.97,
+            "avg_win_pct": 4.49,
+            "avg_loss_pct": -8.02
           }
         },
         {
           "dataset": "OHLCV",
           "rule": "control_any",
-          "signals": 2525,
-          "exit": "TP +35% / SL -40% / 90m / trail 35% after +15%",
+          "signals": 7894,
+          "exit": "TP +35% / SL -40% / 90m",
           "test": {
-            "n": 758,
-            "win_rate": 0.256,
-            "mean_pct": -5.83,
-            "median_pct": -7.19
+            "n": 2369,
+            "win_rate": 0.142,
+            "mean_pct": -5.77,
+            "median_pct": -6.66
           },
           "wf": {
-            "n": 1893,
-            "win_rate": 0.223,
-            "mean_pct": -5.44,
-            "lcb95_mean_pct": -6.11,
-            "max_dd_ledger_pct": 3090.9
+            "n": 5920,
+            "win_rate": 0.111,
+            "mean_pct": -6.0,
+            "lcb95_mean_pct": -6.26,
+            "max_dd_ledger_pct": 10654.7
           },
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
-            "n": 758,
-            "win_rate": 0.414,
-            "mean_pct": -5.47,
-            "avg_win_pct": 5.0,
-            "avg_loss_pct": -12.88
+            "n": 2369,
+            "win_rate": 0.22,
+            "mean_pct": -5.98,
+            "avg_win_pct": 4.4,
+            "avg_loss_pct": -8.9
           }
         }
       ]
     },
-    "sizing": "30% of sleeve equity per trade, max 3 open, min 0.03 SOL"
+    "sizing": "Default 30% of sleeve equity per trade, max 3 open, min 0.03 SOL (exceptions shown per sleeve)",
+    "data_source": "GeckoTerminal (shared ~24 req/min budget; open positions refreshed every ~20 s, data may lag up to ~60 s from GeckoTerminal's cache)",
+    "gt_budget": {
+      "calls_last_60s": 0,
+      "budget_per_min": 24,
+      "total_calls": 0,
+      "http_429": 0,
+      "refused_by_priority": {},
+      "calls_by_bot": {},
+      "backoff_s": 0
+    }
   }
 }
