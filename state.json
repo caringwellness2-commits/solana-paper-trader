@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-11-28T13:53:20Z",
+  "updated_at": "2026-11-28T13:54:10Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.207711,
-  "equity": 0.39316,
+  "cash": 0.266501,
+  "equity": 0.388648,
   "open_positions": [
     {
       "symbol": "BITCOINU",
       "mint": "ATbAsdCwrhhVg23DRnWpjqx6kx7ivoK5o8ysNmu1pump",
       "opened_at": "2026-11-28T13:28:58Z",
       "cost_sol": 0.07397,
-      "value_sol": 0.067815,
-      "pnl_pct": -8.32,
+      "value_sol": 0.066382,
+      "pnl_pct": -10.26,
       "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
       "qty": 4298.873151483338,
       "entry_price_sol": 1.641e-05,
@@ -20,36 +20,17 @@
       "entry_volume_1h_usd": 59910.7,
       "peak_value_sol": 0.068826,
       "peak_pnl_pct": -6.95,
-      "last_price_sol": 1.657e-05,
-      "last_liquidity_usd": 78116.62,
+      "last_price_sol": 1.623e-05,
+      "last_liquidity_usd": 77293.69,
       "entry_liquidity_usd": 77762.14
-    },
-    {
-      "symbol": "MoonBoy",
-      "mint": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
-      "opened_at": "2026-11-28T13:28:58Z",
-      "cost_sol": 0.071927,
-      "value_sol": 0.062358,
-      "pnl_pct": -13.3,
-      "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
-      "qty": 6033.987331842383,
-      "entry_price_sol": 1.1359388275276125e-05,
-      "entry_slippage_pct": 1.0,
-      "pair_address": "DkNJBoh2KngPNumX5BdEakmpX2fYPNu57xZFn6C2dRE1",
-      "entry_volume_1h_usd": 72954.8,
-      "peak_value_sol": 0.068068,
-      "peak_pnl_pct": -5.37,
-      "last_price_sol": 1.08823948681397e-05,
-      "last_liquidity_usd": 86892.81,
-      "entry_liquidity_usd": 90401.3
     },
     {
       "symbol": "BRUH",
       "mint": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
       "opened_at": "2026-11-28T13:34:39Z",
       "cost_sol": 0.059416,
-      "value_sol": 0.055276,
-      "pnl_pct": -6.97,
+      "value_sol": 0.055765,
+      "pnl_pct": -6.14,
       "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
       "qty": 553.9281349886955,
       "entry_price_sol": 0.0001016,
@@ -58,8 +39,8 @@
       "entry_volume_1h_usd": 73555.03,
       "peak_value_sol": 0.056634,
       "peak_pnl_pct": -4.68,
-      "last_price_sol": 0.0001055,
-      "last_liquidity_usd": 213277.28,
+      "last_price_sol": 0.0001064,
+      "last_liquidity_usd": 214147.49,
       "entry_liquidity_usd": 207767.76
     }
   ],
@@ -88,6 +69,19 @@
       "pnl_pct": -16.42,
       "reason": "stop loss: -16.4% (limit -15.0%)",
       "exit_price_sol": 6.494e-06,
+      "exit_slippage_pct": 1.0
+    },
+    {
+      "symbol": "MoonBoy",
+      "mint": "GXjSWDoMQkDEbhon9ALxz8chUUsVKg3x8V3NajjDpump",
+      "opened_at": "2026-11-28T13:28:58Z",
+      "closed_at": "2026-11-28T13:53:50Z",
+      "cost_sol": 0.071927,
+      "proceeds_sol": 0.05879,
+      "pnl_sol": -0.013137,
+      "pnl_pct": -18.26,
+      "reason": "stop loss: -18.3% (limit -15.0%)",
+      "exit_price_sol": 1.0279202279202278e-05,
       "exit_slippage_pct": 1.0
     }
   ],
@@ -1083,6 +1077,26 @@
     {
       "t": "2026-11-28T13:53:20Z",
       "equity": 0.39316
+    },
+    {
+      "t": "2026-11-28T13:53:30Z",
+      "equity": 0.39316
+    },
+    {
+      "t": "2026-11-28T13:53:40Z",
+      "equity": 0.39316
+    },
+    {
+      "t": "2026-11-28T13:53:50Z",
+      "equity": 0.388648
+    },
+    {
+      "t": "2026-11-28T13:54:00Z",
+      "equity": 0.388648
+    },
+    {
+      "t": "2026-11-28T13:54:10Z",
+      "equity": 0.388648
     }
   ],
   "log": [
@@ -1171,8 +1185,16 @@
       "msg": "SELL Fireball: stop loss: -16.4% (limit -15.0%). Proceeds 0.0610 SOL vs cost 0.0729 (P&L -0.0120 SOL) at live price 6.494e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T13:53:20Z",
+      "t": "2026-11-28T13:53:40Z",
       "msg": "No new entry: already 3 positions open (max 3). Holding 3 position(s): BITCOINU -8.3%, MoonBoy -13.3%, BRUH -7.0%. Equity 0.3932 SOL, cash 0.2077 SOL."
+    },
+    {
+      "t": "2026-11-28T13:53:50Z",
+      "msg": "SELL MoonBoy: stop loss: -18.3% (limit -15.0%). Proceeds 0.0588 SOL vs cost 0.0719 (P&L -0.0131 SOL) at live price 1.027920228e-05 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
+    },
+    {
+      "t": "2026-11-28T13:54:10Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. PUMPCHAN: 5m volume pace 0.82x of 1h avg (<1.5); WLFI: 5m volume pace 0.97x of 1h avg (<1.5); Memeball: 5m volume pace 0.66x of 1h avg (<1.5)). Holding 2 position(s): BITCOINU -10.3%, BRUH -6.1%. Equity 0.3886 SOL, cash 0.2665 SOL."
     }
   ],
   "milestones_reached": [],
@@ -1211,7 +1233,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T13:53:20Z",
+    "t": "2026-11-28T13:54:10Z",
     "loop_pid": 43592,
     "guard_pid": 42736,
     "candidates": 8
