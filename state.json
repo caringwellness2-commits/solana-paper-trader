@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T14:27:25Z",
+  "updated_at": "2026-11-28T14:28:06Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.39533,
-  "equity": 0.436615,
+  "equity": 0.437019,
   "open_positions": [
     {
       "symbol": "John",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T14:08:14Z",
       "strategy": "sniper",
       "cost_sol": 0.019539,
-      "value_sol": 0.041285,
-      "pnl_pct": 111.29,
+      "value_sol": 0.041689,
+      "pnl_pct": 113.36,
       "qty": 27499.24184307051,
       "entry_price_sol": 6.608e-07,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": true,
       "peak_value_sol": 0.042285,
       "peak_pnl_pct": 116.42,
-      "move_pct": 143.04,
-      "peak_move_pct": 143.04,
+      "move_pct": 145.31,
+      "peak_move_pct": 145.31,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.606e-06,
-      "last_liquidity_usd": 23497.29
+      "last_price_sol": 1.621e-06,
+      "last_liquidity_usd": 23699.59
     }
   ],
   "closed_trades": [
@@ -1684,6 +1684,22 @@
     {
       "t": "2026-11-28T14:27:25Z",
       "equity": 0.436615
+    },
+    {
+      "t": "2026-11-28T14:27:35Z",
+      "equity": 0.436965
+    },
+    {
+      "t": "2026-11-28T14:27:45Z",
+      "equity": 0.436965
+    },
+    {
+      "t": "2026-11-28T14:27:55Z",
+      "equity": 0.436965
+    },
+    {
+      "t": "2026-11-28T14:28:06Z",
+      "equity": 0.437019
     }
   ],
   "log": [
@@ -1796,12 +1812,12 @@
       "msg": "PARTIAL SELL [sniper] John: sniper partial take-profit: price +143.0% >= +60.0%. Proceeds 0.0413 SOL vs cost 0.0195 (P&L +0.0217 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T14:27:25Z",
+      "t": "2026-11-28T14:28:05Z",
       "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (PUMPCHAN flow weak; FIONA flow weak)."
     },
     {
-      "t": "2026-11-28T14:27:25Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. PUMPCHAN: 5m change -0.9% outside 1.0..15.0%; Memeball: 5m volume pace 0.75x of 1h avg (<1.5); FIONA: 5m volume pace 0.51x of 1h avg (<1.5)). Holding 1 position(s): John +111.3%. Equity 0.4366 SOL, cash 0.3953 SOL."
+      "t": "2026-11-28T14:28:05Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. PUMPCHAN: 5m buy share 56% (<58%); Memeball: 5m volume pace 0.73x of 1h avg (<1.5); FIONA: 5m volume pace 0.79x of 1h avg (<1.5)). Holding 1 position(s): John +113.4%. Equity 0.4370 SOL, cash 0.3953 SOL."
     }
   ],
   "milestones_reached": [],
@@ -1840,7 +1856,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T14:27:25Z",
+    "t": "2026-11-28T14:28:06Z",
     "loop_pid": 54267,
     "guard_pid": 54265,
     "candidates": 7
@@ -1876,7 +1892,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.087323,
+    "cap_sol": 0.087404,
     "exposure_sol": 0.019539
   },
   "sleeve_warnings": {}
