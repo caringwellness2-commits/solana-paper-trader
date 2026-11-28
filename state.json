@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:29:26Z",
+  "updated_at": "2026-11-28T22:30:16Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,18 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T14:14:24Z",
-      "equity": 0.385641
-    },
-    {
-      "t": "2026-11-28T14:14:34Z",
-      "equity": 0.385641
-    },
-    {
-      "t": "2026-11-28T14:14:44Z",
-      "equity": 0.385641
-    },
     {
       "t": "2026-11-28T14:14:54Z",
       "equity": 0.37905
@@ -4277,6 +4265,18 @@
     {
       "t": "2026-11-28T22:29:06Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:29:57Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:30:06Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:30:16Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4499,6 +4499,22 @@
     {
       "t": "2026-11-28T22:29:26Z",
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (30s left))."
+    },
+    {
+      "t": "2026-11-28T22:29:36Z",
+      "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (20s left))."
+    },
+    {
+      "t": "2026-11-28T22:29:46Z",
+      "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
+    },
+    {
+      "t": "2026-11-28T22:30:16Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; PUMPCHAN flow weak)."
+    },
+    {
+      "t": "2026-11-28T22:30:16Z",
+      "msg": "No new entry: no entry signal among 4 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.17x of 1h avg (<1.3); BITCOINU: 5m volume pace 0.29x of 1h avg (<1.3); MoonBoy: 5m volume pace 0.87x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4539,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:29:26Z",
+    "t": "2026-11-28T22:30:16Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 4
@@ -5130,7 +5146,7 @@
       }
     },
     "version": 2,
-    "updated_at": "2026-11-28T22:29:26Z",
+    "updated_at": "2026-11-28T22:29:46Z",
     "promotion_rule": "Promote to the main portfolio only after >= 30 live closed trades with the 95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's and win rate at least main's.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -5590,7 +5606,7 @@
         "sniper": 3,
         "trader": 2
       },
-      "backoff_s": 30
+      "backoff_s": 10
     }
   }
 }
