@@ -13,7 +13,7 @@
    ]
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST best: walk-forward 49% win, avg +9.4%, n=80 (95% low -0.4%)"
+  "backtest": "BACKTEST (best): walk-forward 48% win, avg +6.2%, n=81; 95% low -2.1% (not proven)"
  },
  {
   "name": "dip_reclaim_big_xl",
@@ -29,7 +29,7 @@
    ]
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "same rule, one 90%-of-ledger position (lower fixed-cost share): BACKTEST at 0.45 SOL walk-forward 54% win, avg +11.3%, n=80 (95% low +1.4%)",
+  "backtest": "BACKTEST at 0.45 SOL: walk-forward 53% win, avg +8.0%, n=81; 95% low -0.3% (bigger size = smaller fixed-cost share)",
   "size_frac": 0.9,
   "max_open": 1
  },
@@ -44,7 +44,7 @@
    "trail": null
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST high-win-rate exit: test 88% win (n=33) but avg only +0.7%; avg win +4.2% vs avg loss -24.7% (fragile)"
+  "backtest": "BACKTEST high-win-rate trap: test 88% win (n=33) but avg win +1.0% vs avg loss -24.7% -> avg -2.1%"
  },
  {
   "name": "dip_deep_bounce",
@@ -52,12 +52,12 @@
   "kind": "series",
   "exit": {
    "tp": 100,
-   "sl": -40,
-   "time": 10,
+   "sl": -15,
+   "time": 90,
    "trail": null
   },
   "desc": "mean reversion: -35% in 30m then a +2% green minute",
-  "backtest": "BACKTEST: walk-forward 57% win, avg +6.5%, n=21 (tiny sample)"
+  "backtest": "BACKTEST: walk-forward 46% win, avg -3.7%, n=24 (tiny sample)"
  },
  {
   "name": "mom15_hl",
@@ -70,7 +70,7 @@
    "trail": null
   },
   "desc": "momentum: +15% in 15m, +3% in 5m, higher lows",
-  "backtest": "BACKTEST: walk-forward 36% win, avg -0.4%, n=171"
+  "backtest": "BACKTEST: walk-forward 37% win, avg +0.3%, n=190; 95% low -5.7%"
  },
  {
   "name": "brk60_tight",
@@ -83,7 +83,7 @@
    "trail": null
   },
   "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST high-win-rate exit: test 67% win (n=85) but avg -2.5% (negative expectancy: small wins, big losses)"
+  "backtest": "BACKTEST high-win-rate trap: test 67% win (n=85) but avg -7.1% (wins +1.0%, losses -23.8%)"
  },
  {
   "name": "brk60_strong",
@@ -99,7 +99,7 @@
    ]
   },
   "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST: walk-forward 33% win, avg -2.9%, n=210"
+  "backtest": "BACKTEST: walk-forward 33% win, avg -4.6%, n=211"
  },
  {
   "name": "trend_pullback",
@@ -112,20 +112,20 @@
    "trail": null
   },
   "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
-  "backtest": "BACKTEST: walk-forward 26% win, avg -2.3%, n=87"
+  "backtest": "BACKTEST: walk-forward 18% win, avg -2.5%, n=88"
  },
  {
   "name": "vol_spike",
   "entry": "vol_spike",
   "kind": "series",
   "exit": {
-   "tp": 12,
+   "tp": 35,
    "sl": -40,
    "time": 90,
    "trail": null
   },
   "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
-  "backtest": "BACKTEST: walk-forward 12% win, avg -6.0%, n=2097"
+  "backtest": "BACKTEST: walk-forward 9% win, avg -6.2%, n=2097"
  },
  {
   "name": "flow_buyers",
@@ -174,12 +174,12 @@
   "entry": "control_any",
   "kind": "series",
   "exit": {
-   "tp": 35,
+   "tp": 60,
    "sl": -40,
    "time": 90,
    "trail": null
   },
   "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
-  "backtest": "BACKTEST control: walk-forward 11% win, avg -6.0%, n=5920"
+  "backtest": "BACKTEST control: walk-forward 11% win, avg -6.2%, n=5992"
  }
 ]

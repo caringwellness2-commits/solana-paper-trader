@@ -6,7 +6,7 @@
           reserve - an approximation, labelled)
 Honest costs: slippage max(1, 100*trade_usd/liq) capped 100, 1% fee, 0.002 SOL network per side,
 position 0.15 SOL (30% of a 0.5 SOL shadow ledger). Exits fill at the CLOSE of the bar where they
-trigger (never at the exact TP/SL level). No lookahead: features use bars <= entry bar; the
+trigger, except take-profits, which are capped AT the TP level (no windfall from 1-minute spikes). No lookahead: features use bars <= entry bar; the
 entry fills at that bar's close. Strict time splits: 70/30 train/test and a 4-fold walk-forward
 (choose the exit on earlier folds, score on the next fold). Output: lab/backtest_results.json."""
 import glob, gzip, json, math, os, sys, time, datetime, statistics
@@ -164,6 +164,9 @@ def simulate(M, LQ, L0, ex, solusd, use_liq):
     any_ = hit.any(axis=1)
     k = np.where(any_, hit.argmax(axis=1), tm - 1)
     mv = W[np.arange(E), k]
+    # conservative: a take-profit fills AT the TP level even if the bar closed higher (1-minute
+    # spikes in thin pools are often not sellable); stops fill at the (worse) bar close
+    mv = np.where(mv >= ex["tp"], ex["tp"], mv)
     lq1 = LQ[np.arange(E), k + 1]
     return pnl_pct(mv, L0, lq1, solusd), k + 1
 
@@ -238,7 +241,7 @@ def main():
     rules = list(L.ENTRIES)
     out = {"generated_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
            "label": "BACKTEST on real recorded data (not live results)",
-           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions; exits at bar close",
+           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions; stops/time exits at bar close, take-profits capped at the TP level",
            "sol_usd_median": solusd,
            "datasets": {}}
     out["datasets"]["SNAP"] = {"desc": "our recorded live snapshots (liquidity + txn flow)", "series": len(snap),
