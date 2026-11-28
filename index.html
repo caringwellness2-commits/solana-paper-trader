@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Meme Coin PAPER Trader (simulated)</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--fg:#141824;--mut:#667085;--bd:#e4e7ec;--acc:#7c3aed;--up:#079455;--dn:#d92d20;--warn:#dc6803}
+[data-theme=dark]{--bg:#0d1017;--card:#161b26;--fg:#e6e8ee;--mut:#98a2b3;--bd:#262d3b;--acc:#a78bfa;--up:#32d583;--dn:#f97066;--warn:#fdb022}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1017;--card:#161b26;--fg:#e6e8ee;--mut:#98a2b3;--bd:#262d3b;--acc:#a78bfa;--up:#32d583;--dn:#f97066;--warn:#fdb022}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
+.banner{background:var(--warn);color:#111;font-weight:600;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:13px}
+.badge{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}
+.live{background:var(--up)}.stale{background:var(--dn)}
+button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}.big{font-size:38px;font-weight:800}
+.mut{color:var(--mut)}.up{color:var(--up)}.dn{color:var(--dn)}
+.bar{position:relative;height:16px;background:var(--bd);border-radius:999px;overflow:hidden;margin-top:10px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--acc),var(--up))}
+.ticks{position:relative;height:16px;font-size:11px;color:var(--mut);margin:4px 18px 0 6px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-80%)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}.stat b{display:block;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{color:var(--mut);font-weight:600}.tw{overflow-x:auto}
+#chart{width:100%;height:240px;display:block}
+.log{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:360px;overflow:auto}.log div{padding:3px 0;border-bottom:1px dashed var(--bd)}
+footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.big{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Solana Meme Coin Paper Trader</h1>
+  <div><span id="badge" class="badge stale">Loading…</span> <button id="theme" title="Toggle light/dark">◐ Theme</button></div>
+</header>
+<div class="banner">PAPER TRADING: simulated portfolio, fake money, live public market prices (DexScreener / RugCheck). No real trades. Not financial advice.</div>
+
+<div class="card">
+  <div class="mut">Portfolio value</div>
+  <div class="hero"><span class="big" id="equity">–</span><span id="change" class="mut"></span></div>
+  <div class="mut" id="updated"></div>
+  <div class="bar"><div id="prog" style="width:0"></div></div>
+  <div class="ticks"><span style="left:0.0%">0.5</span><span style="left:15.1%">1</span><span style="left:30.1%">2</span><span style="left:50.0%">5</span><span style="left:65.1%">10</span><span style="left:80.1%">20</span><span style="left:100%">50 SOL</span></div>
+  <div class="mut" style="font-size:12px;margin-top:4px">Progress bar is log-scale from 0.5 to 50 SOL: <span id="progpct">–</span></div>
+</div>
+
+<div class="grid" style="margin-bottom:14px">
+  <div class="stat"><span class="mut">Cash</span><b id="cash">–</b></div>
+  <div class="stat"><span class="mut">Open positions</span><b id="nopen">–</b></div>
+  <div class="stat"><span class="mut">Closed trades</span><b id="nclosed">–</b></div>
+  <div class="stat"><span class="mut">Win rate</span><b id="winrate">–</b></div>
+  <div class="stat"><span class="mut">Realized profit</span><b id="realized">–</b></div>
+</div>
+
+<div class="card"><h2>Equity curve (SOL)</h2><svg id="chart" preserveAspectRatio="none"></svg></div>
+
+<div class="card"><h2>Open positions</h2><div class="tw"><table>
+<thead><tr><th>Token</th><th>Opened (local)</th><th>Cost SOL</th><th>Value SOL</th><th>P&amp;L</th><th>Exit plan</th></tr></thead>
+<tbody id="open"></tbody></table></div></div>
+
+<div class="card"><h2>Recent closed trades</h2><div class="tw"><table>
+<thead><tr><th>Token</th><th>Closed (local)</th><th>Cost</th><th>Proceeds</th><th>P&amp;L SOL</th><th>P&amp;L %</th><th>Reason</th></tr></thead>
+<tbody id="closed"></tbody></table></div></div>
+
+<div class="card"><h2>Latest log (20)</h2><div class="log" id="log"></div></div>
+<footer>Refreshes every 10 s from state.json. Simulation only. Nothing here is a real position or financial advice.</footer>
+</div>
+<script>
+(function(){
+  var root=document.documentElement, saved=null;
+  try{saved=localStorage.getItem('theme')}catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  document.getElementById('theme').onclick=function(){
+    var cur=root.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    var nx=cur==='dark'?'light':'dark'; root.setAttribute('data-theme',nx);
+    try{localStorage.setItem('theme',nx)}catch(e){}
+    if(window._last) render(window._last);
+  };
+  function $(id){return document.getElementById(id)}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function f(n,d){return (n==null||isNaN(n))?'–':Number(n).toFixed(d==null?4:d)}
+  function cls(n){return n>0?'up':(n<0?'dn':'mut')}
+  function sg(n,d){return (n>0?'+':'')+f(n,d)}
+  function tl(s){try{return new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
+  function badge(s){
+    var age=(Date.now()-Date.parse(s.updated_at))/1000, b=$('badge');
+    var live=isFinite(age)&&age<=180;
+    b.className='badge '+(live?'live':'stale'); b.textContent=live?'Live':'Stale';
+    $('updated').textContent='Updated '+tl(s.updated_at)+' ('+Math.max(0,Math.round(age))+'s ago)';
+  }
+  function chart(curve){
+    var svg=$('chart'), W=svg.clientWidth||600, H=svg.clientHeight||240, p=30;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    var cs=getComputedStyle(root), acc=cs.getPropertyValue('--acc').trim(), mut=cs.getPropertyValue('--mut').trim(), bd=cs.getPropertyValue('--bd').trim();
+    if(!curve||curve.length<1){svg.innerHTML='<text x="10" y="20" fill="'+mut+'">No data yet</text>';return}
+    var ys=curve.map(function(c){return c.equity}), ts=curve.map(function(c){return Date.parse(c.t)});
+    var mn=Math.min.apply(null,ys), mx=Math.max.apply(null,ys); if(mx-mn<1e-6){mn-=0.01;mx+=0.01}
+    var t0=ts[0], t1=ts[ts.length-1]; if(t1===t0) t1=t0+1;
+    function X(t){return p+(W-p-8)*(t-t0)/(t1-t0)} function Y(v){return 8+(H-8-20)*(1-(v-mn)/(mx-mn))}
+    var d=curve.map(function(c,i){return (i?'L':'M')+X(ts[i]).toFixed(1)+' '+Y(c.equity).toFixed(1)}).join(' ');
+    var g='';
+    for(var i=0;i<=4;i++){var v=mn+(mx-mn)*i/4, y=Y(v); g+='<line x1="'+p+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="'+bd+'"/><text x="2" y="'+(y+4)+'" font-size="10" fill="'+mut+'">'+v.toFixed(3)+'</text>'}
+    g+='<text x="'+p+'" y="'+(H-4)+'" font-size="10" fill="'+mut+'">'+esc(tl(curve[0].t))+'</text><text x="'+(W-8)+'" y="'+(H-4)+'" font-size="10" text-anchor="end" fill="'+mut+'">'+esc(tl(curve[curve.length-1].t))+'</text>';
+    svg.innerHTML=g+'<path d="'+d+'" fill="none" stroke="'+acc+'" stroke-width="2"/>';
+  }
+  function render(s){
+    window._last=s;
+    var eq=s.equity, st=s.start_balance||0.5, goal=s.goal||50;
+    $('equity').textContent=f(eq)+' SOL';
+    var ch=eq-st, chp=st?ch/st*100:0;
+    $('change').className=cls(ch); $('change').textContent=sg(ch)+' SOL ('+sg(chp,2)+'%) since start ('+f(st,2)+' SOL)';
+    var pr=Math.max(0,Math.min(1,Math.log(Math.max(eq,1e-9)/st)/Math.log(goal/st)));
+    $('prog').style.width=(pr*100).toFixed(1)+'%'; $('progpct').textContent=(pr*100).toFixed(1)+'% of the way to '+goal+' SOL';
+    $('cash').textContent=f(s.cash)+' SOL';
+    var op=s.open_positions||[], cl=s.closed_trades||[];
+    $('nopen').textContent=op.length; $('nclosed').textContent=cl.length;
+    var wins=cl.filter(function(c){return c.pnl_sol>0}).length;
+    $('winrate').textContent=cl.length?(wins/cl.length*100).toFixed(0)+'% ('+wins+'/'+cl.length+')':'–';
+    var real=cl.reduce(function(a,c){return a+(c.pnl_sol||0)},0);
+    $('realized').innerHTML='<span class="'+cls(real)+'">'+sg(real)+' SOL</span>';
+    $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="6" class="mut">No open positions</td></tr>';
+    var rc=cl.slice(-25).reverse();
+    $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mut">No closed trades yet</td></tr>';
+    var lg=(s.log||[]).slice(-20).reverse();
+    $('log').innerHTML=lg.map(function(l){return '<div><span class="mut">'+esc(tl(l.t))+'</span> '+esc(l.msg)+'</div>'}).join('')||'<div class="mut">No log yet</div>';
+    chart(s.equity_curve||[]); badge(s);
+  }
+  function load(){
+    fetch('state.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok) throw new Error('HTTP '+r.status);return r.json()})
+    .then(render).catch(function(e){var b=$('badge');b.className='badge stale';b.textContent='Stale';$('updated').textContent='Could not load state.json ('+e.message+')'});
+  }
+  load(); setInterval(load,10000);
+  setInterval(function(){if(window._last) badge(window._last)},5000);
+  window.addEventListener('resize',function(){if(window._last) chart(window._last.equity_curve||[])});
+})();
+</script>
+</body>
+</html>
