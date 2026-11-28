@@ -1,10 +1,34 @@
 {
-  "updated_at": "2026-11-28T21:52:52Z",
+  "updated_at": "2026-11-28T21:53:32Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.365376,
-  "equity": 0.365376,
-  "open_positions": [],
+  "cash": 0.328838,
+  "equity": 0.360018,
+  "open_positions": [
+    {
+      "symbol": "KarenBench",
+      "mint": "4kfjiozjBVrj3emFHG2C24jDND8HSZ4iN3fSR6d5pump",
+      "opened_at": "2026-11-28T21:53:22Z",
+      "strategy": "sniper",
+      "cost_sol": 0.036538,
+      "value_sol": 0.03118,
+      "pnl_pct": -14.66,
+      "qty": 23955.36751336858,
+      "entry_price_sol": 1.4131984036488028e-06,
+      "entry_slippage_pct": 1.0,
+      "pair_address": "F2gmuU3QxKwAVhXkQh2dK14VWhpQdZENhMPuUfeMsVD5",
+      "entry_liquidity_usd": 27383.89,
+      "entry_signal": "new pair (age 11.2 min, detected 116.31s after creation) passed research: liq $27,384; 5m 580 buys/381 sells (60% buys), 5m +8.6%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 22.3%, creator 0.85%, LP locked 100%, insiders 0; social: 2 links (website,x), website up",
+      "tp1_done": false,
+      "peak_value_sol": 0.03118,
+      "peak_pnl_pct": -14.66,
+      "move_pct": 0.0,
+      "peak_move_pct": 0.0,
+      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
+      "last_price_sol": 1.4131984036488028e-06,
+      "last_liquidity_usd": 27383.89
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -250,22 +274,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T13:41:05Z",
-      "equity": 0.390781
-    },
-    {
-      "t": "2026-11-28T13:41:15Z",
-      "equity": 0.392516
-    },
-    {
-      "t": "2026-11-28T13:41:25Z",
-      "equity": 0.392516
-    },
-    {
-      "t": "2026-11-28T13:41:35Z",
-      "equity": 0.392516
-    },
     {
       "t": "2026-11-28T13:41:45Z",
       "equity": 0.392497
@@ -4249,6 +4257,22 @@
     {
       "t": "2026-11-28T21:52:52Z",
       "equity": 0.365376
+    },
+    {
+      "t": "2026-11-28T21:53:02Z",
+      "equity": 0.365376
+    },
+    {
+      "t": "2026-11-28T21:53:12Z",
+      "equity": 0.365376
+    },
+    {
+      "t": "2026-11-28T21:53:22Z",
+      "equity": 0.360018
+    },
+    {
+      "t": "2026-11-28T21:53:32Z",
+      "equity": 0.360018
     }
   ],
   "log": [
@@ -4441,12 +4465,16 @@
       "msg": "SELL [sniper] CEO: sniper trailing stop: peak +100.4%, now +49.1%. Proceeds 0.0219 SOL vs cost 0.0177 (P&L +0.0042 SOL) at live price 2.157e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T21:52:52Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; FIONA no chart breakout (price below VWAP))."
+      "t": "2026-11-28T21:53:22Z",
+      "msg": "BUY [sniper] KarenBench: new pair (age 11.2 min, detected 116.31s after creation) passed research: liq $27,384; 5m 580 buys/381 sells (60% buys), 5m +8.6%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 22.3%, creator 0.85%, LP locked 100%, insiders 0; social: 2 links (website,x), website up. 0.0365 SOL at live price 1.413198404e-06 SOL, liquidity $27,384, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T21:52:52Z",
-      "msg": "No new entry: no entry signal among 10 shortlisted tokens (e.g. nelson: 5m volume pace 0.33x of 1h avg (<1.3); Artcoin: 5m change -8.9% outside -3.0..20.0%; BITCOINU: 5m volume pace 0.32x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3654 SOL, cash 0.3654 SOL."
+      "t": "2026-11-28T21:53:32Z",
+      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (MoonBoy flow weak; FIONA flow weak)."
+    },
+    {
+      "t": "2026-11-28T21:53:32Z",
+      "msg": "No new entry: no entry signal among 10 shortlisted tokens (e.g. nelson: 5m volume pace 0.79x of 1h avg (<1.3); Artcoin: 5m volume pace 1.30x of 1h avg (<1.3); BITCOINU: 5m volume pace 0.34x of 1h avg (<1.3)). Holding 1 position(s): KarenBench -14.7%. Equity 0.3600 SOL, cash 0.3288 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4487,7 +4515,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T21:52:52Z",
+    "t": "2026-11-28T21:53:32Z",
     "loop_pid": 142360,
     "guard_pid": 142358,
     "candidates": 10
@@ -4511,7 +4539,7 @@
       "expectancy_pct": 4.84,
       "lcb_pct": -16.61,
       "today_pnl_sol": -0.034802,
-      "open": 0
+      "open": 1
     },
     "scalper": {
       "trades": 0,
@@ -4523,8 +4551,8 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.073075,
-    "exposure_sol": 0
+    "cap_sol": 0.072004,
+    "exposure_sol": 0.036538
   },
   "sleeve_warnings": {
     "sniper_day": "2026-11-28"
