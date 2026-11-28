@@ -14,7 +14,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:s
 h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
 .banner{background:var(--warn);color:#111;font-weight:600;padding:8px 12px;border-radius:8px;margin:12px 0;font-size:13px}
 .badge{padding:3px 10px;border-radius:999px;font-weight:700;font-size:12px;color:#fff}
-.live{background:var(--up)}.stale{background:var(--dn)}
+.live{background:var(--up)}.delayed{background:var(--warn);color:#111}.stale{background:var(--dn)}
 button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:5px 10px;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
 .hero{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px}.big{font-size:38px;font-weight:800}
@@ -57,6 +57,8 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
   <div class="stat"><span class="mut">Realized profit</span><b id="realized">–</b></div>
 </div>
 
+<div class="card"><h2>Active strategy</h2><div id="strat" class="mut">–</div></div>
+
 <div class="card"><h2>Equity curve (SOL)</h2><svg id="chart" preserveAspectRatio="none"></svg></div>
 
 <div class="card"><h2>Open positions</h2><div class="tw"><table>
@@ -87,11 +89,13 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
   function cls(n){return n>0?'up':(n<0?'dn':'mut')}
   function sg(n,d){return (n>0?'+':'')+f(n,d)}
   function tl(s){try{return new Date(s).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return s}}
+  function ago(sec){sec=Math.max(0,Math.round(sec));if(sec<90)return sec+'s';if(sec<5400)return Math.round(sec/60)+' min';return (sec/3600).toFixed(1)+' h'}
   function badge(s){
     var age=(Date.now()-Date.parse(s.updated_at))/1000, b=$('badge');
-    var live=isFinite(age)&&age<=180;
-    b.className='badge '+(live?'live':'stale'); b.textContent=live?'Live':'Stale';
-    $('updated').textContent='Updated '+tl(s.updated_at)+' ('+Math.max(0,Math.round(age))+'s ago'+(window._src?', via '+window._src:'')+')';
+    var st=!isFinite(age)?'stale':(age<=180?'live':(age<=600?'delayed':'stale'));
+    b.className='badge '+st; b.textContent=st==='live'?'Live':(st==='delayed'?'Delayed':'Stale');
+    b.title='Live: updated < 3 min ago. Delayed: 3-10 min (normal GitHub Pages build lag or a short pause of the simulator machine). Stale: > 10 min.';
+    $('updated').textContent='Updated '+ago(age)+' ago ('+tl(s.updated_at)+(window._src?', via '+window._src:'')+')';
   }
   function chart(curve){
     var svg=$('chart'), W=svg.clientWidth||600, H=svg.clientHeight||240, p=30;
@@ -128,6 +132,8 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mut">No closed trades yet</td></tr>';
     var lg=(s.log||[]).slice(-20).reverse();
     $('log').innerHTML=lg.map(function(l){return '<div><span class="mut">'+esc(tl(l.t))+'</span> '+esc(l.msg)+'</div>'}).join('')||'<div class="mut">No log yet</div>';
+    var sg2=s.strategy;
+    $('strat').innerHTML=sg2?('<b>'+esc(sg2.name)+'</b> <span class="mut">('+esc(sg2.source)+(sg2.tuned_at?', tuner checked '+esc(tl(sg2.tuned_at)):'')+')</span><br>'+esc(sg2.summary)):'–';
     chart(s.equity_curve||[]); badge(s);
   }
   // Sources: GitHub Pages copy (./state.json) can lag because Pages rebuilds are rate-limited,
