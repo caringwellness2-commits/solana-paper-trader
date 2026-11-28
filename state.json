@@ -1,10 +1,30 @@
 {
-  "updated_at": "2026-11-28T16:32:05Z",
+  "updated_at": "2026-11-28T16:32:25Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.431379,
-  "equity": 0.431379,
-  "open_positions": [],
+  "cash": 0.323534,
+  "equity": 0.423218,
+  "open_positions": [
+    {
+      "symbol": "BITCOINU",
+      "mint": "ATbAsdCwrhhVg23DRnWpjqx6kx7ivoK5o8ysNmu1pump",
+      "opened_at": "2026-11-28T16:32:25Z",
+      "strategy": "main",
+      "cost_sol": 0.107845,
+      "value_sol": 0.099684,
+      "pnl_pct": -7.57,
+      "exit_plan": "SL -15% | sell half at +35% | trail 15% after +25%",
+      "qty": 6088.545443452796,
+      "entry_price_sol": 1.704e-05,
+      "entry_slippage_pct": 1.0,
+      "pair_address": "G57CFXEDFWpUSMyURZZsjYCKZykXrmU6CSxFZaoJGoT7",
+      "entry_liquidity_usd": 80129.33,
+      "entry_signal": "5m volume pace 2.26x 1h avg, 5m buy share 59% of 1174 txns, 5m +8.1%, 1h +16.4%",
+      "tp1_done": false,
+      "peak_value_sol": 0.099684,
+      "peak_pnl_pct": -7.57
+    }
+  ],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -2605,6 +2625,14 @@
     {
       "t": "2026-11-28T16:32:05Z",
       "equity": 0.431379
+    },
+    {
+      "t": "2026-11-28T16:32:15Z",
+      "equity": 0.431379
+    },
+    {
+      "t": "2026-11-28T16:32:25Z",
+      "equity": 0.423218
     }
   ],
   "log": [
@@ -2741,12 +2769,16 @@
       "msg": "SELL [sniper] TIMMY: sniper time stop: 31 min, price -6.9%. Proceeds 0.0356 SOL vs cost 0.0440 (P&L -0.0084 SOL) at live price 1.387e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T16:32:05Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (BRUH flow weak; MoonBoy flow weak)."
+      "t": "2026-11-28T16:32:15Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. BRUH: 5m volume pace 0.19x of 1h avg (<1.5); MoonBoy: 5m buy share 56% (<58%); BITCOINU: 5m buy share 58% (<58%)). Holding 0 position(s). Equity 0.4314 SOL, cash 0.4314 SOL."
     },
     {
-      "t": "2026-11-28T16:32:05Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. BRUH: 5m volume pace 0.19x of 1h avg (<1.5); MoonBoy: 5m buy share 56% (<58%); BITCOINU: 5m buy share 58% (<58%)). Holding 0 position(s). Equity 0.4314 SOL, cash 0.4314 SOL."
+      "t": "2026-11-28T16:32:25Z",
+      "msg": "BUY [main] BITCOINU: 5m volume pace 2.26x 1h avg, 5m buy share 59% of 1174 txns, 5m +8.1%, 1h +16.4%. 0.1078 SOL (25% of equity) at live price 1.704e-05 SOL, liquidity $80,129, slippage 1.00% + 1% fee + 0.002 SOL."
+    },
+    {
+      "t": "2026-11-28T16:32:25Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (BRUH flow weak; MoonBoy flow weak)."
     }
   ],
   "milestones_reached": [],
@@ -2785,7 +2817,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T16:32:05Z",
+    "t": "2026-11-28T16:32:25Z",
     "loop_pid": 83079,
     "guard_pid": 54265,
     "candidates": 8
@@ -2799,7 +2831,7 @@
       "expectancy_pct": -28.94,
       "lcb_pct": -46.92,
       "today_pnl_sol": -0.106878,
-      "open": 0
+      "open": 1
     },
     "sniper": {
       "trades": 5,
@@ -2821,7 +2853,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.086276,
+    "cap_sol": 0.084644,
     "exposure_sol": 0
   },
   "sleeve_warnings": {}
