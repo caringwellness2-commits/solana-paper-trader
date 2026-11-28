@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-11-28T14:15:45Z",
+  "updated_at": "2026-11-28T14:16:42Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.297303,
-  "equity": 0.392935,
+  "equity": 0.398843,
   "open_positions": [
     {
       "symbol": "BRUH",
       "mint": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
       "opened_at": "2026-11-28T13:34:39Z",
       "cost_sol": 0.059416,
-      "value_sol": 0.054299,
-      "pnl_pct": -8.61,
+      "value_sol": 0.055059,
+      "pnl_pct": -7.33,
       "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
       "qty": 553.9281349886955,
       "entry_price_sol": 0.0001016,
@@ -20,8 +20,8 @@
       "entry_volume_1h_usd": 73555.03,
       "peak_value_sol": 0.057611,
       "peak_pnl_pct": -3.04,
-      "last_price_sol": 0.0001037,
-      "last_liquidity_usd": 212022.53,
+      "last_price_sol": 0.0001051,
+      "last_liquidity_usd": 213637.05,
       "entry_liquidity_usd": 207767.76,
       "strategy": "main"
     },
@@ -31,8 +31,8 @@
       "opened_at": "2026-11-28T14:08:14Z",
       "strategy": "sniper",
       "cost_sol": 0.039077,
-      "value_sol": 0.041333,
-      "pnl_pct": 5.77,
+      "value_sol": 0.046481,
+      "pnl_pct": 18.95,
       "qty": 54998.48368614102,
       "entry_price_sol": 6.608e-07,
       "entry_slippage_pct": 1.0,
@@ -40,13 +40,13 @@
       "entry_liquidity_usd": 14493.8,
       "entry_signal": "new pair (age 23.3 min, detected 1294.39s after creation) passed research: liq $14,494; 5m 475 buys/311 sells (60% buys), 5m +32.1%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 12.1%, creator 0.0%, LP locked 100%, insiders 0",
       "tp1_done": false,
-      "peak_value_sol": 0.041333,
-      "peak_pnl_pct": 5.77,
-      "move_pct": 21.66,
-      "peak_move_pct": 21.66,
+      "peak_value_sol": 0.046481,
+      "peak_pnl_pct": 18.95,
+      "move_pct": 36.11,
+      "peak_move_pct": 36.11,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 8.039e-07,
-      "last_liquidity_usd": 16033.12
+      "last_price_sol": 8.994e-07,
+      "last_liquidity_usd": 17076.75
     }
   ],
   "closed_trades": [
@@ -1639,6 +1639,22 @@
     {
       "t": "2026-11-28T14:15:45Z",
       "equity": 0.392935
+    },
+    {
+      "t": "2026-11-28T14:15:55Z",
+      "equity": 0.392935
+    },
+    {
+      "t": "2026-11-28T14:16:05Z",
+      "equity": 0.392935
+    },
+    {
+      "t": "2026-11-28T14:16:15Z",
+      "equity": 0.392935
+    },
+    {
+      "t": "2026-11-28T14:16:42Z",
+      "equity": 0.398843
     }
   ],
   "log": [
@@ -1743,12 +1759,12 @@
       "msg": "SELL [main] BITCOINU: time stop: held 45 min and flat (-5.5%). Proceeds 0.0699 SOL vs cost 0.0740 (P&L -0.0041 SOL) at live price 1.706e-05 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T14:15:44Z",
+      "t": "2026-11-28T14:16:42Z",
       "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (PUMPCHAN flow weak; FIONA flow weak)."
     },
     {
-      "t": "2026-11-28T14:15:44Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. PUMPCHAN: 5m volume pace 0.91x of 1h avg (<1.5); FIONA: 5m volume pace 1.48x of 1h avg (<1.5); Memeball: 5m volume pace 0.82x of 1h avg (<1.5)). Holding 2 position(s): BRUH -8.6%, John +5.8%. Equity 0.3929 SOL, cash 0.2973 SOL."
+      "t": "2026-11-28T14:16:42Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. PUMPCHAN: 5m volume pace 0.90x of 1h avg (<1.5); FIONA: 5m volume pace 1.23x of 1h avg (<1.5); Memeball: 5m volume pace 0.73x of 1h avg (<1.5)). Holding 2 position(s): BRUH -7.3%, John +18.9%. Equity 0.3988 SOL, cash 0.2973 SOL."
     }
   ],
   "milestones_reached": [],
@@ -1787,7 +1803,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T14:15:45Z",
+    "t": "2026-11-28T14:16:42Z",
     "loop_pid": 54267,
     "guard_pid": 54265,
     "candidates": 7
@@ -1823,7 +1839,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.078587,
+    "cap_sol": 0.079769,
     "exposure_sol": 0.039077
   },
   "sleeve_warnings": {}
