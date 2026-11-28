@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:52:05Z",
+  "updated_at": "2026-11-28T22:52:46Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,22 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T15:33:57Z",
-      "equity": 0.441789
-    },
-    {
-      "t": "2026-11-28T15:34:07Z",
-      "equity": 0.440869
-    },
-    {
-      "t": "2026-11-28T15:34:17Z",
-      "equity": 0.440869
-    },
-    {
-      "t": "2026-11-28T15:34:27Z",
-      "equity": 0.440869
-    },
     {
       "t": "2026-11-28T15:34:37Z",
       "equity": 0.440869
@@ -4277,6 +4261,22 @@
     {
       "t": "2026-11-28T22:52:05Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:52:15Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:52:25Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:52:35Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:52:46Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T22:52:05Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; STEADY flow weak)."
+      "t": "2026-11-28T22:52:45Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T22:52:05Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. nelson: 5m volume pace 0.28x of 1h avg (<1.3); Artcoin: 5m volume pace 0.37x of 1h avg (<1.3); MoonBoy: 1h change -18.6% (<-15.0%)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T22:52:45Z",
+      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:52:05Z",
+    "t": "2026-11-28T22:52:46Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 11
@@ -5070,7 +5070,7 @@
             "value": 0.170874,
             "why": "age 13.7m, liq $35,512, 5m 560b/394s, 5m -8.7%",
             "last_move": 21.59,
-            "price_age_s": 10
+            "price_age_s": 20
           },
           {
             "mint": "7CWcxWcLASwZrVQD3r5w1UKkVyib7PyTpdG2iZSJpump",
@@ -5086,7 +5086,7 @@
             "value": 0.15273,
             "why": "age 8.6m, liq $14,573, 5m 132b/128s, 5m -2.8%",
             "last_move": 9.37,
-            "price_age_s": 10
+            "price_age_s": 20
           },
           {
             "mint": "FMQk9jtKi2wN6VSWaYeYgnz5dCYCYZ2DaQA4tGdTcchN",
@@ -5102,7 +5102,7 @@
             "value": 0.16165,
             "why": "age 3.8m, liq $14,459, 5m 155b/109s, 5m +39.0%",
             "last_move": 18.03,
-            "price_age_s": 10
+            "price_age_s": 20
           }
         ],
         "recent": [],
@@ -5166,7 +5166,7 @@
             "value": 0.162353,
             "why": "age 15.4m, liq $36,953, 5m 478b/275s, 5m +8.6%",
             "last_move": 15.59,
-            "price_age_s": 10
+            "price_age_s": 20
           }
         ],
         "recent": [],
@@ -5330,7 +5330,7 @@
       }
     },
     "version": 3,
-    "updated_at": "2026-11-28T22:51:55Z",
+    "updated_at": "2026-11-28T22:52:35Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json). Promote to the main portfolio only after >= 30 live closed trades with average P&L > 0 after costs at p < 0.05/15 (Bonferroni over all sleeves), average still > 0 after dropping the 10 best trades, average P&L and win rate at least main's; controls/baselines are never promoted.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -6436,20 +6436,20 @@
     "gt_budget": {
       "calls_last_60s": 8,
       "budget_per_min": 10,
-      "total_calls": 36,
-      "http_429": 11,
+      "total_calls": 41,
+      "http_429": 13,
       "refused_by_priority": {
         "2": 13,
-        "1": 19
+        "1": 23
       },
       "calls_by_bot": {
         "recorder": 1,
-        "trader": 12,
-        "sniper": 19,
-        "shadow": 4
+        "trader": 13,
+        "sniper": 22,
+        "shadow": 5
       },
       "backoff_s": 0,
-      "http_429_last_10min": 11
+      "http_429_last_10min": 13
     }
   }
 }
