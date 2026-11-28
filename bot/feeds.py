@@ -2,17 +2,17 @@
 """Live paper-data feeds. No wallets, no paid streams, no pump.fun firehose.
 
 Stack (from /workspace/research/fastest-data-feeds.md + steering):
-  (a) Launches: PumpDev subscribeNewToken only (anonymous; if PUMPDEV_API_KEY is
-      set, auth per connection, then subscribe). Do NOT subscribeTokenTrade —
-      the anonymous trade feed is 1k msgs/month per IP.
+  (a) Launches: PumpDev subscribeNewToken (unmetered). If PUMPDEV_API_KEY is
+      set, auth per connection, then subscribe. Anonymous otherwise.
   (b) Migrations: PumpPortal subscribeMigration as a cross-check/dedupe
       (one connection; never a connection per token).
-  (c) Prices for OPEN positions and PENDING fills only: Solana accountSubscribe
-      at commitment "processed" on the mint's bonding-curve account and, after
-      migration, the PumpSwap vault token accounts. Decode price from reserves.
-      Use HELIUS_API_KEY if present; otherwise the public mainnet websocket
-      within its limits. Never logsSubscribe the pump program, never stream
-      all pump.fun transactions.
+  (c) Prices for OPEN positions and PENDING fills: Helius accountSubscribe at
+      commitment "processed" on bonding-curve / PumpSwap vault accounts is the
+      main price source (public mainnet WS if no HELIUS_API_KEY). With a
+      PumpDev key, also subscribeTokenTrade for those same mints only, at most
+      25 live subscriptions, within the 50k trade-msgs/month budget; usage is
+      logged and trade subs stop at 45k to leave headroom. Never logsSubscribe
+      the pump program, never stream all pump.fun transactions.
   (d) GeckoTerminal and Jupiter Price v3 are backup only (reconnect snapshots
       and when the account feed is down).
 
@@ -55,6 +55,10 @@ TOKEN_2022 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
 RECONNECT_MAX = 30
 TRADE_CACHE_N = 40
 PUMPDEV_SILENCE_S = 60
+PUMPDEV_TRADE_SUB_CAP = 25
+PUMPDEV_TRADE_MONTH_CAP = 50_000
+PUMPDEV_TRADE_STOP_AT = 45_000  # leave headroom; stop trade subs, keep launches
+USAGE = os.path.join(DATA, "pumpdev_usage.json")
 ACCOUNT_PING_S = 20
 JUPITER_MIN_GAP_S = 2.1  # keyless 0.5 rps
 
@@ -305,7 +309,8 @@ def is_control_frame(ev):
         return True
     typ = tx_type(ev)
     if typ in ("ping", "pong", "hello", "subscribed", "connected", "connectionstatus",
-               "control", "info", "ack", "auth"):
+               "control", "info", "ack", "auth", "subscription_limit", "subscriptionlimit",
+               "reconnect_throttled"):
         return True
     if ev.get("event") and isinstance(ev["event"], dict) and ev["event"].get("type") and not ev.get("mint"):
         return True
@@ -351,6 +356,93 @@ def price_from_create(ev):
     return price_sol_from_reserves(vq, vt, int(qdec), tdec, qmint)
 
 
+def is_trade(ev):
+    return tx_type(ev) in ("buy", "sell", "token_trade", "tokentrade", "trade")
+
+
+def price_from_trade(ev):
+    """SOL per token from a PumpDev trade. None if not SOL-quoted or unresolved."""
+    if not isinstance(ev, dict):
+        return None
+    if ev.get("quoteContextResolved") is False:
+        return None
+    qmint = ev.get("quoteMint") or ev.get("quote_mint")
+    if qmint and qmint != WSOL and not str(qmint).startswith("So111"):
+        return None
+    tok = ev.get("tokenAmount")
+    sol = ev.get("solAmount") if ev.get("solAmount") is not None else ev.get("quoteAmount")
+    try:
+        if tok is not None and sol is not None and float(tok) != 0:
+            px = abs(float(sol) / float(tok))
+            if 0 < px < 1e6:
+                return px
+    except (TypeError, ValueError, ZeroDivisionError):
+        pass
+    ui_q, ui_b = ev.get("poolEffectiveQuoteReservesUi"), ev.get("poolBaseReservesUi")
+    try:
+        if ui_q is not None and ui_b and float(ui_b) != 0:
+            px = float(ui_q) / float(ui_b)
+            if 0 < px < 1e6:
+                return px
+    except (TypeError, ValueError, ZeroDivisionError):
+        pass
+    qdec = ev.get("quoteTokenDecimals")
+    vq = ev.get("vQuoteInBondingCurve") if ev.get("vQuoteInBondingCurve") is not None else ev.get("vSolInBondingCurve")
+    vt = ev.get("vTokensInBondingCurve")
+    if vq is not None and vt is not None and qdec is not None:
+        return price_sol_from_reserves(vq, vt, int(qdec), 6, qmint)
+    return None
+
+
+def _usage_month():
+    return time.strftime("%Y-%m", time.gmtime())
+
+
+def load_usage():
+    u = _load(USAGE, {}) or {}
+    month = _usage_month()
+    if u.get("month") != month:
+        u = {"month": month, "trades": 0, "cap": PUMPDEV_TRADE_MONTH_CAP, "updated_at": iso()}
+    u.setdefault("trades", 0)
+    u.setdefault("cap", PUMPDEV_TRADE_MONTH_CAP)
+    return u
+
+
+def save_usage(u):
+    u["updated_at"] = iso()
+    u["cap"] = PUMPDEV_TRADE_MONTH_CAP
+    _dump(USAGE, u)
+    return u
+
+
+def note_trade_message():
+    """Count one PumpDev trade message against the monthly cap. Returns the usage dict."""
+    u = load_usage()
+    u["trades"] = int(u.get("trades") or 0) + 1
+    save_usage(u)
+    n = u["trades"]
+    if n in (1, 10, 50, 100) or n % 500 == 0 or n >= PUMPDEV_TRADE_STOP_AT:
+        log(f"pumpdev usage: {n}/{PUMPDEV_TRADE_MONTH_CAP} trade msgs this month ({u['month']})"
+            + ("; trade subscriptions paused to stay within budget" if n >= PUMPDEV_TRADE_STOP_AT else ""))
+    return u
+
+
+def trade_budget_ok():
+    u = load_usage()
+    return int(u.get("trades") or 0) < PUMPDEV_TRADE_STOP_AT
+
+
+def usage_fields():
+    u = load_usage()
+    return {
+        "trades_month": int(u.get("trades") or 0),
+        "trades_month_cap": PUMPDEV_TRADE_MONTH_CAP,
+        "usage_month": u.get("month"),
+        "trade_budget_stopped": not trade_budget_ok(),
+        "trade_sub_cap": PUMPDEV_TRADE_SUB_CAP,
+    }
+
+
 # -------------------- on-disk state --------------------
 
 _stop = False
@@ -374,7 +466,10 @@ def _status_skeleton():
     st = _load(STATUS, {})
     st.setdefault("pumpdev", {"up": False, "events": 0, "launches": 0, "reconnects": 0,
                               "last_error": None, "connected_at": None, "last_event_at": None,
-                              "auth": "anonymous"})
+                              "auth": "anonymous", "trades": 0, "trade_subs": [],
+                              "trade_sub_cap": PUMPDEV_TRADE_SUB_CAP,
+                              "trades_month": 0, "trades_month_cap": PUMPDEV_TRADE_MONTH_CAP,
+                              "usage_month": None, "trade_budget_stopped": False})
     st.setdefault("portal", {"up": False, "events": 0, "migrations": 0, "reconnects": 0,
                              "last_error": None, "connected_at": None, "last_event_at": None})
     st.setdefault("accounts", {"up": False, "events": 0, "reconnects": 0, "last_error": None,
@@ -950,28 +1045,97 @@ async def pumpdev_loop():
                     raise RuntimeError("pumpdev auth failed")
                 log("pumpdev: authenticated")
             await ws.send(json.dumps({"method": "subscribeNewToken"}))
+            current_trades = set()
+            last_trade_sync = 0.0
+            budget_logged = False
+
+            async def sync_trade_subs():
+                nonlocal current_trades, last_trade_sync, budget_logged
+                last_trade_sync = time.time()
+                if not key:
+                    return
+                want = []
+                if trade_budget_ok():
+                    want = [r["mint"] for r in iter_open_and_pending() if r.get("mint")][:PUMPDEV_TRADE_SUB_CAP]
+                elif not budget_logged:
+                    log("pumpdev: monthly trade budget reached; unsubscribing token trades, launches continue")
+                    budget_logged = True
+                want_set = set(want)
+                drop = list(current_trades - want_set)
+                add = list(want_set - current_trades)
+                # stay well under 40 control messages / 10 s
+                if drop:
+                    await ws.send(json.dumps({"method": "unsubscribeTokenTrade", "keys": drop}))
+                if add:
+                    await ws.send(json.dumps({"method": "subscribeTokenTrade", "keys": add}))
+                current_trades = want_set
+                patch_status("pumpdev", up=True, trade_subs=list(current_trades),
+                             **usage_fields())
+
             patch_status("pumpdev", up=True, connected_at=iso(), last_error=None,
-                         auth=("key" if key else "anonymous"))
-            log("pumpdev: subscribed subscribeNewToken only (no trade stream)")
+                         auth=("key" if key else "anonymous"), **usage_fields())
+            log("pumpdev: subscribed subscribeNewToken (unmetered)"
+                + ("; token trades only for open/pending, cap 25, 50k/month" if key
+                   else "; no token trades (no API key, anonymous quota is too small)"))
+            if key:
+                await sync_trade_subs()
             last_msg = time.time()
             while not _stop:
-                timeout = max(5, PUMPDEV_SILENCE_S - (time.time() - last_msg))
+                timeout = max(3, min(5, PUMPDEV_SILENCE_S - (time.time() - last_msg)))
                 try:
                     raw = await asyncio.wait_for(ws.recv(), timeout=timeout)
                 except asyncio.TimeoutError:
                     if time.time() - last_msg > PUMPDEV_SILENCE_S:
                         log(f"pumpdev: silence >{PUMPDEV_SILENCE_S}s, reconnecting")
                         break
+                    if key:
+                        await sync_trade_subs()
                     continue
                 last_msg = time.time()
                 receipt = last_msg
                 for ev in unwrap(raw):
+                    typ = tx_type(ev)
+                    if typ in ("subscription_limit", "subscriptionlimit") or ev.get("type") == "SUBSCRIPTION_LIMIT":
+                        note_schema("pumpdev_sub_limit", ev)
+                        acked = ev.get("subscribed") or ev.get("keys") or ev.get("mints") or []
+                        if isinstance(acked, list) and acked:
+                            current_trades = set(acked)
+                            log(f"pumpdev: subscription clamped to {len(current_trades)} keys")
+                            patch_status("pumpdev", trade_subs=list(current_trades), **usage_fields())
+                        continue
                     if is_control_frame(ev):
-                        note_schema("pumpdev_control_" + (tx_type(ev) or "unknown"), ev)
+                        note_schema("pumpdev_control_" + (typ or "unknown"), ev)
+                        continue
+                    mint = ev.get("mint")
+                    if is_trade(ev):
+                        note_schema("pumpdev_trade", ev)
+                        u = note_trade_message()
+                        if seen_event(ev):
+                            patch_status("pumpdev", up=True, last_event_at=iso(), **usage_fields())
+                            continue
+                        px = price_from_trade(ev)
+                        if px:
+                            liq = None
+                            if ev.get("poolEffectiveQuoteReservesUi") is not None:
+                                try:
+                                    liq = float(ev["poolEffectiveQuoteReservesUi"])
+                                except (TypeError, ValueError):
+                                    liq = None
+                            remember_price(mint, px, "pumpdev", receipt,
+                                           pair=ev.get("canonicalPool") or ev.get("pool"),
+                                           liq_sol=liq, mcap_sol=ev.get("marketCapSol"),
+                                           extra={"signature": ev.get("signature"), "side": typ})
+                            mark_go_live("pumpdev", receipt)
+                        st = _status_skeleton()
+                        n = (st.get("pumpdev") or {}).get("trades") or 0
+                        e = (st.get("pumpdev") or {}).get("events") or 0
+                        patch_status("pumpdev", up=True, last_event_at=iso(), trades=n + 1, events=e + 1,
+                                     trade_subs=list(current_trades), **usage_fields())
+                        if not trade_budget_ok() and current_trades:
+                            await sync_trade_subs()
                         continue
                     if seen_event(ev):
                         continue
-                    mint = ev.get("mint")
                     if is_create(ev):
                         note_schema("pumpdev_create", ev)
                         _touch_launch(mint, ev, "pumpdev", receipt, "new_token")
@@ -986,16 +1150,19 @@ async def pumpdev_loop():
                         st = _status_skeleton()
                         n = (st.get("pumpdev") or {}).get("launches") or 0
                         e = (st.get("pumpdev") or {}).get("events") or 0
-                        patch_status("pumpdev", up=True, last_event_at=iso(), launches=n + 1, events=e + 1)
+                        patch_status("pumpdev", up=True, last_event_at=iso(), launches=n + 1, events=e + 1,
+                                     **usage_fields())
                     elif is_migration(ev):
                         note_schema("pumpdev_migration", ev)
-                        _touch_launch(mint, ev, "pumpdev", receipt, tx_type(ev) or "migration")
+                        _touch_launch(mint, ev, "pumpdev", receipt, typ or "migration")
                         mark_go_live("pumpdev", receipt)
                         st = _status_skeleton()
                         e = (st.get("pumpdev") or {}).get("events") or 0
-                        patch_status("pumpdev", up=True, last_event_at=iso(), events=e + 1)
+                        patch_status("pumpdev", up=True, last_event_at=iso(), events=e + 1, **usage_fields())
                     else:
-                        note_schema("pumpdev_other_" + (tx_type(ev) or "unknown"), ev)
+                        note_schema("pumpdev_other_" + (typ or "unknown"), ev)
+                if key and time.time() - last_trade_sync >= 4:
+                    await sync_trade_subs()
             patch_status("pumpdev", up=False, last_error="socket closed")
         except asyncio.CancelledError:
             patch_status("pumpdev", up=False, last_error="cancelled")
