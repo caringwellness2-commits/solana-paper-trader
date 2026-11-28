@@ -1,34 +1,10 @@
 {
-  "updated_at": "2026-11-28T16:30:35Z",
+  "updated_at": "2026-11-28T16:31:15Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.395813,
-  "equity": 0.439153,
-  "open_positions": [
-    {
-      "symbol": "TIMMY",
-      "mint": "B6JwxRFd5Nomou9v2CELN3rjgwVxCzoAZbZqLHszpump",
-      "opened_at": "2026-11-28T15:59:42Z",
-      "strategy": "sniper",
-      "cost_sol": 0.043979,
-      "value_sol": 0.04334,
-      "pnl_pct": -1.45,
-      "qty": 27634.6062544468,
-      "entry_price_sol": 1.489e-06,
-      "entry_slippage_pct": 1.0,
-      "pair_address": "BHPzXjba7Bu1sj26Syp11P9WAvLUv7XDhysXk864pXUB",
-      "entry_liquidity_usd": 22351.63,
-      "entry_signal": "new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0",
-      "tp1_done": false,
-      "peak_value_sol": 0.047402,
-      "peak_pnl_pct": 7.78,
-      "move_pct": 12.42,
-      "peak_move_pct": 22.5,
-      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.674e-06,
-      "last_liquidity_usd": 24218.49
-    }
-  ],
+  "cash": 0.431379,
+  "equity": 0.431379,
+  "open_positions": [],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -156,6 +132,20 @@
       "reason": "sniper trailing stop: peak +98.8%, now +48.9%",
       "strategy": "sniper",
       "exit_price_sol": 2.396e-06,
+      "exit_slippage_pct": 1.0
+    },
+    {
+      "symbol": "TIMMY",
+      "mint": "B6JwxRFd5Nomou9v2CELN3rjgwVxCzoAZbZqLHszpump",
+      "opened_at": "2026-11-28T15:59:42Z",
+      "closed_at": "2026-11-28T16:30:55Z",
+      "cost_sol": 0.043979,
+      "proceeds_sol": 0.035566,
+      "pnl_sol": -0.008413,
+      "pnl_pct": -19.13,
+      "reason": "sniper time stop: 31 min, price -6.9%",
+      "strategy": "sniper",
+      "exit_price_sol": 1.387e-06,
       "exit_slippage_pct": 1.0
     }
   ],
@@ -2579,6 +2569,22 @@
     {
       "t": "2026-11-28T16:30:35Z",
       "equity": 0.439153
+    },
+    {
+      "t": "2026-11-28T16:30:45Z",
+      "equity": 0.439153
+    },
+    {
+      "t": "2026-11-28T16:30:55Z",
+      "equity": 0.431379
+    },
+    {
+      "t": "2026-11-28T16:31:05Z",
+      "equity": 0.431379
+    },
+    {
+      "t": "2026-11-28T16:31:15Z",
+      "equity": 0.431379
     }
   ],
   "log": [
@@ -2711,12 +2717,16 @@
       "msg": "BUY [sniper] TIMMY: new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0. 0.0440 SOL at live price 1.489e-06 SOL, liquidity $22,352, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T16:30:35Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (BRUH flow weak; FIONA flow weak)."
+      "t": "2026-11-28T16:30:55Z",
+      "msg": "SELL [sniper] TIMMY: sniper time stop: 31 min, price -6.9%. Proceeds 0.0356 SOL vs cost 0.0440 (P&L -0.0084 SOL) at live price 1.387e-06 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T16:30:35Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. BRUH: 5m volume pace 0.23x of 1h avg (<1.5); MoonBoy: 5m volume pace 1.07x of 1h avg (<1.5); BITCOINU: 5m buy share 57% (<58%)). Holding 1 position(s): TIMMY -1.4%. Equity 0.4392 SOL, cash 0.3958 SOL."
+      "t": "2026-11-28T16:31:15Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (BRUH flow weak; FIONA flow weak)."
+    },
+    {
+      "t": "2026-11-28T16:31:15Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. BRUH: 5m volume pace 0.20x of 1h avg (<1.5); MoonBoy: 5m volume pace 0.99x of 1h avg (<1.5); BITCOINU: 5m change +24.8% outside 1.0..15.0%). Holding 0 position(s). Equity 0.4314 SOL, cash 0.4314 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2755,7 +2765,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T16:30:35Z",
+    "t": "2026-11-28T16:31:15Z",
     "loop_pid": 83079,
     "guard_pid": 54265,
     "candidates": 8
@@ -2772,14 +2782,14 @@
       "open": 0
     },
     "sniper": {
-      "trades": 4,
+      "trades": 5,
       "wins": 4,
-      "win_rate": 1.0,
-      "pnl_sol": 0.04667,
-      "expectancy_pct": 58.22,
-      "lcb_pct": 39.68,
-      "today_pnl_sol": 0.04667,
-      "open": 1
+      "win_rate": 0.8,
+      "pnl_sol": 0.038257,
+      "expectancy_pct": 42.75,
+      "lcb_pct": 21.64,
+      "today_pnl_sol": 0.038257,
+      "open": 0
     },
     "scalper": {
       "trades": 0,
@@ -2791,8 +2801,8 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.087831,
-    "exposure_sol": 0.043979
+    "cap_sol": 0.086276,
+    "exposure_sol": 0
   },
   "sleeve_warnings": {}
 }
