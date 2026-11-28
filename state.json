@@ -1,34 +1,10 @@
 {
-  "updated_at": "2026-11-28T17:04:32Z",
+  "updated_at": "2026-11-28T17:30:01Z",
   "start_balance": 0.5,
   "goal": 50,
-  "cash": 0.394591,
-  "equity": 0.428415,
-  "open_positions": [
-    {
-      "symbol": "P=NP",
-      "mint": "CzG2i96mBNQxb8RpayfcuhPAXnaNy5dEtiemJaeKpump",
-      "opened_at": "2026-11-28T16:59:05Z",
-      "strategy": "sniper",
-      "cost_sol": 0.043844,
-      "value_sol": 0.033824,
-      "pnl_pct": -22.85,
-      "qty": 37732.213285726,
-      "entry_price_sol": 1.087e-06,
-      "entry_slippage_pct": 1.0,
-      "pair_address": "5F7LnWJgckeHtr9TUS7XJWCYCQ7UVrbVmrgTHLa6eE5f",
-      "entry_liquidity_usd": 19344.53,
-      "entry_signal": "new pair (age 14.6 min, detected 1041.3s after creation) passed research: liq $19,339; 5m 741 buys/490 sells (60% buys), 5m +8.0%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 18.3%, creator 0.0%, LP locked 100%, insiders 0",
-      "tp1_done": false,
-      "peak_value_sol": 0.039197,
-      "peak_pnl_pct": -10.6,
-      "move_pct": -10.88,
-      "peak_move_pct": 2.48,
-      "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 9.687e-07,
-      "last_liquidity_usd": 18532.77
-    }
-  ],
+  "cash": 0.40147,
+  "equity": 0.40147,
+  "open_positions": [],
   "closed_trades": [
     {
       "symbol": "hold",
@@ -184,6 +160,20 @@
       "reason": "trailing stop: peak +33.0%, value now -19.9% off peak (trail 15%)",
       "strategy": "main",
       "exit_price_sol": 1.959e-05,
+      "exit_slippage_pct": 1.0
+    },
+    {
+      "symbol": "P=NP",
+      "mint": "CzG2i96mBNQxb8RpayfcuhPAXnaNy5dEtiemJaeKpump",
+      "opened_at": "2026-11-28T16:59:05Z",
+      "closed_at": "2026-11-28T17:29:21Z",
+      "cost_sol": 0.043844,
+      "proceeds_sol": 0.006879,
+      "pnl_sol": -0.036965,
+      "pnl_pct": -84.31,
+      "reason": "liquidity drained 57% since entry (rug risk)",
+      "strategy": "sniper",
+      "exit_price_sol": 2.401e-07,
       "exit_slippage_pct": 1.0
     }
   ],
@@ -2831,6 +2821,26 @@
     {
       "t": "2026-11-28T17:04:32Z",
       "equity": 0.428415
+    },
+    {
+      "t": "2026-11-28T17:29:22Z",
+      "equity": 0.40147
+    },
+    {
+      "t": "2026-11-28T17:29:32Z",
+      "equity": 0.40147
+    },
+    {
+      "t": "2026-11-28T17:29:42Z",
+      "equity": 0.40147
+    },
+    {
+      "t": "2026-11-28T17:29:51Z",
+      "equity": 0.40147
+    },
+    {
+      "t": "2026-11-28T17:30:01Z",
+      "equity": 0.40147
     }
   ],
   "log": [
@@ -2979,12 +2989,16 @@
       "msg": "BUY [sniper] P=NP: new pair (age 14.6 min, detected 1041.3s after creation) passed research: liq $19,339; 5m 741 buys/490 sells (60% buys), 5m +8.0%; 2 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 18.3%, creator 0.0%, LP locked 100%, insiders 0. 0.0438 SOL at live price 1.087e-06 SOL, liquidity $19,345, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T17:04:32Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (BRUH flow weak; MoonBoy flow weak)."
+      "t": "2026-11-28T17:29:21Z",
+      "msg": "SELL [sniper] P=NP: liquidity drained 57% since entry (rug risk). Proceeds 0.0069 SOL vs cost 0.0438 (P&L -0.0370 SOL) at live price 2.401e-07 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T17:04:32Z",
-      "msg": "No new entry: no entry signal among 6 shortlisted tokens (e.g. BRUH: 5m volume pace 0.48x of 1h avg (<1.5); MoonBoy: 5m volume pace 1.13x of 1h avg (<1.5); FIONA: 5m buy share 34% (<58%)). Holding 1 position(s): P=NP -22.9%. Equity 0.4284 SOL, cash 0.3946 SOL."
+      "t": "2026-11-28T17:30:01Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; BRUH flow weak)."
+    },
+    {
+      "t": "2026-11-28T17:30:01Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. MoonBoy: 5m volume pace 0.56x of 1h avg (<1.5); BRUH: 5m volume pace 0.41x of 1h avg (<1.5); FIONA: 5m volume pace 1.07x of 1h avg (<1.5)). Holding 0 position(s). Equity 0.4015 SOL, cash 0.4015 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2992,7 +3006,7 @@
   "strategy": {
     "name": "flow-survivor v1",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T16:25:25Z",
+    "tuned_at": "2026-11-28T17:29:21Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.5x, buys >= 58%, 5m +1..+15% | exit: SL -15%, sell 50% at +35%, trail 15% after +25%, time 45m",
     "params": {
       "age_min_minutes": 120,
@@ -3023,10 +3037,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T17:04:32Z",
+    "t": "2026-11-28T17:30:01Z",
     "loop_pid": 83079,
     "guard_pid": 54265,
-    "candidates": 6
+    "candidates": 7
   },
   "sleeves": {
     "main": {
@@ -3040,14 +3054,14 @@
       "open": 0
     },
     "sniper": {
-      "trades": 5,
+      "trades": 6,
       "wins": 4,
-      "win_rate": 0.8,
-      "pnl_sol": 0.038257,
-      "expectancy_pct": 42.75,
-      "lcb_pct": 21.64,
-      "today_pnl_sol": 0.038257,
-      "open": 1
+      "win_rate": 0.667,
+      "pnl_sol": 0.001292,
+      "expectancy_pct": 21.57,
+      "lcb_pct": -5.73,
+      "today_pnl_sol": 0.001292,
+      "open": 0
     },
     "scalper": {
       "trades": 0,
@@ -3059,8 +3073,8 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.085683,
-    "exposure_sol": 0.043844
+    "cap_sol": 0.080294,
+    "exposure_sol": 0
   },
   "sleeve_warnings": {}
 }
