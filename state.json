@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T16:02:03Z",
+  "updated_at": "2026-11-28T16:02:43Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.395813,
-  "equity": 0.43035,
+  "equity": 0.429727,
   "open_positions": [
     {
       "symbol": "TIMMY",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T15:59:42Z",
       "strategy": "sniper",
       "cost_sol": 0.043979,
-      "value_sol": 0.034537,
-      "pnl_pct": -21.47,
+      "value_sol": 0.033914,
+      "pnl_pct": -22.89,
       "qty": 27634.6062544468,
       "entry_price_sol": 1.489e-06,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": false,
       "peak_value_sol": 0.038329,
       "peak_pnl_pct": -12.85,
-      "move_pct": -9.4,
+      "move_pct": -10.95,
       "peak_move_pct": 0.0,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.349e-06,
-      "last_liquidity_usd": 21459.79
+      "last_price_sol": 1.326e-06,
+      "last_liquidity_usd": 21295.93
     }
   ],
   "closed_trades": [
@@ -2431,6 +2431,22 @@
     {
       "t": "2026-11-28T16:02:03Z",
       "equity": 0.43035
+    },
+    {
+      "t": "2026-11-28T16:02:13Z",
+      "equity": 0.43035
+    },
+    {
+      "t": "2026-11-28T16:02:23Z",
+      "equity": 0.43035
+    },
+    {
+      "t": "2026-11-28T16:02:33Z",
+      "equity": 0.429727
+    },
+    {
+      "t": "2026-11-28T16:02:43Z",
+      "equity": 0.429727
     }
   ],
   "log": [
@@ -2563,12 +2579,12 @@
       "msg": "BUY [sniper] TIMMY: new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0. 0.0440 SOL at live price 1.489e-06 SOL, liquidity $22,352, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T16:02:02Z",
+      "t": "2026-11-28T16:02:42Z",
       "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (FIONA flow weak; PUMPCHAN flow weak)."
     },
     {
-      "t": "2026-11-28T16:02:02Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. MoonBoy: 5m volume pace 1.23x of 1h avg (<1.5); FIONA: 5m volume pace 1.06x of 1h avg (<1.5); Fireball: 5m volume pace 0.81x of 1h avg (<1.5)). Holding 1 position(s): TIMMY -21.5%. Equity 0.4304 SOL, cash 0.3958 SOL."
+      "t": "2026-11-28T16:02:42Z",
+      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. MoonBoy: 5m volume pace 1.07x of 1h avg (<1.5); FIONA: 5m volume pace 0.56x of 1h avg (<1.5); Fireball: 5m volume pace 0.71x of 1h avg (<1.5)). Holding 1 position(s): TIMMY -22.9%. Equity 0.4297 SOL, cash 0.3958 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2607,10 +2623,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T16:02:03Z",
+    "t": "2026-11-28T16:02:43Z",
     "loop_pid": 77703,
     "guard_pid": 54265,
-    "candidates": 8
+    "candidates": 9
   },
   "sleeves": {
     "main": {
@@ -2643,7 +2659,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.08607,
+    "cap_sol": 0.085945,
     "exposure_sol": 0.043979
   },
   "sleeve_warnings": {}
