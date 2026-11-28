@@ -92,6 +92,11 @@ def main():
     ser = {m: [x for x in v if tnow - x[0] <= 5400] for m, v in ser.items()}
     ser = {m: v for m, v in ser.items() if v}
     atomic_write_json(SERIES, ser)
+    # latest live snapshot per token (pair, age, flow) for the strategy-lab shadow sleeves
+    atomic_write_json(os.path.join(DATA, "latest.json"), {"t": tnow, "rows": {r["mint"]: {
+        "pair": r["pair"], "symbol": r["symbol"], "age": r["age_min"], "liq": r["liq"],
+        "bs": (r["buys_m5"] / (r["buys_m5"] + r["sells_m5"])) if (r["buys_m5"] + r["sells_m5"]) else None,
+        "tx5": r["buys_m5"] + r["sells_m5"], "rc": r["rc"]} for r in rows}})
     cutoff = time.time() - KEEP_DAYS * 86400
     for old in glob.glob(os.path.join(DATA, "snapshots-*.jsonl*")):
         if os.path.getmtime(old) < cutoff:

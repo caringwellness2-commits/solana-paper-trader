@@ -1,0 +1,154 @@
+[
+ {
+  "name": "dip_reclaim_big",
+  "entry": "dip_reclaim",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -40,
+   "time": 90,
+   "trail": [
+    15,
+    0.35
+   ]
+  },
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+  "backtest": "OHLCV best-on-train exit; walk-forward avg +6.4% (n=65) but 95% low < 0"
+ },
+ {
+  "name": "dip_reclaim_tight",
+  "entry": "dip_reclaim",
+  "kind": "series",
+  "exit": {
+   "tp": 8,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+  "backtest": "OHLCV high-win-rate exit: test 89% win (n=27), avg +0.9%, avg loss -27% (fragile)"
+ },
+ {
+  "name": "brk60_tight",
+  "entry": "brk60_strong",
+  "kind": "series",
+  "exit": {
+   "tp": 8,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
+  "backtest": "OHLCV high-win-rate exit: test 71% win (n=59) but avg -1.0% (negative expectancy)"
+ },
+ {
+  "name": "brk60_strong",
+  "entry": "brk60_strong",
+  "kind": "series",
+  "exit": {
+   "tp": 8,
+   "sl": -25,
+   "time": 30,
+   "trail": null
+  },
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
+  "backtest": "OHLCV best-on-train exit: test 54% win (n=59), avg -2.6%"
+ },
+ {
+  "name": "vol_spike",
+  "entry": "vol_spike",
+  "kind": "series",
+  "exit": {
+   "tp": 12,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
+  "backtest": "OHLCV: walk-forward 24% win, avg -4.6% (n=602)"
+ },
+ {
+  "name": "quiet_breakout",
+  "entry": "quiet_breakout",
+  "kind": "series",
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "breakout from a tight 30-min range (<10%) on 2x volume",
+  "backtest": "OHLCV: walk-forward 20% win, avg -4.4% (n=514)"
+ },
+ {
+  "name": "trend_pullback",
+  "entry": "trend_pullback",
+  "kind": "series",
+  "exit": {
+   "tp": 35,
+   "sl": -40,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
+  "backtest": "OHLCV: walk-forward 40% win, avg -4.6% (n=58)"
+ },
+ {
+  "name": "flow_buyers",
+  "entry": "flow_buyers",
+  "kind": "series",
+  "exit": {
+   "tp": 35,
+   "sl": -15,
+   "time": 10,
+   "trail": null
+  },
+  "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
+  "backtest": "SNAP only (needs txn flow): walk-forward 10% win, avg -7.5% (n=51)"
+ },
+ {
+  "name": "snipe_loose",
+  "entry": "snipe_loose",
+  "kind": "sniper",
+  "exit": {
+   "tp": 40,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    15,
+    0.35
+   ]
+  },
+  "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable)",
+  "backtest": null
+ },
+ {
+  "name": "snipe_safe_quick",
+  "entry": "snipe_safe_quick",
+  "kind": "sniper",
+  "exit": {
+   "tp": 25,
+   "sl": -20,
+   "time": 15,
+   "trail": null
+  },
+  "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only)",
+  "backtest": null
+ },
+ {
+  "name": "control_any",
+  "entry": "control_any",
+  "kind": "series",
+  "exit": {
+   "tp": 35,
+   "sl": -40,
+   "time": 90,
+   "trail": [
+    15,
+    0.35
+   ]
+  },
+  "desc": "CONTROL: a random liquid token every 30 min, same exits as a real strategy (measures pure cost drag)",
+  "backtest": "OHLCV control: walk-forward 22% win, avg -5.4% (n=1893)"
+ }
+]

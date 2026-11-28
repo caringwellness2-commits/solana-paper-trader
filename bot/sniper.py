@@ -146,6 +146,7 @@ def main():
         reasons[msg.split(":")[0]] = reasons.get(msg.split(":")[0], 0) + 1
         return msg
 
+    seen = []  # every priced coin we looked at + how far it got (strategy-lab shadow sniper variants)
     for m in focus:
         p = pairs.get(m)
         w = watch[m]
@@ -164,8 +165,12 @@ def main():
         ch = ((p.get("priceChange") or {}).get("m5")) or 0
         info = p.get("info") or {}
         socials = len(info.get("socials") or []) + len(info.get("websites") or [])
+        rec = {"mint": m, "symbol": p["baseToken"].get("symbol"), "pair": p["pairAddress"], "age": round(age_min, 2),
+               "liq": liq, "buys": b, "sells": s, "chg5": ch, "socials": socials, "meta": bool(w.get("metadata_uri")),
+               "latency": round(w["detected"] - w["created"], 2) if w.get("created") else None, "fail": None}
+        seen.append(rec)
         if age_min > C["max_age_min"]:
-            why(m, "pair older than 30 min"); continue
+            rec["fail"] = "age"; why(m, "pair older than 30 min"); continue
         if liq < C["liq_min"]:
             why(m, f"liquidity: ${liq:,.0f}"); continue
         if b + s < C["txns_5m_min"] or b / max(1, b + s) < C["buy_ratio_min"]:
@@ -194,6 +199,9 @@ def main():
         lp_locks = [x for x in lp_locks if x is not None]
         lp_locked = max(lp_locks) if lp_locks else None
         ins = rep.get("graphInsidersDetected") or 0
+        rec.update({"rc_danger": bool(danger or rep.get("rugged")),
+                    "rc_revoked": rep.get("mintAuthority") is None and rep.get("freezeAuthority") is None,
+                    "top10": round(top10, 2) if nh else None, "creator_pct": creator_pct, "lp_locked": lp_locked, "insiders": ins})
         fail = None
         if danger or rep.get("rugged"):
             fail = f"rugcheck danger: {', '.join(danger)[:80]}"
@@ -214,7 +222,7 @@ def main():
             elif not soc["ok"]:
                 fail = "social: " + "; ".join(soc["reasons"])
         if fail:
-            why(m, fail); continue
+            rec["fail"] = fail[:60]; why(m, fail); continue
         passed += 1
         signals.append({
             "mint": m, "symbol": p["baseToken"].get("symbol"), "pair_address": p["pairAddress"],
@@ -236,6 +244,7 @@ def main():
         creators = dict(list(creators.items())[-20000:])
     atomic_write_json(CREATORS, creators)
     atomic_write_json(OUT, {"updated_at": iso(), "signals": signals})
+    atomic_write_json(os.path.join(BASE, "data", "sniper_checked.json"), {"t": time.time(), "items": seen})
     ls = sorted(l for _, l in lat)
     med = ls[len(ls) // 2] if ls else None
     log(f"run {time.time()-t0:.1f}s: new={len(new_det)} watch={len(watch)} focus={len(focus)} checked={checked} "

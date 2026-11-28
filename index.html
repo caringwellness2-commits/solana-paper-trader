@@ -59,6 +59,15 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
 
 <div class="card"><h2>Active strategy</h2><div id="strat" class="mut">–</div></div>
 
+<div class="card"><h2>Strategy lab: live shadow sleeves (paper, separate 0.5 SOL ledgers)</h2>
+<div class="mut" id="labnote" style="font-size:12px;margin-bottom:6px"></div>
+<div class="tw"><table><thead><tr><th>Strategy</th><th>Exit plan</th><th>Trades</th><th>Win rate</th><th>Avg P&amp;L</th><th>Total P&amp;L</th><th>Equity</th><th>Max DD</th><th>Open</th><th>Confidence</th></tr></thead>
+<tbody id="lab"></tbody></table></div>
+<details style="margin-top:8px"><summary>Backtest leaderboard (BACKTEST on recorded real data, not live results)</summary>
+<div class="mut" id="btnote" style="font-size:12px;margin:6px 0"></div>
+<div class="tw"><table><thead><tr><th>Data</th><th>Rule</th><th>Signals</th><th>Exit picked on train</th><th>Test n</th><th>Test win</th><th>Test avg</th><th>Walk-fwd n</th><th>WF win</th><th>WF avg</th><th>WF 95% low</th></tr></thead>
+<tbody id="bt"></tbody></table></div></details></div>
+
 <div class="card"><h2>Equity curve (SOL)</h2><svg id="chart" preserveAspectRatio="none"></svg></div>
 
 <div class="card"><h2>Open positions</h2><div class="tw"><table>
@@ -139,6 +148,18 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     if(sl){var h='<div style="margin-top:8px">';['main','sniper','scalper'].forEach(function(k){var x=sl[k];if(!x)return;
       h+=tag(k)+' '+x.trades+' trades, win '+(x.win_rate==null?'–':Math.round(x.win_rate*100)+'%')+', P&amp;L <span class="'+cls(x.pnl_sol)+'">'+sg(x.pnl_sol)+' SOL</span>, open '+x.open+' &nbsp; ';});
       h+='<br><span class="mut">Sniper + scalper cap 20% of equity: '+f(sl.exposure_sol)+' / '+f(sl.cap_sol)+' SOL in use</span></div>';$('strat').innerHTML+=h;}
+    var lab=s.lab;
+    if(lab&&lab.sleeves){
+      var rows=Object.keys(lab.sleeves).map(function(k){return lab.sleeves[k]});
+      rows.sort(function(a,b){var x=a.stats||{},y=b.stats||{};return (y.total_pnl_sol||0)-(x.total_pnl_sol||0)});
+      $('lab').innerHTML=rows.map(function(r){var x=r.stats||{};
+        var warn=(x.win_rate>=0.6&&x.avg_pnl_pct<0)?' <span class="dn" title="high win rate but negative average: small wins, big losses">⚠</span>':'';
+        return '<tr><td><b>'+esc(r.name)+'</b>'+(x.promotion_eligible?' <span class="up">promotable</span>':'')+'<div class="mut" style="white-space:normal;max-width:320px;font-size:11px">'+esc(r.desc)+'</div></td><td class="mut">'+esc(r.exit_label)+'</td><td>'+(x.trades||0)+'</td><td>'+(x.win_rate==null?'–':Math.round(x.win_rate*100)+'%')+warn+'</td><td class="'+cls(x.avg_pnl_pct)+'">'+(x.avg_pnl_pct==null?'–':sg(x.avg_pnl_pct,1)+'%')+'</td><td class="'+cls(x.total_pnl_sol)+'">'+sg(x.total_pnl_sol)+' SOL</td><td>'+f(x.equity)+'</td><td>'+f(x.max_dd_pct,1)+'%</td><td>'+(x.open||0)+'</td><td class="mut">'+esc(x.confidence)+(x.lcb95_pct!=null?' (95% low '+sg(x.lcb95_pct,1)+'%)':'')+'</td></tr>'}).join('');
+      $('labnote').innerHTML=esc(lab.sizing||'')+'. '+esc(lab.promotion_rule||'')+' Updated '+esc(tl(lab.updated_at))+'.';
+      var bt=lab.backtest;
+      if(bt){$('btnote').textContent=bt.label+' · '+bt.cost_model+' · generated '+tl(bt.generated_utc);
+        $('bt').innerHTML=bt.rows.map(function(r){return '<tr><td>'+esc(r.dataset)+'</td><td><b>'+esc(r.rule)+'</b></td><td>'+r.signals+'</td><td class="mut">'+esc(r.exit)+'</td><td>'+r.test.n+'</td><td>'+Math.round(r.test.win_rate*100)+'%</td><td class="'+cls(r.test.mean_pct)+'">'+sg(r.test.mean_pct,1)+'%</td><td>'+r.wf.n+'</td><td>'+Math.round(r.wf.win_rate*100)+'%</td><td class="'+cls(r.wf.mean_pct)+'">'+sg(r.wf.mean_pct,1)+'%</td><td class="'+cls(r.wf.lcb95_mean_pct)+'">'+(r.wf.lcb95_mean_pct==null?'–':sg(r.wf.lcb95_mean_pct,1)+'%')+'</td></tr>'}).join('');}
+    }
     chart(s.equity_curve||[]); badge(s);
   }
   // Sources: GitHub Pages copy (./state.json) can lag because Pages rebuilds are rate-limited,

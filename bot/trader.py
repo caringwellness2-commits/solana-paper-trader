@@ -458,6 +458,9 @@ def run_sleeves(st, L, t, now, solusd, live, cands, snip_sigs, cool):
 def finish(st, msgs, save_curve):
     t = iso()
     st["updated_at"] = t
+    lab = read_json(os.path.join(BASE, "data", "lab_state.json"), None)
+    if lab:  # strategy-lab shadow sleeves (separate virtual ledgers), shown on the site
+        st["lab"] = lab
     st["heartbeat"] = {"t": t, "loop_pid": pid_of("loop.pid"), "guard_pid": pid_of("guard.pid"),
                        "candidates": len(read_json(CANDS, []) or [])}
     if save_curve:

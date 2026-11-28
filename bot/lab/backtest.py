@@ -1,0 +1,261 @@
+#!/usr/bin/env python3
+"""Strategy-lab backtester. REAL data only:
+  SNAP  = our own recorded DexScreener snapshots (data/snapshots-*), with liquidity + txn flow
+  OHLCV = GeckoTerminal 1-minute candles pulled by lab/fetch_history.py (price + volume only;
+          liquidity = our recorded median for that pool if we recorded it, else the pool's current
+          reserve - an approximation, labelled)
+Honest costs: slippage max(1, 100*trade_usd/liq) capped 100, 1% fee, 0.002 SOL network per side,
+position 0.15 SOL (30% of a 0.5 SOL shadow ledger). Exits fill at the CLOSE of the bar where they
+trigger (never at the exact TP/SL level). No lookahead: features use bars <= entry bar; the
+entry fills at that bar's close. Strict time splits: 70/30 train/test and a 4-fold walk-forward
+(choose the exit on earlier folds, score on the next fold). Output: lab/backtest_results.json."""
+import glob, gzip, json, math, os, sys, time, datetime, statistics
+import numpy as np
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE)
+import lab_strategies as L
+
+S = float(os.environ.get("LAB_POS_SOL", "0.15")); NET, FEE = 0.002, 0.01
+H = 90
+COOLDOWN = 15
+OUT = os.path.join(BASE, "lab", os.environ.get("LAB_OUT", "backtest_results.json"))
+
+
+def ts(s):
+    return datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc).timestamp()
+
+
+def load_snap():
+    rows = {}
+    solusd = []
+    for fn in sorted(glob.glob(os.path.join(BASE, "data", "snapshots-*.jsonl*"))):
+        op = gzip.open if fn.endswith(".gz") else open
+        with op(fn, "rt") as f:
+            for l in f:
+                try: r = json.loads(l)
+                except Exception: continue
+                rows.setdefault(r["pair"], []).append(r)
+                if r.get("sol_usd"): solusd.append(r["sol_usd"])
+    series = []
+    for pair, rs in rows.items():
+        rs.sort(key=lambda r: r["t"])
+        t0 = int(ts(rs[0]["t"]) // 60)
+        t1 = int(ts(rs[-1]["t"]) // 60)
+        n = t1 - t0 + 1
+        if n < L.MIN_BARS + 5:
+            continue
+        c = [None] * n; v = [0.0] * n; liq = [None] * n; age = [None] * n; flow = [None] * n; obs = [False] * n
+        for r in rs:
+            k = int(ts(r["t"]) // 60) - t0
+            c[k] = r["price_sol"]; v[k] = (r.get("vol_m5") or 0) / 5; liq[k] = r.get("liq"); age[k] = r.get("age_min")
+            b, s_ = r.get("buys_m5") or 0, r.get("sells_m5") or 0
+            flow[k] = {"bs": b / (b + s_) if b + s_ else None, "tx5": b + s_}; obs[k] = True
+        for k in range(1, n):  # forward fill gaps (box pauses); entries need fresh observations
+            if c[k] is None:
+                c[k], v[k], liq[k], flow[k] = c[k - 1], v[k - 1], liq[k - 1], flow[k - 1]
+                age[k] = (age[k - 1] + 1) if age[k - 1] is not None else None
+        series.append({"id": "snap:" + pair, "sym": rs[-1].get("symbol"), "t0": t0, "c": c, "v": v, "liq": liq,
+                       "age": age, "flow": flow, "obs": obs})
+    return series, (statistics.median(solusd) if solusd else None)
+
+
+def load_ohlcv(rec_liq):
+    series = []
+    for fn in glob.glob(os.path.join(BASE, "lab", "hist", "*.json")):
+        try: d = json.load(open(fn))
+        except Exception: continue
+        bars = d.get("bars") or []
+        if len(bars) < L.MIN_BARS + 5:
+            continue
+        pool = os.path.basename(fn)[:-5]
+        meta = d.get("meta") or {}
+        t0 = int(bars[0][0] // 60); t1 = int(bars[-1][0] // 60)
+        n = t1 - t0 + 1
+        c = [None] * n; v = [0.0] * n
+        for b in bars:
+            k = int(b[0] // 60) - t0
+            c[k] = float(b[4]); v[k] = float(b[5])
+        for k in range(1, n):
+            if c[k] is None: c[k] = c[k - 1]
+        lq = rec_liq.get(pool) or meta.get("reserve_usd") or None
+        created = None
+        if meta.get("created"):
+            try: created = datetime.datetime.fromisoformat(meta["created"].replace("Z", "+00:00")).timestamp() / 60
+            except Exception: pass
+        age = [((t0 + k) - created) if created else None for k in range(n)]
+        series.append({"id": "ohlcv:" + pool, "sym": (meta.get("name") or "")[:24], "t0": t0, "c": c, "v": v,
+                       "liq": [lq] * n, "age": age, "flow": [None] * n, "obs": [True] * n,
+                       "src": d.get("src"), "liq_is_current": pool not in rec_liq})
+    return series
+
+
+def events_for(series, rule_name):
+    rule = L.ENTRIES[rule_name][1]
+    ev = []
+    for si, s in enumerate(series):
+        c, v = s["c"], s["v"]
+        last = -10 ** 9
+        for i in range(L.MIN_BARS - 1, len(c) - 1):
+            if i - last < COOLDOWN or not s["obs"][i]:
+                continue
+            if rule_name == "control_any":
+                ok = (i % 30 == 0) and (s["liq"][i] is None or s["liq"][i] >= 15000)
+            else:
+                f = s["_f"][i]
+                ok = f is not None and rule(f)
+            if ok:
+                ev.append((si, i)); last = i
+    return ev
+
+
+def precompute(series):
+    for s in series:
+        s["_f"] = [None] * len(s["c"])
+        for i in range(L.MIN_BARS - 1, len(s["c"])):
+            if s["obs"][i]:
+                s["_f"][i] = L.feats(s["c"], s["v"], i, liq=s["liq"][i], age=s["age"][i], flow=s["flow"][i])
+
+
+def paths(series, ev):
+    E = len(ev)
+    M = np.full((E, H + 1), np.nan); LQ = np.full((E, H + 1), np.nan)
+    T = np.zeros(E); L0 = np.zeros(E)
+    for e, (si, i) in enumerate(ev):
+        s = series[si]; c = s["c"]; p0 = c[i]
+        j1 = min(len(c), i + H + 1)
+        seg = np.array(c[i:j1], dtype=float)
+        M[e, :len(seg)] = (seg / p0 - 1) * 100
+        lq = [x if x is not None else np.nan for x in s["liq"][i:j1]]
+        LQ[e, :len(lq)] = lq
+        T[e] = (s["t0"] + i) * 60
+        L0[e] = s["liq"][i] or np.nan
+    # carry the last known value forward (series ended = close at last price)
+    for A in (M, LQ):
+        for k in range(1, H + 1):
+            m = np.isnan(A[:, k]); A[m, k] = A[m, k - 1]
+    return M, LQ, T, L0
+
+
+def slip(usd, liq):
+    out = np.where(np.isnan(liq) | (liq <= 0), 100.0, np.clip(100 * usd / np.where(liq > 0, liq, 1), 1, 100))
+    return out
+
+
+def pnl_pct(move, liq0, liq1, solusd):
+    s_in = slip(np.full_like(move, (S - NET) * solusd), liq0)
+    qty_val = (S - NET) * (1 - FEE) / (1 + s_in / 100)  # SOL value of tokens at entry price
+    gross = qty_val * (1 + move / 100)
+    s_out = slip(gross * solusd, liq1)
+    proceeds = np.maximum(0, gross * (1 - s_out / 100) * (1 - FEE) - NET)
+    return (proceeds - S) / S * 100
+
+
+def simulate(M, LQ, L0, ex, solusd, use_liq):
+    E = M.shape[0]
+    tm = ex["time"]
+    W = M[:, 1:tm + 1]
+    hit = (W <= ex["sl"]) | (W >= ex["tp"])
+    if ex.get("trail"):
+        act, g = ex["trail"]
+        peak = np.maximum.accumulate(np.maximum(W, 0), axis=1)
+        hit |= (peak >= act) & ((1 + W / 100) <= (1 + peak / 100) * (1 - g))
+    if use_liq:
+        hit |= LQ[:, 1:tm + 1] < 0.4 * L0[:, None]
+    any_ = hit.any(axis=1)
+    k = np.where(any_, hit.argmax(axis=1), tm - 1)
+    mv = W[np.arange(E), k]
+    lq1 = LQ[np.arange(E), k + 1]
+    return pnl_pct(mv, L0, lq1, solusd), k + 1
+
+
+def stats(x, frac=0.3):
+    x = np.asarray(x, dtype=float)
+    n = len(x)
+    if n == 0:
+        return {"n": 0}
+    eq = np.cumsum(x * frac / 100); peak = np.maximum.accumulate(np.concatenate([[0], eq]))[1:]
+    sd = float(np.std(x, ddof=1)) if n > 1 else None
+    return {"n": n, "win_rate": round(float((x > 0).mean()), 3), "mean_pct": round(float(x.mean()), 2),
+            "median_pct": round(float(np.median(x)), 2),
+            "avg_win_pct": round(float(x[x > 0].mean()), 2) if (x > 0).any() else None,
+            "avg_loss_pct": round(float(x[x <= 0].mean()), 2) if (x <= 0).any() else None,
+            "total_ledger_pct": round(float(eq[-1] * 100), 1),
+            "max_dd_ledger_pct": round(float((peak - eq).max() * 100), 1),
+            "lcb95_mean_pct": round(float(x.mean() - 1.96 * sd / math.sqrt(n)), 2) if sd else None}
+
+
+def score(x):  # selection score on TRAIN: lower confidence bound of the mean (penalises small samples)
+    if len(x) < 15:
+        return -1e9
+    return float(np.mean(x) - 1.0 * np.std(x, ddof=1) / math.sqrt(len(x)))
+
+
+def run_dataset(name, series, solusd, use_liq, rules):
+    t0 = time.time()
+    precompute(series)
+    grid = list(L.exit_grid())
+    res = {}
+    for rn in rules:
+        ev = events_for(series, rn)
+        if len(ev) < 20:
+            res[rn] = {"events": len(ev), "note": "too few signals to test"}
+            continue
+        M, LQ, T, L0 = paths(series, ev)
+        order = np.argsort(T); M, LQ, T, L0 = M[order], LQ[order], T[order], L0[order]
+        n = len(T); cut = int(n * 0.7)
+        sims = [simulate(M, LQ, L0, ex, solusd, use_liq)[0] for ex in grid]
+        # 70/30
+        best = max(range(len(grid)), key=lambda g: score(sims[g][:cut]))
+        hiwin = max(range(len(grid)), key=lambda g: (np.mean(sims[g][:cut] > 0), np.mean(sims[g][:cut])))
+        # walk-forward 4 folds: pick on folds < k, test on fold k
+        folds = np.array_split(np.arange(n), 4)
+        oos = []; picks = []
+        for k in range(1, 4):
+            tr = np.concatenate(folds[:k]); te = folds[k]
+            g = max(range(len(grid)), key=lambda gg: score(sims[gg][tr]))
+            oos.extend(sims[g][te].tolist()); picks.append(L.exit_label(grid[g]))
+        res[rn] = {
+            "events": n, "pools": len(set(si for si, _ in ev)),
+            "period_utc": [datetime.datetime.utcfromtimestamp(T[0]).strftime("%Y-%m-%dT%H:%MZ"),
+                           datetime.datetime.utcfromtimestamp(T[-1]).strftime("%Y-%m-%dT%H:%MZ")],
+            "best_exit": grid[best], "best_exit_label": L.exit_label(grid[best]),
+            "train": stats(sims[best][:cut]), "test": stats(sims[best][cut:]),
+            "walk_forward_oos": stats(oos), "wf_exit_picks": picks,
+            "high_winrate_exit": L.exit_label(grid[hiwin]),
+            "high_winrate_train": stats(sims[hiwin][:cut]), "high_winrate_test": stats(sims[hiwin][cut:]),
+        }
+    print(f"{name}: {len(series)} series, {time.time()-t0:.0f}s", flush=True)
+    return res
+
+
+def main():
+    snap, solusd = load_snap()
+    rec_liq = {}
+    for s in snap:
+        lq = [x for x in s["liq"] if x]
+        if lq: rec_liq[s["id"][5:]] = statistics.median(lq)
+    ohl = load_ohlcv(rec_liq)
+    rules = list(L.ENTRIES)
+    out = {"generated_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "label": "BACKTEST on real recorded data (not live results)",
+           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions; exits at bar close",
+           "sol_usd_median": solusd,
+           "datasets": {}}
+    out["datasets"]["SNAP"] = {"desc": "our DexScreener snapshots (liquidity + txn flow)", "series": len(snap),
+                               "results": run_dataset("SNAP", snap, solusd, True, rules)}
+    out["datasets"]["OHLCV"] = {"desc": "GeckoTerminal 1m candles (no flow; liquidity = recorded median or current reserve)",
+                                "series": len(ohl), "liq_from_current_reserve": sum(1 for s in ohl if s["liq_is_current"]),
+                                "results": run_dataset("OHLCV", ohl, solusd, False, [r for r in rules if r != "flow_buyers"])}
+    json.dump(out, open(OUT, "w"), indent=1, default=float)
+    for ds, d in out["datasets"].items():
+        print(f"\n== {ds} ({d['series']} series) ==")
+        print(f"{'rule':16} {'n':>5} | {'exit (picked on train)':42} | {'TEST n':>6} {'win':>5} {'mean':>7} {'med':>6} | {'WF n':>5} {'win':>5} {'mean':>7} {'lcb':>7}")
+        for rn, r in d["results"].items():
+            if "test" not in r:
+                print(f"{rn:16} {r['events']:>5} | {r.get('note','')}"); continue
+            te, wf = r["test"], r["walk_forward_oos"]
+            print(f"{rn:16} {r['events']:>5} | {r['best_exit_label'][:42]:42} | {te['n']:>6} {te['win_rate']:>5} {te['mean_pct']:>7} {te['median_pct']:>6} | {wf['n']:>5} {wf['win_rate']:>5} {wf['mean_pct']:>7} {str(wf['lcb95_mean_pct']):>7}")
+
+
+if __name__ == "__main__":
+    main()

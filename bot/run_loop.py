@@ -26,6 +26,7 @@ JOBS = {  # name: (interval_s, timeout_s)
     "recorder": (60, 50),
     "sniper": (5, 20),
     "tuner": (2700, 900),
+    "shadow": (20, 40),   # strategy-lab shadow sleeves (separate virtual ledgers)
 }
 if os.environ.get("GITHUB_ACTIONS") == "true":
     JOBS["persist"] = (1800, 300)  # commit bot/data + strategy to the repo every 30 min
