@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T22:42:45Z",
+  "updated_at": "2026-11-28T22:43:26Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,18 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T14:58:42Z",
-      "equity": 0.42543
-    },
-    {
-      "t": "2026-11-28T14:58:52Z",
-      "equity": 0.42543
-    },
-    {
-      "t": "2026-11-28T14:59:02Z",
-      "equity": 0.42543
-    },
     {
       "t": "2026-11-28T14:59:12Z",
       "equity": 0.42543
@@ -4277,6 +4265,18 @@
     {
       "t": "2026-11-28T22:42:45Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:43:07Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:43:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T22:43:26Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T22:42:45Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
+      "t": "2026-11-28T22:43:25Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; STEADY flow weak)."
     },
     {
-      "t": "2026-11-28T22:42:45Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T22:43:25Z",
+      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. nelson: 5m volume pace 0.70x of 1h avg (<1.3); Artcoin: 5m volume pace 0.49x of 1h avg (<1.3); MoonBoy: 5m change -3.4% outside -3.0..20.0%). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T22:42:45Z",
+    "t": "2026-11-28T22:43:26Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 11
@@ -5034,7 +5034,7 @@
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
         "cash": 0.20690946459622,
-        "equity": 0.49447946459622,
+        "equity": 0.5022814645962199,
         "positions": [
           {
             "mint": "sp9nFfBdsMHxFgeaH1m179mHGXhuJ9gq3V1NZ8hAwcm",
@@ -5046,11 +5046,11 @@
             "entry_liq": 32745.4274,
             "qty": 541762.783982619,
             "cost": 0.14414411999999996,
-            "peak": 26.155112840999273,
-            "value": 0.167168,
+            "peak": 29.598691916028862,
+            "value": 0.174976,
             "why": "age 3.9m, liq $32,745, 5m 423b/80s, 5m +16.5%",
-            "last_move": 23.88,
-            "price_age_s": 10
+            "last_move": 29.6,
+            "price_age_s": 14
           },
           {
             "mint": "5PYEWa1aYvP88wdEeTDB3PhjrfDiBN3RHismx3V2pump",
@@ -5063,10 +5063,10 @@
             "qty": 324006.58276465983,
             "cost": 0.12945119030165086,
             "peak": 0.0,
-            "value": 0.120402,
+            "value": 0.120396,
             "why": "age 7.0m, liq $19,702, 5m 27b/14s, 5m -0.0%",
-            "last_move": -0.03,
-            "price_age_s": 10
+            "last_move": -0.04,
+            "price_age_s": 14
           }
         ],
         "recent": [
@@ -5127,8 +5127,8 @@
           "avg_pnl_pct": -2.84,
           "lcb95_pct": -72.0,
           "total_pnl_sol": -0.019495,
-          "equity": 0.494479,
-          "return_pct": -1.1,
+          "equity": 0.502281,
+          "return_pct": 0.5,
           "max_dd_pct": 26.5,
           "open": 2,
           "confidence": "very low (<10 trades)",
@@ -5219,7 +5219,7 @@
       }
     },
     "version": 2,
-    "updated_at": "2026-11-28T22:42:36Z",
+    "updated_at": "2026-11-28T22:43:16Z",
     "promotion_rule": "Promote to the main portfolio only after >= 30 live closed trades with the 95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's and win rate at least main's.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -5668,22 +5668,23 @@
     "sizing": "Default 30% of sleeve equity per trade, max 3 open, min 0.03 SOL (exceptions shown per sleeve)",
     "data_source": "GeckoTerminal (shared 10 req/min budget, calls >= 5.5 s apart; all open positions refreshed together, target every ~25 s, slower when GeckoTerminal rate-limits the shared GitHub runner IP; its own cache can add up to ~60 s)",
     "gt_budget": {
-      "calls_last_60s": 7,
+      "calls_last_60s": 8,
       "budget_per_min": 10,
-      "total_calls": 8,
-      "http_429": 0,
+      "total_calls": 14,
+      "http_429": 2,
       "refused_by_priority": {
-        "2": 6
+        "2": 7,
+        "1": 2
       },
       "calls_by_bot": {
         "recorder": 1,
         "scout": 1,
-        "trader": 2,
-        "sniper": 3,
+        "trader": 5,
+        "sniper": 6,
         "shadow": 1
       },
       "backoff_s": 0,
-      "http_429_last_10min": 0
+      "http_429_last_10min": 2
     }
   }
 }
