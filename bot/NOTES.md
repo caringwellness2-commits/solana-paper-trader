@@ -81,3 +81,17 @@ negative expectancy (and lower bound) after >= 30 trades.
 - SolRugDetector (arXiv 2603.24625): freeze abuse, liquidity withdrawal, pump-and-dump patterns.
 Honest takeaway: published evidence says short-term meme coin strategies rarely beat costs; 0.5 -> 50 SOL is a
 100x target that is very unlikely. The bot trades selectively and keeps measuring.
+
+## 2026-11-29 — strategy v2 + GitHub Actions move (pending one permission)
+- Strategy "flow-structure v2" (strategy_lib.py): universe 20 min–30 d, liq >= $25k, vol1h >= $20k, top10 < 30%;
+  entry = flow (accel/buy-ratio/txns) AND chart.trend_ok AND social ok; exits borrowed from the sniper:
+  stop -18%, sell half at +40%, 20% trailing stop after +30%, 40-min flat time stop, liquidity drain/emergency exits.
+- chart.py: VWAP, distance from high, higher lows, breakout, volume confirmation, extension caps (data/series.json, GeckoTerminal OHLCV fallback).
+- social.py: links from DexScreener + pump.fun metadata; website reachable, recycled links, single-tweet X link,
+  description length, serial creator. X account age = "unavailable (no free public endpoint)". The user's X account is never used.
+- Scalper v2: chart breakout + volume + above VWAP, and expected move >= round-trip cost + 2%.
+- Tuner: replays real recorded snapshots without lookahead; backtest numbers are labelled BACKTEST, never live.
+- Actions: actions/paper-trader.yml (cron */5 + dispatch, concurrency, ~5h45m run, persist.py commits bot/data, self-chains).
+  Push was REJECTED: PAT lacks the Workflows permission. After adding it run ./push_workflow.sh — it pushes the
+  workflow, dispatches, waits for a run in progress, then touches MOVED_TO_ACTIONS and stops the box.
+- Box fallback (only if Actions is down): rm MOVED_TO_ACTIONS; ./start.sh   (or FORCE_BOX=1 ./start.sh)
