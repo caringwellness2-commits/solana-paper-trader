@@ -114,7 +114,7 @@ DexScreener has been REMOVED from all code (user decision). Data now:
   and txn counts (m5/m15/m30/h1/h6/h24), price change, pool age, trending/new/top pools, token info
   (websites, X/Telegram handles, description, holder count) and 1-minute OHLCV.
 - pump.fun public API: new-coin detection + metadata links. RugCheck: safety. Website checks unchanged.
-- One shared budget across all processes: 12 calls/min, >= 4.5 s apart (24/min drew 429s on Actions), file-locked
+- One shared budget across all processes: 10 calls/min, >= 5.5 s apart (24/min and 12/min still drew HTTP 429 on ~1 in 3 calls from the shared GitHub runner IP), file-locked
   sliding window in logs/gt_bucket.json. Priorities: 0 open positions (whole budget), 1 entries/sniper
   (keeps 4 spare), 2 discovery/recorder/charts/social (keeps 9 spare). HTTP 429 -> every bot backs off
   15 s doubling to 120 s. Batched endpoints only (/pools/multi, /tokens/multi?include=top_pools, 30 per call).

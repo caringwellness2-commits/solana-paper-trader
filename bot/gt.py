@@ -1,11 +1,11 @@
 """GeckoTerminal public API client shared by every bot (PAPER trading only).
 GeckoTerminal's free tier allows ~30 requests/min, so all processes share ONE budget:
-  * a cross-process sliding-window limiter (logs/gt_bucket.json, fcntl lock), default 12 calls/min,
+  * a cross-process sliding-window limiter (logs/gt_bucket.json, fcntl lock), default 10 calls/min,
     with priorities: 0 = open positions (may use the whole budget, waits for its pacing slot),
     1 = entries/fills/sniper (keeps 3 spare), 2 = discovery/recorder/charts/social (keeps 6 spare);
   * a shared pool cache (data/gt_pools.json) so a pool fetched by one bot is reused by the others;
   * batched endpoints only: /pools/multi/{<=30 pools}, /tokens/multi/{<=30 mints}?include=top_pools;
-  * calls are paced >= 4.5 s apart (a caller waits up to 10 s for its slot); on HTTP 429 every process backs off (8 s doubling to 64 s).
+  * calls are paced >= 5.5 s apart (a caller waits up to 10 s for its slot); on HTTP 429 every process backs off (8 s doubling to 64 s).
 If the budget is exhausted or a call fails, GTBudget/GTError is raised: callers log and skip the
 cycle. Nothing is ever invented: a pool that wasn't fetched recently is simply missing.
 Pools are returned in the bots' common pair shape (pairAddress, baseToken, priceUsd, liquidity.usd,
@@ -20,9 +20,9 @@ NET = "solana"
 WSOL = "So11111111111111111111111111111111111111112"
 # Measured on GitHub Actions (shared runner IPs): 24/min with bursts drew HTTP 429 on 1 in 3 calls,
 # so: 12 calls/min, at least 4.5 s apart (no bursts), short shared back-off on 429.
-BUDGET = int(os.environ.get("GT_BUDGET_PER_MIN", "12"))
-MIN_GAP = float(os.environ.get("GT_MIN_GAP_S", "4.5"))
-RESERVE = {0: 0, 1: 3, 2: 6}
+BUDGET = int(os.environ.get("GT_BUDGET_PER_MIN", "10"))
+MIN_GAP = float(os.environ.get("GT_MIN_GAP_S", "5.5"))
+RESERVE = {0: 0, 1: 2, 2: 5}
 LOGS = os.path.join(BASE, "logs"); DATA = os.path.join(BASE, "data")
 BUCKET = os.path.join(LOGS, "gt_bucket.json")
 LOCK = os.path.join(LOGS, "gt.lock")
@@ -93,11 +93,17 @@ def _acquire(prio, who):
         time.sleep(wait + 0.05 + 0.25 * prio + (os.getpid() % 7) * 0.03)  # open positions get the slot first
 
 
-def _on_429():
+def _on_429(retry_after=None):
     with _Lock():
         b = _rj(BUCKET, {})
         k = min(3, b.get("k429", 0))
-        b["backoff_until"] = time.time() + 8 * (2 ** k)  # 8, 16, 32, 64 s
+        wait = 8 * (2 ** k)  # 8, 16, 32, 64 s
+        try:
+            wait = max(wait, min(120, float(retry_after))) if retry_after else wait
+        except ValueError:
+            pass
+        b["backoff_until"] = time.time() + wait
+        b["t429"] = (b.get("t429", []) + [round(time.time())])[-60:]
         b["k429"] = k + 1; b["n429"] = b.get("n429", 0) + 1
         _wj(BUCKET, b)
 
@@ -123,7 +129,7 @@ def get(path, params=None, prio=2, who="?", ttl=0):
     except requests.RequestException as e:
         raise GTError(f"GeckoTerminal request failed: {str(e)[:120]}")
     if r.status_code == 429:
-        _on_429(); raise GTBudget("GeckoTerminal HTTP 429 (rate limited); all bots back off")
+        _on_429(r.headers.get("Retry-After")); raise GTBudget("GeckoTerminal HTTP 429 (rate limited); all bots back off")
     if r.status_code == 404:
         return None
     if r.status_code != 200:
@@ -313,4 +319,5 @@ def budget_status():
     now = time.time()
     return {"calls_last_60s": len([t for t in b.get("calls", []) if now - t < 60]), "budget_per_min": BUDGET,
             "total_calls": b.get("total", 0), "http_429": b.get("n429", 0), "refused_by_priority": b.get("refused", {}),
-            "calls_by_bot": b.get("by_who", {}), "backoff_s": max(0, round(b.get("backoff_until", 0) - now))}
+            "calls_by_bot": b.get("by_who", {}), "backoff_s": max(0, round(b.get("backoff_until", 0) - now)),
+            "http_429_last_10min": len([t for t in b.get("t429", []) if now - t < 600])}

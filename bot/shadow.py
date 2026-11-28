@@ -190,6 +190,7 @@ def main():
             p["peak"] = max(p.get("peak", 0.0), move)
             held = (now - p["t_open"]) / 60
             p["last_move"] = round(move, 2)
+            p["price_age_s"] = round(now - (raw.get(p["pair"]) or {}).get("fetched_at", now))
             p["value"] = round(sell_value(p["qty"], price, solusd, liq)[0], 6)
             why = L.exit_check(move, p["peak"], held, sl["exit"], liq, p["entry_liq"])
             if not why:
@@ -256,7 +257,8 @@ def main():
         lab["backtest"] = {"label": bt["label"], "generated_utc": bt["generated_utc"], "cost_model": bt["cost_model"],
                            "series": {ds: d["series"] for ds, d in bt["datasets"].items()}, "rows": rows}
     lab["sizing"] = f"Default {int(SIZE_FRAC*100)}% of sleeve equity per trade, max {MAX_OPEN} open, min {MIN_POS} SOL (exceptions shown per sleeve)"
-    lab["data_source"] = "GeckoTerminal (shared 12 req/min budget, calls >= 4.5 s apart; all open positions refreshed together every ~25-30 s; GeckoTerminal's own cache can add up to ~60 s)"
+    lab["data_source"] = ("GeckoTerminal (shared 10 req/min budget, calls >= 5.5 s apart; all open positions refreshed together, "
+                          "target every ~25 s, slower when GeckoTerminal rate-limits the shared GitHub runner IP; its own cache can add up to ~60 s)")
     try:
         import gt
         lab["gt_budget"] = gt.budget_status()
