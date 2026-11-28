@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T16:02:53Z",
+  "updated_at": "2026-11-28T16:26:05Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.395813,
-  "equity": 0.429727,
+  "equity": 0.440372,
   "open_positions": [
     {
       "symbol": "TIMMY",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T15:59:42Z",
       "strategy": "sniper",
       "cost_sol": 0.043979,
-      "value_sol": 0.033914,
-      "pnl_pct": -22.89,
+      "value_sol": 0.044559,
+      "pnl_pct": 1.32,
       "qty": 27634.6062544468,
       "entry_price_sol": 1.489e-06,
       "entry_slippage_pct": 1.0,
@@ -20,13 +20,13 @@
       "entry_liquidity_usd": 22351.63,
       "entry_signal": "new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0",
       "tp1_done": false,
-      "peak_value_sol": 0.038329,
-      "peak_pnl_pct": -12.85,
-      "move_pct": -10.95,
-      "peak_move_pct": 0.0,
+      "peak_value_sol": 0.047402,
+      "peak_pnl_pct": 7.78,
+      "move_pct": 15.45,
+      "peak_move_pct": 22.5,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.326e-06,
-      "last_liquidity_usd": 21295.93
+      "last_price_sol": 1.719e-06,
+      "last_liquidity_usd": 24318.27
     }
   ],
   "closed_trades": [
@@ -2451,6 +2451,26 @@
     {
       "t": "2026-11-28T16:02:53Z",
       "equity": 0.429727
+    },
+    {
+      "t": "2026-11-28T16:25:26Z",
+      "equity": 0.443215
+    },
+    {
+      "t": "2026-11-28T16:25:35Z",
+      "equity": 0.443215
+    },
+    {
+      "t": "2026-11-28T16:25:45Z",
+      "equity": 0.443215
+    },
+    {
+      "t": "2026-11-28T16:25:55Z",
+      "equity": 0.440372
+    },
+    {
+      "t": "2026-11-28T16:26:05Z",
+      "equity": 0.440372
     }
   ],
   "log": [
@@ -2583,12 +2603,12 @@
       "msg": "BUY [sniper] TIMMY: new pair (age 23.2 min, detected 1.76s after creation) passed research: liq $22,352; 5m 405 buys/266 sells (60% buys), 5m +33.7%; 1 socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP 8.7%, creator 0.36%, LP locked 100%, insiders 0. 0.0440 SOL at live price 1.489e-06 SOL, liquidity $22,352, slippage 1.00% + 1% fee + 0.002 SOL. Exit plan: price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits."
     },
     {
-      "t": "2026-11-28T16:02:52Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (FIONA flow weak; PUMPCHAN flow weak)."
+      "t": "2026-11-28T16:26:05Z",
+      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (FIONA flow weak)."
     },
     {
-      "t": "2026-11-28T16:02:52Z",
-      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. MoonBoy: 5m volume pace 1.07x of 1h avg (<1.5); FIONA: 5m volume pace 0.56x of 1h avg (<1.5); Fireball: 5m volume pace 0.71x of 1h avg (<1.5)). Holding 1 position(s): TIMMY -22.9%. Equity 0.4297 SOL, cash 0.3958 SOL."
+      "t": "2026-11-28T16:26:05Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. MoonBoy: 5m change -2.2% outside 1.0..15.0%; BITCOINU: 5m buy share 57% (<58%); FIONA: 5m volume pace 0.74x of 1h avg (<1.5)). Holding 1 position(s): TIMMY +1.3%. Equity 0.4404 SOL, cash 0.3958 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2596,7 +2616,7 @@
   "strategy": {
     "name": "flow-survivor v1",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T15:55:22Z",
+    "tuned_at": "2026-11-28T16:25:25Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.5x, buys >= 58%, 5m +1..+15% | exit: SL -15%, sell 50% at +35%, trail 15% after +25%, time 45m",
     "params": {
       "age_min_minutes": 120,
@@ -2627,10 +2647,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T16:02:53Z",
-    "loop_pid": 77703,
+    "t": "2026-11-28T16:26:05Z",
+    "loop_pid": 83079,
     "guard_pid": 54265,
-    "candidates": 9
+    "candidates": 8
   },
   "sleeves": {
     "main": {
@@ -2663,7 +2683,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.085945,
+    "cap_sol": 0.088074,
     "exposure_sol": 0.043979
   },
   "sleeve_warnings": {}
