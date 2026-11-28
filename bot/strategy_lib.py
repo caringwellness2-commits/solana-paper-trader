@@ -22,8 +22,52 @@ import json, os
 BASE = os.path.dirname(os.path.abspath(__file__))
 STRATEGY_FILE = os.path.join(BASE, "strategy.json")
 
-FEE = 0.01
+# Default / unknown-mcap fee. Official pump.fun schedule (docs/fees, updated 16 Nov 2026):
+# bonding curve always 1.25%; PumpSwap canonical pools are tiered by SOL market cap.
+FEE = 0.0125
 NET = 0.002
+# (upper exclusive, total fee). 98240 SOL and up: 0.30%.
+_PUMPSWAP_SOL = (
+    (420, 0.01250), (1470, 0.01200), (2460, 0.01150), (3440, 0.01100), (4420, 0.01050),
+    (9820, 0.01000), (14740, 0.00950), (19650, 0.00900), (24560, 0.00850), (29470, 0.00800),
+    (34380, 0.00750), (39300, 0.00700), (44210, 0.00650), (49120, 0.00600), (54030, 0.00550),
+    (58940, 0.00525), (63860, 0.00500), (68770, 0.00475), (73681, 0.00450), (78590, 0.00425),
+    (83500, 0.00400), (88400, 0.00375), (93330, 0.00350), (98240, 0.00325),
+)
+
+
+def swap_fee(dex=None, mcap_sol=None, on_curve=False):
+    """Total platform fee as a fraction, per side. 1.25% if market cap is unknown."""
+    d = (dex or "").lower().replace("_", "-")
+    if on_curve or d in ("pump-fun", "pumpfun", "pump.fun"):
+        return 0.0125
+    if d in ("pumpswap", "pump-swap") and mcap_sol is not None:
+        try:
+            m = float(mcap_sol)
+        except (TypeError, ValueError):
+            return 0.0125
+        for upper, fee in _PUMPSWAP_SOL:
+            if m < upper:
+                return fee
+        return 0.0030
+    return 0.0125
+
+
+def mcap_sol_of(pair, solusd):
+    if not pair or not solusd:
+        return None
+    usd = pair.get("marketCap") or pair.get("fdv")
+    try:
+        return (float(usd) / float(solusd)) if usd else None
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
+def fee_for(pair, solusd):
+    dex = (pair or {}).get("dexId")
+    d = (dex or "").lower().replace("_", "-")
+    return swap_fee(dex=dex, mcap_sol=mcap_sol_of(pair, solusd),
+                    on_curve=d in ("pump-fun", "pumpfun", "pump.fun"))
 
 DEFAULTS = {
     # universe / safety (scout). v2: younger floor (20 min, after the first post-launch/post-
@@ -77,19 +121,29 @@ def slip_pct(trade_usd, liq_usd):
     return min(100.0, max(1.0, 100.0 * trade_usd / liq_usd))
 
 
-def buy_fill(size_sol, price_sol, solusd, liq_usd):
+def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None):
     """Returns (qty, slippage_pct) for spending size_sol (incl. 0.002 network) on a buy."""
+    if pair is not None and fee is None:
+        fee = fee_for(pair, solusd)
+    if fee is None:
+        fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=on_curve)
     trade_sol = size_sol - NET
+    if trade_sol <= 0 or not price_sol or price_sol <= 0:
+        return 0.0, 100.0
     sp = slip_pct(trade_sol * solusd, liq_usd)
-    qty = trade_sol * (1 - FEE) / (price_sol * (1 + sp / 100))
+    qty = trade_sol * (1 - fee) / (price_sol * (1 + sp / 100))
     return qty, sp
 
 
-def sell_value(qty, price_sol, solusd, liq_usd):
-    """Estimated proceeds (SOL) of selling qty now, after slippage, 1% fee and 0.002 SOL."""
+def sell_value(qty, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None):
+    """Estimated proceeds (SOL) of selling qty now, after slippage, official fee and 0.002 SOL."""
+    if pair is not None and fee is None:
+        fee = fee_for(pair, solusd)
+    if fee is None:
+        fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=on_curve)
     gross = qty * price_sol
     sp = slip_pct(gross * solusd, liq_usd)
-    return max(0.0, gross * (1 - sp / 100) * (1 - FEE) - NET), sp
+    return max(0.0, gross * (1 - sp / 100) * (1 - fee) - NET), sp
 
 
 def snap_fields(pair):
@@ -173,7 +227,8 @@ SLEEVES = {
 
 def round_trip_cost_pct(size_sol, solusd, liq_usd):
     sp = slip_pct((size_sol - NET) * solusd, liq_usd)
-    return 100 * (2 * NET / size_sol) + 2 * 100 * FEE + 2 * sp
+    fee = swap_fee()
+    return 100 * (2 * NET / size_sol) + 2 * 100 * fee + 2 * sp
 
 
 def sleeve_exit(pos, move_pct, liq, held_min, cfg_name):

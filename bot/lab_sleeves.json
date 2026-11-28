@@ -12,8 +12,9 @@
     0.35
    ]
   },
-  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST held-out (last 20%, untouched): 32% win, avg -6.2%, n=22; drop-top-10 avg -31.9%. Walk-forward looked positive (+7.6%) but did not hold. Research #4: post-migration dip buying loses."
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out (last 20%, untouched): 32% win, avg -6.2%, n=22; drop-top-10 avg -31.9%. Walk-forward looked positive (+7.6%) but did not hold. Research #4: post-migration dip buying loses.",
+  "apply_avoid_filters": true
  },
  {
   "name": "dip_reclaim_big_xl",
@@ -28,10 +29,11 @@
     0.35
    ]
   },
-  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
   "backtest": "same rule at 0.45 SOL: held-out 32% win, avg -4.5%, n=22 (not significant)",
   "size_frac": 0.9,
-  "max_open": 1
+  "max_open": 1,
+  "apply_avoid_filters": true
  },
  {
   "name": "dip_reclaim_tight",
@@ -43,8 +45,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST high-win-rate trap: 88% win on the test split but avg win ~+1% vs avg loss ~-25% -> negative average"
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST high-win-rate trap: 88% win on the test split but avg win ~+1% vs avg loss ~-25% -> negative average",
+  "apply_avoid_filters": true
  },
  {
   "name": "dip_deep_bounce",
@@ -56,8 +59,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "mean reversion: -35% in 30m then a +2% green minute",
-  "backtest": "BACKTEST held-out: 57% win, avg +4.1%, n=7 (far too few to mean anything)"
+  "desc": "mean reversion: -35% in 30m then a +2% green minute Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out: 57% win, avg +4.1%, n=7 (far too few to mean anything)",
+  "apply_avoid_filters": true
  },
  {
   "name": "mom15_hl",
@@ -69,8 +73,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "momentum: +15% in 15m, +3% in 5m, higher lows",
-  "backtest": "BACKTEST held-out: 35% win, avg -2.6%, n=51"
+  "desc": "momentum: +15% in 15m, +3% in 5m, higher lows Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out: 35% win, avg -2.6%, n=51",
+  "apply_avoid_filters": true
  },
  {
   "name": "brk60_tight",
@@ -82,8 +87,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST high-win-rate trap: 67% win but avg -7.1% (wins +1%, losses -24%)"
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST high-win-rate trap: 67% win but avg -7.1% (wins +1%, losses -24%)",
+  "apply_avoid_filters": true
  },
  {
   "name": "brk60_strong",
@@ -98,8 +104,9 @@
     0.35
    ]
   },
-  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST held-out: 28% win, avg -8.6%, n=57"
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out: 28% win, avg -8.6%, n=57",
+  "apply_avoid_filters": true
  },
  {
   "name": "trend_pullback",
@@ -111,8 +118,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
-  "backtest": "BACKTEST held-out: 25% win, avg -8.0%, n=24"
+  "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out: 25% win, avg -8.0%, n=24",
+  "apply_avoid_filters": true
  },
  {
   "name": "vol_spike",
@@ -124,8 +132,9 @@
    "time": 90,
    "trail": null
   },
-  "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
-  "backtest": "BACKTEST held-out: 10% win, avg -6.1%, n=559"
+  "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST held-out: 10% win, avg -6.1%, n=559",
+  "apply_avoid_filters": true
  },
  {
   "name": "flow_buyers",
@@ -137,8 +146,9 @@
    "time": 10,
    "trail": null
   },
-  "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
-  "backtest": "BACKTEST (own snapshots) held-out: 0% win, avg -7.1%, n=14"
+  "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": "BACKTEST (own snapshots) held-out: 0% win, avg -7.1%, n=14",
+  "apply_avoid_filters": true
  },
  {
   "name": "snipe_loose",
@@ -153,8 +163,9 @@
     0.35
    ]
   },
-  "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
-  "backtest": null
+  "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders UNFILTERED comparison (no top-10/prior-rug/copycat avoids).",
+  "backtest": null,
+  "apply_avoid_filters": false
  },
  {
   "name": "snipe_safe_quick",
@@ -166,8 +177,9 @@
    "time": 15,
    "trail": null
   },
-  "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
-  "backtest": null
+  "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "backtest": null,
+  "apply_avoid_filters": true
  },
  {
   "name": "control_any",
@@ -181,7 +193,8 @@
   },
   "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
   "backtest": "CONTROL. BACKTEST held-out: 14% win, avg -5.5%, n=1595 (pure cost drag)",
-  "control": true
+  "control": true,
+  "apply_avoid_filters": false
  },
  {
   "name": "ctrl_postmig_dip",
@@ -195,7 +208,8 @@
    "trail": null
   },
   "desc": "NEGATIVE CONTROL from research #4 (published -15.7%/trade): pool <= 24 h old, >= 40% below its 60-min high; fixed +30%/-30% bracket",
-  "backtest": "BACKTEST held-out: 31% win, avg -9.8%, n=71 (own-picked pools: -11.7%, n=55) - replicates the published loss"
+  "backtest": "BACKTEST held-out: 31% win, avg -9.8%, n=71 (own-picked pools: -11.7%, n=55) - replicates the published loss",
+  "apply_avoid_filters": false
  },
  {
   "name": "baseline_age30",
@@ -209,6 +223,484 @@
    "trail": null
   },
   "desc": "BASELINE: buy every pool when it is 30 minutes old (liq >= $10k), hold 60 minutes",
-  "backtest": "BACKTEST: own real-time snapshots (no survivor bias) avg -71% held-out (n=10), -65% walk-forward (n=29); candle data for pools picked later looks positive only because those pools survived"
+  "backtest": "BACKTEST: own real-time snapshots (no survivor bias) avg -71% held-out (n=10), -65% walk-forward (n=29); candle data for pools picked later looks positive only because those pools survived",
+  "apply_avoid_filters": false
+ },
+ {
+  "name": "h2h_sniper_live",
+  "entry": "h2h_sniper_live",
+  "kind": "h2h",
+  "control": true,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    40,
+    0.25
+   ],
+   "liq_emergency": 5000,
+   "time_band": 10,
+   "partial_tp_frac": 0.5,
+   "style": "sniper_live"
+  },
+  "ledger_start": 0.322,
+  "size_frac": 0.12,
+  "min_pos": 0.04,
+  "max_pos": 0.07,
+  "max_open": 1,
+  "floor_sol": 0.2,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "H2H-A: current live sniper as it runs (unfiltered control). Frozen 12%/0.04-0.07 sizing, live-sniper exits. Ledger starts at live equity 0.322 SOL.",
+  "backtest": null
+ },
+ {
+  "name": "h2h_sniper_filtered",
+  "entry": "h2h_sniper_filtered",
+  "kind": "h2h",
+  "control": false,
+  "apply_avoid_filters": true,
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    40,
+    0.25
+   ],
+   "liq_emergency": 5000,
+   "time_band": 10,
+   "partial_tp_frac": 0.5,
+   "style": "sniper_live"
+  },
+  "ledger_start": 0.322,
+  "size_frac": 0.12,
+  "min_pos": 0.04,
+  "max_pos": 0.07,
+  "max_open": 1,
+  "floor_sol": 0.2,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "H2H-A+: Rule A plus the three official avoids (top-10 >=65%, prior-rug creator, copycat). Same frozen sizing and live-sniper exits as A.",
+  "backtest": null
+ },
+ {
+  "name": "h2h_skip_fresh",
+  "entry": "h2h_skip_fresh",
+  "kind": "h2h",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    40,
+    0.25
+   ],
+   "liq_emergency": 5000,
+   "time_band": 10,
+   "partial_tp_frac": 0.5,
+   "style": "sniper_live"
+  },
+  "ledger_start": 0.322,
+  "size_frac": 0.12,
+  "min_pos": 0.04,
+  "max_pos": 0.07,
+  "max_open": 1,
+  "floor_sol": 0.2,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "H2H-B: skip fresh launches; real climbed pump.fun graduates, gap>=150s, buyers>=20, entry after migration+20 min. Universe cut only (not the three A+ avoids). Frozen sizing, live-sniper exits.",
+  "backtest": null
+ },
+ {
+  "name": "c_mig",
+  "entry": "c_mig",
+  "kind": "catalog",
+  "control": true,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 100000,
+   "sl": -100,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "C-MIG UNFILTERED negative control: buy at migration (first minutes). E-HOLD60. Expected mean clearly < 0.",
+  "backtest": "CONTROL. Published: most graduates are below migration price at 1h."
+ },
+ {
+  "name": "c_dip40",
+  "entry": "c_dip40",
+  "kind": "catalog",
+  "control": true,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 30,
+   "sl": -30,
+   "time": 1440,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "C-DIP40 UNFILTERED negative control: 40%+ dip in the first 24h after graduation. E-BRACKET +30/-30 or 24h. Published -15.7%/trade.",
+  "backtest": "CONTROL. Published -15.7%/trade (pumpdata)."
+ },
+ {
+  "name": "c_age30",
+  "entry": "c_age30",
+  "kind": "catalog",
+  "control": true,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 100000,
+   "sl": -100,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "C-AGE30 UNFILTERED negative control: buy every new pool at 30 min, liq>=$5k, hold 60 min. Arrow Algo -31% at 1h.",
+  "backtest": "CONTROL. Arrow Algo: -31.4% at 1h, -61.8% at 6h."
+ },
+ {
+  "name": "c_rand",
+  "entry": "c_rand",
+  "kind": "catalog",
+  "control": true,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "C-RAND UNFILTERED negative control: every 30 min pick one random pool with liq>=$10k. Expected mean ~ minus costs.",
+  "backtest": "CONTROL."
+ },
+ {
+  "name": "r01",
+  "entry": "r01",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "RugCheck / authority safety only: age 5m-24h, liq>=$10k, mint+freeze null, no danger, not rugged, not honeypot. No holder/copycat/creator cut.",
+  "backtest": null
+ },
+ {
+  "name": "r02",
+  "entry": "r02",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Concentration avoid only: age 5m-24h, liq>=$10k, skip top-10 non-pool >=65%. Isolates this one filter.",
+  "backtest": null
+ },
+ {
+  "name": "r03",
+  "entry": "r03",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Exclude instant/bought-whole graduates: real migrated pool, grad_gap>=150s, first minutes after migration+1 min. No A+ avoids.",
+  "backtest": null
+ },
+ {
+  "name": "r04",
+  "entry": "r04",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Exclude serial deployers: age 5m-12h, liq>=$10k, creator has <3 pump.fun launches in prior 24h. No A+ avoids.",
+  "backtest": null
+ },
+ {
+  "name": "r05",
+  "entry": "r05",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Five-minute mcap band $10-20k at age 5-6 min, plus m5 buyers>=10. No A+ avoids. Mean still expected <=0.",
+  "backtest": null
+ },
+ {
+  "name": "r06",
+  "entry": "r06",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Lab form of skip-fresh (Rule B universe + E-STD, 0.04 SOL). No A+ avoids.",
+  "backtest": null
+ },
+ {
+  "name": "r07",
+  "entry": "r07",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Avoid early bundles (RugCheck insider proxy; exact 10s count unavailable, not guessed). Age 5-30m, liq>=$10k.",
+  "backtest": null
+ },
+ {
+  "name": "r08",
+  "entry": "r08",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Distinct-buyer flow: age 10m-6h, liq>=$12k, buyers/unique_traders>=0.60 and unique_traders>=10 (ratio_source=distinct_count unless a trade feed exists).",
+  "backtest": null
+ },
+ {
+  "name": "r09",
+  "entry": "r09",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Avoid high first-hour volume: age 60-90m, vol_h1<$100k. Pre-stated expectation: noise.",
+  "backtest": null
+ },
+ {
+  "name": "r10",
+  "entry": "r10",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Quiet UTC hours only: age 10m-6h, liq>=$10k, signal in 02:00-09:59 UTC. Expected not tradable.",
+  "backtest": null
+ },
+ {
+  "name": "r11",
+  "entry": "r11",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": true,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "Combined quality graduate: Rule B universe + three A+ avoids + serial <3/24h + mint/freeze null + not rugged. The one allowed combo.",
+  "backtest": null
+ },
+ {
+  "name": "r12",
+  "entry": "r12",
+  "kind": "catalog",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 35,
+   "sl": -25,
+   "time": 60,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "ledger_start": 0.5,
+  "fixed_size": true,
+  "size_sol": 0.04,
+  "min_pos": 0.04,
+  "max_open": 1,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "TRAP: volume-surge entry (12*vol_m5 >= 2*vol_h1, 5m change 0..+15%). Expected negative mean.",
+  "backtest": null
  }
 ]

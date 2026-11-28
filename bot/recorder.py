@@ -31,7 +31,8 @@ def rc_flags(rep):
             "mint_revoked": rep.get("mintAuthority") is None,
             "freeze_revoked": rep.get("freezeAuthority") is None,
             "top10_ex_lp_pct": round(top10, 2) if nh else None,
-            "insiders": rep.get("graphInsidersDetected"), "rugged": rep.get("rugged")}
+            "insiders": rep.get("graphInsidersDetected"), "rugged": rep.get("rugged"),
+            "creator": rep.get("creator")}
 
 
 def main():
@@ -63,16 +64,31 @@ def main():
         if not ps:
             continue
         v, tx, pc = p.get("volume") or {}, p.get("txns") or {}, p.get("priceChange") or {}
+        tx5, tx15, tx30 = tx.get("m5") or {}, tx.get("m15") or {}, tx.get("m30") or {}
+        import lab_filters as lf
+        vel = {w: lf.buyer_velocity(tw) for w, tw in (("m5", tx5), ("m15", tx15), ("m30", tx30))}
+        name = (p.get("baseToken") or {}).get("name")
         rows.append({
             "t": t, "mint": m, "pair": p["pairAddress"], "symbol": p["baseToken"].get("symbol"),
-            "dex": p.get("dexId"), "price_usd": float(p.get("priceUsd") or 0), "price_sol": ps,
+            "name": name, "dex": p.get("dexId"), "price_usd": float(p.get("priceUsd") or 0), "price_sol": ps,
             "sol_usd": solusd, "liq": liq, "fdv": p.get("fdv"), "mcap": p.get("marketCap"),
             "vol_m5": v.get("m5") or 0, "vol_h1": v.get("h1") or 0, "vol_h6": v.get("h6") or 0, "vol_h24": v.get("h24") or 0,
-            "buys_m5": (tx.get("m5") or {}).get("buys", 0), "sells_m5": (tx.get("m5") or {}).get("sells", 0),
+            "buys_m5": tx5.get("buys", 0), "sells_m5": tx5.get("sells", 0),
             "buys_h1": (tx.get("h1") or {}).get("buys", 0), "sells_h1": (tx.get("h1") or {}).get("sells", 0),
+            "buyers_m5": tx5.get("buyers"), "sellers_m5": tx5.get("sellers"),
+            "unique_traders_m5": tx5.get("unique_traders"),
+            "buyers_m15": tx15.get("buyers"), "unique_traders_m15": tx15.get("unique_traders"),
+            "buyers_m30": tx30.get("buyers"), "unique_traders_m30": tx30.get("unique_traders"),
+            "buyer_vel_m5": vel["m5"], "buyer_vel_m15": vel["m15"], "buyer_vel_m30": vel["m30"],
             "chg_m5": pc.get("m5") or 0, "chg_h1": pc.get("h1") or 0, "chg_h6": pc.get("h6") or 0,
             "src": "geckoterminal", "age_min": round(age, 1), "rc": rc_flags((cache.get(m) or {}).get("report")),
         })
+        try:
+            lf.update_name_index(m, p["baseToken"].get("symbol"), name, vol=v.get("h24") or 0, liq=liq)
+            if (rows[-1]["rc"] or {}).get("rugged") and (rows[-1]["rc"] or {}).get("creator"):
+                lf.note_rugged(m, rows[-1]["rc"]["creator"], "rugcheck")
+        except Exception:
+            pass
     for r in rows:
         if r["liq"] >= 10000:
             tracked[r["mint"]] = time.time()
@@ -93,8 +109,20 @@ def main():
     ser = {m: v for m, v in ser.items() if v}
     atomic_write_json(SERIES, ser)
     # latest live snapshot per token (pair, age, flow) for the strategy-lab shadow sleeves
-    atomic_write_json(os.path.join(DATA, "latest.json"), {"t": tnow, "rows": {r["mint"]: {
-        "pair": r["pair"], "symbol": r["symbol"], "age": r["age_min"], "liq": r["liq"],
+    try:
+        import lab_filters as lf
+        reg = lf.current_regime()
+    except Exception:
+        reg = {}
+    atomic_write_json(os.path.join(DATA, "latest.json"), {"t": tnow, "regime": reg, "rows": {r["mint"]: {
+        "pair": r["pair"], "symbol": r["symbol"], "name": r.get("name"), "dex": r.get("dex"),
+        "age": r["age_min"], "liq": r["liq"], "fdv": r.get("fdv"), "mcap": r.get("mcap"),
+        "vol_m5": r.get("vol_m5"), "vol_h1": r.get("vol_h1"), "chg5": r.get("chg_m5"),
+        "buys_m5": r.get("buys_m5"), "sells_m5": r.get("sells_m5"),
+        "buyers": r.get("buyers_m5"), "sellers": r.get("sellers_m5"),
+        "unique_traders": r.get("unique_traders_m5"),
+        "buyer_vel_m5": r.get("buyer_vel_m5"), "buyer_vel_m15": r.get("buyer_vel_m15"),
+        "buyer_vel_m30": r.get("buyer_vel_m30"),
         "bs": (r["buys_m5"] / (r["buys_m5"] + r["sells_m5"])) if (r["buys_m5"] + r["sells_m5"]) else None,
         "tx5": r["buys_m5"] + r["sells_m5"], "rc": r["rc"]} for r in rows}})
     cutoff = time.time() - KEEP_DAYS * 86400

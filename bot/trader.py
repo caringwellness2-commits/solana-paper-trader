@@ -5,8 +5,12 @@ if they can't be fetched the cycle (or that position) is skipped, never guessed.
 
 Rules: strategy_lib.py ("flow-survivor"), parameters from strategy.json when the tuner has
 adopted evidence-based values, otherwise research defaults. Cost model on EVERY buy/sell:
-slippage_pct = max(1, 100*trade_usd/liquidity_usd), 1% fee, 0.002 SOL network. Open positions
-are valued at estimated sell proceeds; pnl_pct = value_sol/cost_sol - 1 (net of exit costs).
+slippage_pct = max(1, 100*trade_usd/liquidity_usd), official pump.fun/PumpSwap fee (1.25%/side
+below 420 SOL mcap or if unknown, stepwise down toward 1.00% at 4420 SOL mcap and lower at
+higher caps; always 1.25% on the bonding curve), 0.002 SOL network. Fills wait FILL_DELAY_S
+(default 2 s) and land at the first later trade/snapshot with actual pool volume; they never
+use the decision-instant price. Open positions are valued at estimated sell proceeds;
+pnl_pct = value_sol/cost_sol - 1 (net of exit costs).
 """
 import os, sys, time, json, traceback
 from concurrent.futures import ThreadPoolExecutor
@@ -14,6 +18,7 @@ from common import (BASE, iso, now_utc, parse_iso, read_json, atomic_write_json,
                     sol_usd, price_sol_of, pairs_by_addresses)
 import strategy_lib as SL
 import chart, social
+import fill_delay as FD
 
 SERIES = os.path.join(BASE, "data", "series.json")
 OHLCV_CACHE = os.path.join(BASE, "logs", "ohlcv_cache.json")
@@ -75,6 +80,128 @@ def pid_of(name):
         return pid
     except Exception:
         return None
+
+
+
+def _fee_pair(pair, solusd):
+    return dict(pair=pair) if pair else {}
+
+
+def log_trader_fill(row):
+    FD.log_fill(row)
+
+
+def resolve_trader_pending(st, live, solusd, now, t, L):
+    still = []
+    for pend in st.get("pending_fills") or []:
+        pair = pend.get("pair_address") or pend.get("pair")
+        pair_obj = live.get(pair) or {}
+        ps = price_sol_of(pair_obj, solusd) if pair_obj else None
+        liq = (pair_obj.get("liquidity") or {}).get("usd") or 0
+        action, *rest = FD.resolve(pend, now, pair_obj, ps, pair_obj.get("fetched_at"))
+        if action == "wait":
+            still.append(pend); continue
+        if action == "skip":
+            reason = rest[0]
+            if pend.get("side") == "buy":
+                st["cash"] = round(st["cash"] + (pend.get("reserved") or 0), 6)
+                L(f"SKIP BUY [{pend.get('strategy')}] {pend.get('symbol')}: {reason}")
+                FD.log_fill({"side": "buy", "sleeve": pend.get("strategy"), "mint": pend.get("mint"),
+                             "symbol": pend.get("symbol"), "pair": pair, "liq_usd": liq,
+                             "price_age_s": FD.price_age_s(pair_obj, now),
+                             "decision_price_age_s": pend.get("decision_price_age_s"),
+                             "fill_delay_s": now - pend["decision_t"], "fill_source": "none",
+                             "skipped": True, "reason": reason})
+            else:
+                pend["delayed"] = True
+                still.append(pend)
+            continue
+        fill_px, fill_ts, delay_s, source, delayed = rest
+        if pend["side"] == "buy":
+            size = pend["reserved"]
+            qty, sp = SL.buy_fill(size, fill_px, solusd, liq, pair=pair_obj or None)
+            val, _ = SL.sell_value(qty, fill_px, solusd, liq, pair=pair_obj or None)
+            fee = SL.fee_for(pair_obj, solusd)
+            pos = dict(pend.get("pos_template") or {})
+            pos.update({"opened_at": t, "cost_sol": round(size, 6), "value_sol": round(val, 6),
+                        "pnl_pct": round((val / size - 1) * 100, 2) if size else 0, "qty": qty,
+                        "entry_price_sol": fill_px, "entry_slippage_pct": round(sp, 2),
+                        "entry_liquidity_usd": liq, "peak_value_sol": round(val, 6),
+                        "peak_pnl_pct": round((val / size - 1) * 100, 2) if size else 0,
+                        "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
+                        "price_age_s": FD.price_age_s(pair_obj, now),
+                        "decision_price_age_s": pend.get("decision_price_age_s"), "fee": fee})
+            st["open_positions"].append(pos)
+            L(f"BUY [{pos.get('strategy')}] {pos.get('symbol')}: landed after {delay_s:.1f}s at {fill_px:.10g} SOL, "
+              f"liq ${liq:,.0f}, slippage {sp:.2f}% + {fee*100:.2f}% fee + 0.002 SOL. price_age={pos['price_age_s']}s")
+            FD.log_fill({"side": "buy", "sleeve": pos.get("strategy"), "mint": pos.get("mint"),
+                         "symbol": pos.get("symbol"), "pair": pair, "liq_usd": liq, "price_sol": fill_px,
+                         "price_age_s": pos["price_age_s"], "decision_price_age_s": pend.get("decision_price_age_s"),
+                         "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
+                         "fee": fee, "size_sol": size})
+        else:
+            pos = next((x for x in st["open_positions"] if x.get("mint") == pend.get("mint")
+                        and x.get("pair_address") == pair and not x.get("_closed")), None)
+            if not pos:
+                continue
+            frac = pend.get("frac") or 1.0
+            fee = SL.fee_for(pair_obj, solusd)
+            if frac < 1 and not pend.get("fail"):
+                sell_qty = pos["qty"] * frac
+                proceeds, sp2 = SL.sell_value(sell_qty, fill_px, solusd, liq, pair=pair_obj or None)
+                cost_part = pos["cost_sol"] * frac
+                st["cash"] = round(st["cash"] + proceeds, 6)
+                st["closed_trades"].append({
+                    "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"], "closed_at": t,
+                    "cost_sol": round(cost_part, 6), "proceeds_sol": round(proceeds, 6),
+                    "pnl_sol": round(proceeds - cost_part, 6),
+                    "pnl_pct": round((proceeds / cost_part - 1) * 100, 2) if cost_part else 0,
+                    "reason": pend.get("why"), "partial": True, "strategy": pos["strategy"],
+                    "exit_price_sol": fill_px, "exit_slippage_pct": round(sp2, 2),
+                    "fill_delay_s": round(delay_s, 2), "price_age_s": FD.price_age_s(pair_obj, now),
+                    "liq_usd": liq, "sell_result": "partial", "sell_reason": pend.get("why"),
+                    "delayed": delayed, "fee": fee})
+                pos["qty"] -= sell_qty
+                pos["cost_sol"] = round(pos["cost_sol"] - cost_part, 6)
+                pos["peak_value_sol"] = round(pos.get("peak_value_sol", 0) * (1 - frac), 6)
+                pos["tp1_done"] = True
+                val, _ = SL.sell_value(pos["qty"], fill_px, solusd, liq, pair=pair_obj or None)
+                pos["value_sol"] = round(val, 6)
+                L(f"PARTIAL SELL [{pos['strategy']}] {pos['symbol']}: {pend.get('why')}. Proceeds {proceeds:.4f} SOL "
+                  f"vs cost {cost_part:.4f} after {delay_s:.1f}s. sell=partial. Rest rides.")
+                FD.log_fill({"side": "sell", "sleeve": pos["strategy"], "mint": pos["mint"], "symbol": pos["symbol"],
+                             "pair": pair, "liq_usd": liq, "price_sol": fill_px,
+                             "price_age_s": FD.price_age_s(pair_obj, now),
+                             "decision_price_age_s": pend.get("decision_price_age_s"),
+                             "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
+                             "fee": fee, "sell_result": "partial", "sell_reason": pend.get("why")})
+            else:
+                result = "failed" if pend.get("fail") else "full"
+                proceeds, sp = SL.sell_value(pos["qty"], fill_px, solusd, liq, pair=pair_obj or None)
+                if pend.get("fail") and (liq <= 0 or proceeds <= 0):
+                    proceeds, result = 0.0, "failed"
+                st["cash"] = round(st["cash"] + proceeds, 6)
+                pnl = proceeds - pos["cost_sol"]
+                st["closed_trades"].append({
+                    "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"],
+                    "closed_at": t, "cost_sol": pos["cost_sol"], "proceeds_sol": round(proceeds, 6),
+                    "pnl_sol": round(pnl, 6), "pnl_pct": round((proceeds / pos["cost_sol"] - 1) * 100, 2) if pos["cost_sol"] else 0,
+                    "reason": pend.get("why"), "strategy": pos["strategy"], "exit_price_sol": fill_px,
+                    "exit_slippage_pct": round(sp, 2), "fill_delay_s": round(delay_s, 2),
+                    "price_age_s": FD.price_age_s(pair_obj, now), "liq_usd": liq,
+                    "sell_result": result, "sell_reason": pend.get("why") or ("liquidity pulled" if result == "failed" else None),
+                    "delayed": delayed, "fee": fee})
+                st["open_positions"] = [x for x in st["open_positions"] if x is not pos]
+                L(f"SELL [{pos['strategy']}] {pos['symbol']}: {pend.get('why')}. Proceeds {proceeds:.4f} SOL vs cost {pos['cost_sol']:.4f} "
+                  f"(P&L {pnl:+.4f} SOL) after {delay_s:.1f}s, sell={result}, liq ${liq:,.0f}, price_age={FD.price_age_s(pair_obj, now)}s, "
+                  f"{fee*100:.2f}% fee + 0.002 SOL.")
+                FD.log_fill({"side": "sell", "sleeve": pos["strategy"], "mint": pos["mint"], "symbol": pos["symbol"],
+                             "pair": pair, "liq_usd": liq, "price_sol": fill_px,
+                             "price_age_s": FD.price_age_s(pair_obj, now),
+                             "decision_price_age_s": pend.get("decision_price_age_s"),
+                             "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
+                             "fee": fee, "sell_result": result, "sell_reason": pend.get("why")})
+    st["pending_fills"] = still
 
 
 def main():
@@ -139,6 +266,10 @@ def main():
         L(f"Skipped cycle: live SOL/USD price unavailable from GeckoTerminal ({str(e)[:80]}).")
         return finish(st, msgs, save_curve=False)
 
+    now_ts = time.time()
+    st.setdefault("pending_fills", [])
+    resolve_trader_pending(st, live, solusd, now_ts, t, L)
+
     # ---- manage open positions
     still_open = []
     for pos in st["open_positions"]:
@@ -148,7 +279,7 @@ def main():
             L(f"Hold {pos['symbol']}: live price unavailable this cycle, no action.")
             still_open.append(pos); continue
         liq = (pair.get("liquidity") or {}).get("usd") or 0
-        val, sp = SL.sell_value(pos["qty"], ps, solusd, liq)
+        val, sp = SL.sell_value(pos["qty"], ps, solusd, liq, pair=pair)
         pos["value_sol"] = round(val, 6)
         pos["pnl_pct"] = round((val / pos["cost_sol"] - 1) * 100, 2)
         pos["last_price_sol"] = ps
@@ -167,38 +298,27 @@ def main():
             d = SL.sleeve_exit(pos, move, liq, held_min, pos["strategy"])
         else:
             d = SL.exit_decision(pos, move, liq, held_min, P)
-        if d and d[0] == "partial":
-            frac, reason = d[1], d[2]
-            sell_qty = pos["qty"] * frac
-            proceeds, sp2 = SL.sell_value(sell_qty, ps, solusd, liq)
-            cost_part = pos["cost_sol"] * frac
-            st["cash"] = round(st["cash"] + proceeds, 6)
-            st["closed_trades"].append({
-                "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"], "closed_at": t,
-                "cost_sol": round(cost_part, 6), "proceeds_sol": round(proceeds, 6),
-                "pnl_sol": round(proceeds - cost_part, 6), "pnl_pct": round((proceeds / cost_part - 1) * 100, 2),
-                "reason": reason, "partial": True, "strategy": pos["strategy"], "exit_price_sol": ps, "exit_slippage_pct": round(sp2, 2)})
-            pos["qty"] -= sell_qty
-            pos["cost_sol"] = round(pos["cost_sol"] - cost_part, 6)
-            pos["peak_value_sol"] = round(pos["peak_value_sol"] * (1 - frac), 6)
-            pos["tp1_done"] = True
-            val, _ = SL.sell_value(pos["qty"], ps, solusd, liq)
-            pos["value_sol"] = round(val, 6)
-            pos["pnl_pct"] = round((val / pos["cost_sol"] - 1) * 100, 2)
-            L(f"PARTIAL SELL [{pos['strategy']}] {pos['symbol']}: {reason}. Proceeds {proceeds:.4f} SOL vs cost {cost_part:.4f} "
-              f"(P&L {proceeds-cost_part:+.4f} SOL). Rest rides with trailing stop.")
+        pending_here = any(x.get("mint") == pos.get("mint") and x.get("side") == "sell"
+                           and (x.get("pair_address") or x.get("pair")) == pos.get("pair_address")
+                           for x in st.get("pending_fills") or [])
+        if pending_here:
+            still_open.append(pos); continue
+        if d and d[0] in ("partial", "close"):
+            tx = ((pair.get("txns") or {}).get("m5") or {})
+            if (tx.get("buys", 0) + tx.get("sells", 0)) == 0 and d[0] == "close":
+                FD.log_fill({"side": "sell", "sleeve": pos["strategy"], "mint": pos["mint"], "symbol": pos["symbol"],
+                             "pair": pos.get("pair_address"), "liq_usd": liq, "price_age_s": FD.price_age_s(pair, now_ts),
+                             "decision_price_age_s": FD.price_age_s(pair, now_ts), "fill_delay_s": 0, "fill_source": "none",
+                             "sell_result": "failed", "sell_reason": "no trades in window (deferred)", "deferred": True})
+                pos["note"] = "exit due but no trades in the pool for 5 min"
+                still_open.append(pos); continue
+            fail = liq <= 0 or (pos.get("entry_liquidity_usd") and liq < 0.05 * pos["entry_liquidity_usd"])
+            st.setdefault("pending_fills", []).append(FD.new_pending(
+                "sell", pos["pair_address"], now_ts, mint=pos["mint"], symbol=pos["symbol"],
+                pair_address=pos["pair_address"], why=(d[2] if d[0] == "partial" else d[1]),
+                frac=(d[1] if d[0] == "partial" else 1.0), fail=fail, strategy=pos["strategy"],
+                decision_price_age_s=FD.price_age_s(pair, now_ts)))
             still_open.append(pos)
-        elif d and d[0] == "close":
-            reason = d[1]
-            st["cash"] = round(st["cash"] + val, 6)
-            pnl = val - pos["cost_sol"]
-            st["closed_trades"].append({
-                "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"],
-                "closed_at": t, "cost_sol": pos["cost_sol"], "proceeds_sol": round(val, 6),
-                "pnl_sol": round(pnl, 6), "pnl_pct": round((val / pos["cost_sol"] - 1) * 100, 2),
-                "reason": reason, "strategy": pos["strategy"], "exit_price_sol": ps, "exit_slippage_pct": round(sp, 2)})
-            L(f"SELL [{pos['strategy']}] {pos['symbol']}: {reason}. Proceeds {val:.4f} SOL vs cost {pos['cost_sol']:.4f} "
-              f"(P&L {pnl:+.4f} SOL) at live price {ps:.10g} SOL, slippage {sp:.2f}% + 1% fee + 0.002 SOL.")
         else:
             still_open.append(pos)
     st["open_positions"] = still_open
@@ -264,23 +384,20 @@ def main():
             if size < P["min_position_sol"]:
                 L(f"Skip {c['symbol']}: position would be {size:.4f} SOL (< {P['min_position_sol']} SOL minimum; fixed costs too large).")
                 break
-            qty, sp = SL.buy_fill(size, ps, solusd, s["liq"])
-            val, _ = SL.sell_value(qty, ps, solusd, s["liq"])
-            pos = {"symbol": c["symbol"], "mint": c["mint"], "opened_at": t, "strategy": "main",
-                   "cost_sol": round(size, 6), "value_sol": round(val, 6),
-                   "pnl_pct": round((val / size - 1) * 100, 2),
-                   "exit_plan": EXIT_PLAN(P), "chart": ch_f, "social": soc_s,
-                   "qty": qty, "entry_price_sol": ps, "entry_slippage_pct": round(sp, 2),
-                   "pair_address": c["pair_address"], "entry_liquidity_usd": s["liq"],
-                   "entry_signal": why, "tp1_done": False,
-                   "peak_value_sol": round(val, 6), "peak_pnl_pct": round((val / size - 1) * 100, 2)}
             st["cash"] = round(st["cash"] - size, 6)
-            st["open_positions"].append(pos)
+            tmpl = {"symbol": c["symbol"], "mint": c["mint"], "strategy": "main",
+                    "exit_plan": EXIT_PLAN(P), "chart": ch_f, "social": soc_s,
+                    "pair_address": c["pair_address"], "entry_signal": why, "tp1_done": False,
+                    "move_pct": 0.0, "peak_move_pct": 0.0}
+            st.setdefault("pending_fills", []).append(FD.new_pending(
+                "buy", c["pair_address"], now_ts, mint=c["mint"], symbol=c["symbol"],
+                pair_address=c["pair_address"], reserved=size, strategy="main",
+                pos_template=tmpl, decision_price_age_s=FD.price_age_s(pair, now_ts)))
             cool.add(c["mint"])
             opened += 1
             equity = st["cash"] + sum(p["value_sol"] for p in st["open_positions"])
-            L(f"BUY [main] {c['symbol']}: {why}. {size:.4f} SOL ({size/max(equity,1e-9):.0%} of equity) at live price "
-              f"{ps:.10g} SOL, liquidity ${s['liq']:,.0f}, slippage {sp:.2f}% + 1% fee + 0.002 SOL.")
+            L(f"QUEUE BUY [main] {c['symbol']}: {why}. {size:.4f} SOL reserved; fill after {FD.FILL_DELAY_S:.0f}s landing delay. "
+              f"liq ${s['liq']:,.0f}, decision price_age={FD.price_age_s(pair, now_ts)}s.")
         if not opened:
             if not cands:
                 note = "shortlist is empty (no token passed universe + safety filters)"
@@ -354,21 +471,18 @@ def run_sleeves(st, L, t, now, solusd, live, cands, snip_sigs, cool):
     def open_pos(name, c_sym, mint, pair_addr, pair, ps, size, why, extra):
         nonlocal exposure
         liq = (pair.get("liquidity") or {}).get("usd") or 0
-        qty, sp = SL.buy_fill(size, ps, solusd, liq)
-        val, _ = SL.sell_value(qty, ps, solusd, liq)
-        pos = {"symbol": c_sym, "mint": mint, "opened_at": t, "strategy": name, "cost_sol": round(size, 6),
-               "value_sol": round(val, 6), "pnl_pct": round((val / size - 1) * 100, 2), "qty": qty,
-               "entry_price_sol": ps, "entry_slippage_pct": round(sp, 2), "pair_address": pair_addr,
-               "entry_liquidity_usd": liq, "entry_signal": why, "tp1_done": False,
-               "peak_value_sol": round(val, 6), "peak_pnl_pct": round((val / size - 1) * 100, 2),
-               "move_pct": 0.0, "peak_move_pct": 0.0}
-        pos.update(extra)
+        tmpl = {"symbol": c_sym, "mint": mint, "strategy": name, "pair_address": pair_addr,
+                "entry_signal": why, "tp1_done": False, "move_pct": 0.0, "peak_move_pct": 0.0}
+        tmpl.update(extra)
         st["cash"] = round(st["cash"] - size, 6)
-        st["open_positions"].append(pos)
+        st.setdefault("pending_fills", []).append(FD.new_pending(
+            "buy", pair_addr, now_ts, mint=mint, symbol=c_sym, pair_address=pair_addr,
+            reserved=size, strategy=name, pos_template=tmpl,
+            decision_price_age_s=FD.price_age_s(pair, now_ts)))
         cool.add(mint)
         exposure += size
-        L(f"BUY [{name}] {c_sym}: {why}. {size:.4f} SOL at live price {ps:.10g} SOL, liquidity ${liq:,.0f}, "
-          f"slippage {sp:.2f}% + 1% fee + 0.002 SOL. Exit plan: {pos['exit_plan']}.")
+        L(f"QUEUE BUY [{name}] {c_sym}: {why}. {size:.4f} SOL reserved; fill after {FD.FILL_DELAY_S:.0f}s. "
+          f"liq ${liq:,.0f}, decision price_age={FD.price_age_s(pair, now_ts)}s. Exit plan: {tmpl.get('exit_plan')}.")
 
     notes = []
     # --- sniper: research-passed fresh pairs from sniper.py

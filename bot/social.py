@@ -54,8 +54,7 @@ def analyze(mint, pair, budget):
     w = (read_json(WATCH, {}) or {}).get(mint) or {}
     try:
         import gt
-        d = gt.get(f"/networks/solana/tokens/{mint}/info", prio=2, who="social", ttl=1800)
-        gti = ((d or {}).get("data") or {}).get("attributes") or {}
+        gti = gt.token_info(mint, prio=2, who="social", ttl=1800) or {}
     except Exception:
         if not w.get("metadata_uri"):
             return None  # no data this cycle (budget/429): defer, never guess

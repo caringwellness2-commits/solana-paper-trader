@@ -29,6 +29,7 @@ WATCH = os.path.join(BASE, "data", "sniper_watch.json")
 DET = os.path.join(BASE, "data", "sniper_detections.jsonl")
 RCC = os.path.join(BASE, "logs", "sniper_rc_cache.json")
 CREATORS = os.path.join(BASE, "data", "creators.json")
+PUMP_COINS = os.path.join(BASE, "data", "pump_coins.json")
 PUMP = "https://frontend-api-v3.pump.fun/coins"
 GT = "https://api.geckoterminal.com/api/v2"
 MAX_RC = 2      # RugCheck reports per run (scout uses its own budget)
@@ -52,6 +53,7 @@ def main():
     watch = read_json(WATCH, {}) or {}
     now = time.time()
     creators = read_json(CREATORS, {}) or {}
+    pump_coins = read_json(PUMP_COINS, {}) or {}
     urls = {
         "pump_new": f"{PUMP}?offset=0&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
         "pump_active": f"{PUMP}?offset=0&limit=50&sort=last_trade_timestamp&order=DESC&includeNsfw=false",
@@ -92,6 +94,14 @@ def main():
                     lst = creators.setdefault(c["creator"], [])
                     if m not in lst:
                         lst.append(m)
+                # 24 h pump.fun metadata (Rule B / C-* / copycats). Not limited to the 30-min watch.
+                pc = pump_coins.setdefault(m, {})
+                pc.update({"symbol": c.get("symbol"), "name": c.get("name"), "creator": c.get("creator"),
+                           "created": ct / 1000, "complete": c.get("complete"),
+                           "pump_swap_pool": c.get("pump_swap_pool") or c.get("pool_address"),
+                           "pool_address": c.get("pool_address") or c.get("pump_swap_pool"),
+                           "image_uri": c.get("image_uri"), "links": {kk: c.get(kk) for kk in ("twitter", "telegram", "website") if c.get(kk)},
+                           "seen": now})
     v = res.get("gt_new")
     if isinstance(v, list):
         for p in v:
@@ -156,14 +166,23 @@ def main():
         b, s = tx.get("buys", 0), tx.get("sells", 0)
         ch = ((p.get("priceChange") or {}).get("m5")) or 0
         socials = len(w.get("links") or {})  # pump.fun metadata links (GeckoTerminal has no socials in pool data)
-        rec = {"mint": m, "symbol": p["baseToken"].get("symbol"), "pair": p["pairAddress"], "age": round(age_min, 2),
-               "liq": liq, "buys": b, "sells": s, "chg5": ch, "socials": socials, "meta": bool(w.get("metadata_uri")),
-               "latency": round(w["detected"] - w["created"], 2) if w.get("created") else None, "fail": None,
-               "buyers": tx.get("buyers"), "sellers": tx.get("sellers"),
+        created = w.get("created") or (pump_coins.get(m) or {}).get("created")
+        rec = {"mint": m, "symbol": p["baseToken"].get("symbol"), "name": (p["baseToken"].get("name") or (pump_coins.get(m) or {}).get("name")),
+               "pair": p["pairAddress"], "age": round(age_min, 2), "dex": p.get("dexId"),
+               "liq": liq, "fdv": p.get("fdv"), "mcap": p.get("marketCap"),
+               "buys": b, "sells": s, "chg5": ch, "socials": socials, "meta": bool(w.get("metadata_uri") or (pump_coins.get(m) or {}).get("links")),
+               "latency": round(w["detected"] - created, 2) if created else None, "fail": None,
+               "buyers": tx.get("buyers"), "sellers": tx.get("sellers"), "unique_traders": tx.get("unique_traders"),
+               "vol_m5": (p.get("volume") or {}).get("m5"), "vol_h1": (p.get("volume") or {}).get("h1"),
+               "complete": w.get("complete") if w.get("complete") is not None else (pump_coins.get(m) or {}).get("complete"),
+               "creator": w.get("creator") or (pump_coins.get(m) or {}).get("creator"),
+               "image_uri": (pump_coins.get(m) or {}).get("image_uri"),
                # created->pool gap: pump.fun coin creation vs. GeckoTerminal pool creation (instant "bought-whole" graduates)
-               "grad_gap_s": (round(p["pairCreatedAt"] / 1000 - w["created"], 1)
-                              if w.get("source") == "pump_new" or w.get("source") == "pump_active" else None) if p.get("pairCreatedAt") and w.get("created") else None,
-               "creator_launches_24h": len(creators.get(w.get("creator"), [])) if w.get("creator") else None}
+               "grad_gap_s": (round(p["pairCreatedAt"] / 1000 - created, 1)
+                              if created and p.get("pairCreatedAt") and (w.get("source") in ("pump_new", "pump_active") or (pump_coins.get(m) or {}).get("created")) else None),
+               "creator_launches_24h": len(creators.get(w.get("creator") or (pump_coins.get(m) or {}).get("creator"), [])) if (w.get("creator") or (pump_coins.get(m) or {}).get("creator")) else None}
+        if created and p.get("pairCreatedAt") and m in pump_coins:
+            pump_coins[m]["pool_created"] = p["pairCreatedAt"] / 1000
         seen.append(rec)
         if age_min > C["max_age_min"]:
             rec["fail"] = "age"; why(m, "pair older than 30 min"); continue
@@ -184,8 +203,22 @@ def main():
                 rep = get_json(f"{RUG}/v1/tokens/{m}/report", timeout=15, retries=2)
             except Exception as e:
                 why(m, f"rugcheck: unavailable"); continue
-            rep = {k: rep.get(k) for k in ("risks", "mintAuthority", "freezeAuthority", "topHolders", "markets",
-                                           "knownAccounts", "creatorBalance", "token", "graphInsidersDetected", "rugged")}
+            try:
+                import lab_filters as _lf
+                cts = _lf.slim_creator_tokens(rep.get("creatorTokens"))
+            except Exception:
+                cts = None
+            slim = {k: rep.get(k) for k in ("risks", "mintAuthority", "freezeAuthority", "topHolders", "markets",
+                                           "knownAccounts", "creatorBalance", "token", "graphInsidersDetected", "rugged",
+                                           "creator", "insiderNetworks")}
+            slim["creatorTokens"] = cts
+            if slim.get("rugged") and slim.get("creator"):
+                try:
+                    import lab_filters as _lf
+                    _lf.note_rugged(m, slim.get("creator"), "rugcheck")
+                except Exception:
+                    pass
+            rep = slim
             rcc[m] = {"ts": now, "r": rep}
         danger = [r.get("name") for r in rep.get("risks") or [] if (r.get("level") or "").lower() == "danger"]
         top10, nh = top10_ex_lp(rep)
@@ -239,6 +272,20 @@ def main():
     if len(creators) > 20000:
         creators = dict(list(creators.items())[-20000:])
     atomic_write_json(CREATORS, creators)
+    pump_coins = {m: v for m, v in pump_coins.items() if now - (v.get("seen") or v.get("created") or 0) <= 24 * 3600}
+    if len(pump_coins) > 20000:
+        pump_coins = dict(list(pump_coins.items())[-20000:])
+    atomic_write_json(PUMP_COINS, pump_coins)
+    try:
+        import lab_filters as _lf
+        # launches / graduates in the last hour from coins we actually saw (not a full-chain census)
+        launches = sum(1 for v in pump_coins.values() if v.get("created") and now - v["created"] <= 3600)
+        grads = sum(1 for v in pump_coins.values() if v.get("complete") and v.get("created") and now - v["created"] <= 3600)
+        _lf.update_regime(launches_1h=launches, graduates_1h=grads)
+        for m, v in list(pump_coins.items())[-80:]:
+            _lf.update_name_index(m, v.get("symbol"), v.get("name"), image_uri=v.get("image_uri"), t=v.get("created"))
+    except Exception:
+        pass
     atomic_write_json(OUT, {"updated_at": iso(), "signals": signals})
     atomic_write_json(os.path.join(BASE, "data", "sniper_checked.json"), {"t": time.time(), "items": seen})
     ls = sorted(l for _, l in lat)

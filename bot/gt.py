@@ -148,7 +148,7 @@ def _f(x):
         return None
 
 
-def adapt(pool, sym_by_id=None):
+def adapt(pool, sym_by_id=None, name_by_id=None):
     """GeckoTerminal pool -> common pair dict (only real fields; absent stays absent)."""
     a = pool.get("attributes") or {}
     rel = pool.get("relationships") or {}
@@ -158,6 +158,7 @@ def adapt(pool, sym_by_id=None):
     quote = qid.split("_", 1)[1] if "_" in qid else qid
     name = a.get("name") or ""
     sym = (sym_by_id or {}).get(bid) or name.split(" / ")[0].strip() or base[:6]
+    tok_name = (name_by_id or {}).get(bid) or name.split(" / ")[0].strip() or sym
     tx = a.get("transactions") or {}; vol = a.get("volume_usd") or {}; pc = a.get("price_change_percentage") or {}
     created = a.get("pool_created_at")
     try:
@@ -166,7 +167,7 @@ def adapt(pool, sym_by_id=None):
         cms = None
     return {
         "chainId": "solana", "dexId": ((rel.get("dex") or {}).get("data") or {}).get("id"),
-        "pairAddress": a.get("address"), "baseToken": {"address": base, "symbol": sym, "name": sym},
+        "pairAddress": a.get("address"), "baseToken": {"address": base, "symbol": sym, "name": tok_name},
         "quoteToken": {"address": quote},
         "priceUsd": a.get("base_token_price_usd"),
         "priceNative": a.get("base_token_price_native_currency"),  # in SOL (Solana's native currency)
@@ -174,7 +175,8 @@ def adapt(pool, sym_by_id=None):
         "liquidity": {"usd": _f(a.get("reserve_in_usd")) or 0},
         "volume": {k: _f(vol.get(k)) or 0 for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
         "txns": {k: {"buys": (tx.get(k) or {}).get("buys", 0), "sells": (tx.get(k) or {}).get("sells", 0),
-                     "buyers": (tx.get(k) or {}).get("buyers"), "sellers": (tx.get(k) or {}).get("sellers")}
+                     "buyers": (tx.get(k) or {}).get("buyers"), "sellers": (tx.get(k) or {}).get("sellers"),
+                     "unique_traders": (tx.get(k) or {}).get("unique_traders")}
                  for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
         "priceChange": {k: _f(pc.get(k)) or 0 for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
         "pairCreatedAt": cms, "fdv": _f(a.get("fdv_usd")), "marketCap": _f(a.get("market_cap_usd")),
@@ -246,11 +248,13 @@ def tokens_best_pairs(mints, max_age=60, prio=2, who="?", max_calls=3):
             if i == 0 and not out:
                 raise
             break  # keep what we already have
-        syms = {t["id"]: (t.get("attributes") or {}).get("symbol") for t in d.get("data") or []}
+        attrs = {t["id"]: (t.get("attributes") or {}) for t in d.get("data") or []}
+        syms = {i: a.get("symbol") for i, a in attrs.items()}
+        names = {i: a.get("name") for i, a in attrs.items()}
         for pool in d.get("included") or []:
             if pool.get("type") != "pool":
                 continue
-            p = adapt(pool, syms); got.append(p)
+            p = adapt(pool, syms, names); got.append(p)
             m = p["baseToken"]["address"]
             if m in need and (m not in out or p["liquidity"]["usd"] > out[m]["liquidity"]["usd"]):
                 out[m] = p
@@ -264,6 +268,40 @@ def tokens_best_pairs(mints, max_age=60, prio=2, who="?", max_calls=3):
             tp = {k: v for k, v in tp.items() if now - v["t"] < 6 * 3600}
             _wj(TOKPOOL, tp)
     return out
+
+
+
+INFO = os.path.join(DATA, "gt_token_info.json")
+
+
+def token_info(mint, prio=2, who="?", ttl=1800):
+    """GeckoTerminal /tokens/{mint}/info, fetched at most once per mint per ttl (shared file cache).
+    Priority 2 so open-position refreshes stay first. Returns attributes dict or None (never invented)."""
+    if not mint:
+        return None
+    now = time.time()
+    with _Lock():
+        c = _rj(INFO, {})
+        e = c.get(mint)
+        if e and now - e.get("t", 0) < ttl:
+            return e.get("a")
+    try:
+        d = get(f"/networks/{NET}/tokens/{mint}/info", prio=prio, who=who, ttl=ttl)
+    except (GTBudget, GTError):
+        return None
+    a = ((d or {}).get("data") or {}).get("attributes") or None
+    if a is None:
+        return None
+    with _Lock():
+        c = _rj(INFO, {})
+        c[mint] = {"t": now, "a": a}
+        c = {k: v for k, v in c.items() if now - v.get("t", 0) < 6 * 3600}
+        if len(c) > 4000:
+            oldest = sorted(c, key=lambda k: c[k].get("t", 0))[: len(c) - 4000]
+            for k in oldest:
+                c.pop(k, None)
+        _wj(INFO, c)
+    return a
 
 
 def list_pools(path, params=None, prio=2, who="?", ttl=55):

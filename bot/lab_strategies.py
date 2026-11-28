@@ -103,6 +103,8 @@ def exit_grid():
 
 def exit_check(move_pct, peak_pct, held_min, ex, liq=None, entry_liq=None):
     """Return a reason string to close, else None. move/peak are gross price moves in %."""
+    if ex.get("liq_emergency") and liq is not None and liq < ex["liq_emergency"]:
+        return f"emergency exit: liquidity ${liq:,.0f} < ${ex['liq_emergency']:,.0f}"
     if entry_liq and liq is not None and liq < 0.4 * entry_liq:
         return f"liquidity drain ({liq:,.0f} < 40% of entry {entry_liq:,.0f})"
     if move_pct <= ex["sl"]:
@@ -115,6 +117,9 @@ def exit_check(move_pct, peak_pct, held_min, ex, liq=None, entry_liq=None):
         if move_pct <= floor:
             return f"trailing stop (peak {peak_pct:+.1f}%, now {move_pct:+.1f}%)"
     if held_min >= ex["time"]:
+        band = ex.get("time_band")
+        if band is not None and abs(move_pct) > band:
+            return None
         return f"time stop {held_min:.0f}m (move {move_pct:+.1f}%)"
     return None
 

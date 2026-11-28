@@ -148,3 +148,42 @@ Input: /workspace/research/solana-memecoin-patterns.md (18 sourced findings). Ap
   buy share (GeckoTerminal buyers/sellers). Bundled-launch (31+ buyers in first 10 s) and SOL-weighted buy ratio need
   per-trade data beyond the free budget: recorded as unavailable, not guessed.
 - Result: no rule is significant after correction; best walk-forward rule (dip_reclaim) is negative on the held-out period.
+
+
+## 2026-11-29 ~07:10 AM Manila — lab v4 (avoid filters, catalog, official fees, fill delay)
+Input: `/workspace/research/why-memecoins-run.md`, locked `/workspace/research/test-rules.md`.
+Existing v3 sleeve ledgers were kept (not silently reset). New sleeves start fresh. Main portfolio history is unchanged.
+
+Avoid filters (top-10 non-pool holders >= 65%, creator with a prior rug, copycat name/ticker rank >= 2):
+applied to existing non-control sleeves except `snipe_loose` (unfiltered comparison).
+`snipe_safe_quick` is filtered. Controls stay unfiltered. Official A vs A+ measurement is
+`h2h_sniper_live` (unfiltered, as-live sniper) vs `h2h_sniper_filtered` (same + three avoids).
+`h2h_skip_fresh` is Rule B (universe cut only, not the three A+ avoids).
+
+New pre-registered sleeves (thresholds frozen, no tuning):
+- H2H-A / H2H-A+ / H2H-B: 0.322 SOL ledgers (live equity at v4 start), 12% / 0.04–0.07 SOL, max 1, live-sniper exits, halt at 25% / −0.05 SOL day / 0.20 floor.
+- C-MIG, C-DIP40, C-AGE30, C-RAND: unfiltered negative controls, 0.50 SOL ledger, fixed 0.04 SOL, published exits (E-HOLD60 / E-BRACKET / E-STD).
+- R01–R12: lab sizing and E-STD, only the cut named in the row (R11 is the one allowed combo and includes the three avoids).
+
+Fees (pump.fun docs/fees, updated 16 Nov 2026), applied to main and every sleeve:
+1.25%/side on the bonding curve and on PumpSwap below 420 SOL market cap; official stepwise
+schedule above that (1.00% from 4,420 SOL, then lower); 1.25% if market cap is unknown;
+plus 0.002 SOL/side and max(1%, AMM impact).
+
+Fills never use the decision-instant price. Default 2 s landing delay (FILL_DELAY_S), fill at the
+first later real trade or at the first later snapshot in which the pool traded. No trade within
+~60 s skips the entry; exits wait and are marked delayed (failed if liquidity is pulled or there
+are no trades in the window). PumpPortal / PumpDev were not added (user has not approved that feed).
+Each fill logs pool liquidity USD, price_age_s of the price used, fill delay, and for sells
+whether the fill was full, partial, or failed (with reason).
+
+Entry logs (R01–R12 fields): holder count, top-10 share (RugCheck official, GT fallback),
+dev holding from GeckoTerminal token info (fetched once per mint, cached 30 min, priority 2),
+RugCheck risk/insider flags, graduation/migration time from pump.fun (not PumpPortal).
+Creator past-rug is logged only when already in our rug log or a cached RugCheck report; otherwise null.
+
+The site leaderboard compares dip_reclaim_big with its tight twin and with C-DIP40.
+Buyer-velocity snapshots (GT buyers / unique_traders at m5/m15/m30) and market regime
+(launches/hour bucket) are logged from this version; they cannot be back-filled.
+No DexScreener. Promotion still requires 30 live unique-mint trades, Bonferroni over
+non-control sleeves, drop-top-trades mean > 0, and beating main. Controls are never promoted.

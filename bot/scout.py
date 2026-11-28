@@ -101,8 +101,21 @@ def rugcheck(mint, cache, budget):
         budget[0] -= 1
     # get_json backs off 2s/4s on HTTP 429 and retries
     rep = get_json(f"{RUG}/v1/tokens/{mint}/report", timeout=20, sleep=0.2)
+    try:
+        import lab_filters as _lf
+        cts = _lf.slim_creator_tokens(rep.get("creatorTokens"))
+    except Exception:
+        cts = None
     slim = {k: rep.get(k) for k in ("mintAuthority", "freezeAuthority", "risks", "topHolders",
-                                     "markets", "knownAccounts", "rugged", "graphInsidersDetected")}
+                                     "markets", "knownAccounts", "rugged", "graphInsidersDetected",
+                                     "creator", "insiderNetworks", "creatorBalance")}
+    slim["creatorTokens"] = cts
+    if rep.get("rugged") and slim.get("creator"):
+        try:
+            import lab_filters as _lf
+            _lf.note_rugged(mint, slim.get("creator"), "rugcheck")
+        except Exception:
+            pass
     with _rc_lock:
         cache[mint] = {"ts": time.time(), "report": slim}
     return slim

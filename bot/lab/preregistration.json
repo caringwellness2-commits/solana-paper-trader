@@ -1,6 +1,69 @@
 {
  "registered_at_utc": "2026-11-28T22:45:12Z",
- "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration.",
+ "version": 4,
+ "updated_at_utc": "2026-11-28T23:10:57Z",
+ "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration. v4 does NOT silently reset existing sleeve ledgers.",
+ "changelog": [
+  {
+   "version": 3,
+   "at": "2026-11-28T22:45:12Z",
+   "changes": "Initial pre-registration of 15 sleeves (research exclusions, controls, depth cap, sellability)."
+  },
+  {
+   "version": 4,
+   "at": "2026-11-28T23:10:57Z",
+   "changes": "Avoid filters (top-10 non-pool >=65%, prior-rug creator, copycat rank>=2) on existing non-control sleeves except snipe_loose (unfiltered comparison). snipe_safe_quick is filtered. Added locked test-rules.md arms: H2H-A (h2h_sniper_live, unfiltered as-live), H2H-A+ (h2h_sniper_filtered), H2H-B (h2h_skip_fresh, universe cut only), unfiltered controls C-MIG/C-DIP40/C-AGE30/C-RAND, and R01\u2013R12 with frozen thresholds (no tuning). Official pump.fun fee schedule (16 Nov 2026) on main and all sleeves. 2s fill delay; fills log liq_usd, price_age_s, and sell full/partial/failed. Existing v3 ledgers kept; new sleeves start fresh. Main portfolio not reset. PumpPortal not added."
+  }
+ ],
+ "avoid_filters": {
+  "apply_to": "existing non-control sleeves except snipe_loose; h2h_sniper_filtered; r11. Unknown data does not skip.",
+  "do_not_apply_to": [
+   "snipe_loose",
+   "h2h_sniper_live",
+   "h2h_skip_fresh",
+   "control_any",
+   "ctrl_postmig_dip",
+   "baseline_age30",
+   "c_mig",
+   "c_dip40",
+   "c_age30",
+   "c_rand",
+   "r01",
+   "r03",
+   "r04",
+   "r05",
+   "r06",
+   "r07",
+   "r08",
+   "r09",
+   "r10",
+   "r12"
+  ],
+  "top10_nonpool_pct": 65.0,
+  "prior_rug": "RugCheck creatorTokens rugged flag or our own rug log / emergency exits; else log null (no extra calls)",
+  "copycat": "normalized name or symbol, rank 1 = earliest (allowed), rank >= 2 = avoid",
+  "source": "/workspace/research/why-memecoins-run.md and locked test-rules.md"
+ },
+ "h2h": {
+  "A": "h2h_sniper_live",
+  "A_plus": "h2h_sniper_filtered",
+  "B": "h2h_skip_fresh",
+  "ledger_start_sol": 0.322,
+  "sizing": "12% of equity, floor 0.04, cap 0.07, max 1",
+  "exits": "live sniper (SL -25, 50% at +60, 25% trail after +40, time 30m if within \u00b110, emergency liq <$5k or 40% drain)",
+  "halts": "25% off start, or UTC day -0.05 SOL, or equity below 0.20 SOL"
+ },
+ "evaluation": {
+  "held_out": "All new live trades from this registration are held-out. Historical backtests keep the last 20\u201330% as held-out.",
+  "min_trades": "30 closed unique-mint trades before an edge or promotion call (partial+final on one mint = one trade). Underpowered if <10 unique-mint trades in 14 UTC days.",
+  "bonferroni": "p < 0.05/K with K = number of non-control sleeves tested for a positive edge",
+  "drop_top": "mean without best 3 if n<50, without best 10 if n>=50",
+  "sellability": "honeypot / unsellable residual scored as a failed exit at 0, not a win",
+  "depth_cap": "skip if order > 2% of reserve_in_usd",
+  "promotion": "n>=30, 95% LCB of avg P&L > 0 after official costs, avg P&L and win rate >= main, not a control, drop-top mean > 0"
+ },
+ "costs": "official pump.fun/PumpSwap fee (1.25%/side on bonding curve and PumpSwap mcap < 420 SOL; stepwise by SOL mcap, 1.00% from 4420 SOL; 1.25% if unknown); 0.002 SOL/side; slippage max(1,100*usd/liq) cap 100; position <= 2% of pool liquidity; 2s fill delay, never the decision-instant price",
+ "data": "GeckoTerminal public API + pump.fun + RugCheck (no DexScreener, no PumpPortal)",
  "sleeves": [
   {
    "name": "dip_reclaim_big",
@@ -16,7 +79,9 @@
     ]
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "dip_reclaim_big_xl",
@@ -32,7 +97,9 @@
     ]
    },
    "control": false,
-   "size": "90% x max 1"
+   "apply_avoid_filters": true,
+   "size": "90% x max 1",
+   "ledger_start": 0.5
   },
   {
    "name": "dip_reclaim_tight",
@@ -45,7 +112,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "dip_deep_bounce",
@@ -58,7 +127,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "mom15_hl",
@@ -71,7 +142,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "brk60_tight",
@@ -84,7 +157,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "brk60_strong",
@@ -100,7 +175,9 @@
     ]
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "trend_pullback",
@@ -113,7 +190,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "vol_spike",
@@ -126,7 +205,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "flow_buyers",
@@ -139,7 +220,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "snipe_loose",
@@ -155,7 +238,9 @@
     ]
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": false,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "snipe_safe_quick",
@@ -168,7 +253,9 @@
     "trail": null
    },
    "control": false,
-   "size": "30% x max 3"
+   "apply_avoid_filters": true,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "control_any",
@@ -181,7 +268,9 @@
     "trail": null
    },
    "control": true,
-   "size": "30% x max 3"
+   "apply_avoid_filters": false,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "ctrl_postmig_dip",
@@ -194,7 +283,9 @@
     "trail": null
    },
    "control": true,
-   "size": "30% x max 3"
+   "apply_avoid_filters": false,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
   },
   {
    "name": "baseline_age30",
@@ -207,15 +298,340 @@
     "trail": null
    },
    "control": true,
-   "size": "30% x max 3"
+   "apply_avoid_filters": false,
+   "size": "30% x max 3",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "h2h_sniper_live",
+   "entry": "h2h_sniper_live",
+   "kind": "h2h",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 30,
+    "trail": [
+     40,
+     0.25
+    ],
+    "liq_emergency": 5000,
+    "time_band": 10,
+    "partial_tp_frac": 0.5,
+    "style": "sniper_live"
+   },
+   "control": true,
+   "apply_avoid_filters": false,
+   "size": "12% x max 1",
+   "ledger_start": 0.322
+  },
+  {
+   "name": "h2h_sniper_filtered",
+   "entry": "h2h_sniper_filtered",
+   "kind": "h2h",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 30,
+    "trail": [
+     40,
+     0.25
+    ],
+    "liq_emergency": 5000,
+    "time_band": 10,
+    "partial_tp_frac": 0.5,
+    "style": "sniper_live"
+   },
+   "control": false,
+   "apply_avoid_filters": true,
+   "size": "12% x max 1",
+   "ledger_start": 0.322
+  },
+  {
+   "name": "h2h_skip_fresh",
+   "entry": "h2h_skip_fresh",
+   "kind": "h2h",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 30,
+    "trail": [
+     40,
+     0.25
+    ],
+    "liq_emergency": 5000,
+    "time_band": 10,
+    "partial_tp_frac": 0.5,
+    "style": "sniper_live"
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "12% x max 1",
+   "ledger_start": 0.322
+  },
+  {
+   "name": "c_mig",
+   "entry": "c_mig",
+   "kind": "catalog",
+   "exit": {
+    "tp": 100000,
+    "sl": -100,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": true,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "c_dip40",
+   "entry": "c_dip40",
+   "kind": "catalog",
+   "exit": {
+    "tp": 30,
+    "sl": -30,
+    "time": 1440,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": true,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "c_age30",
+   "entry": "c_age30",
+   "kind": "catalog",
+   "exit": {
+    "tp": 100000,
+    "sl": -100,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": true,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "c_rand",
+   "entry": "c_rand",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": true,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r01",
+   "entry": "r01",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r02",
+   "entry": "r02",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r03",
+   "entry": "r03",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r04",
+   "entry": "r04",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r05",
+   "entry": "r05",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r06",
+   "entry": "r06",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r07",
+   "entry": "r07",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r08",
+   "entry": "r08",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r09",
+   "entry": "r09",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r10",
+   "entry": "r10",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r11",
+   "entry": "r11",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": true,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
+  },
+  {
+   "name": "r12",
+   "entry": "r12",
+   "kind": "catalog",
+   "exit": {
+    "tp": 35,
+    "sl": -25,
+    "time": 60,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "control": false,
+   "apply_avoid_filters": false,
+   "size": "fixed 0.04 SOL x max 1",
+   "ledger_start": 0.5
   }
  ],
- "promotion_test": "n >= 30 live closed trades; one-sided p(mean>0) < 0.05/number_of_sleeves; mean after dropping 10 best trades > 0; mean and win rate >= main; never a control",
- "costs": "slippage max(1,100*usd/liq) cap 100; 1% fee; 0.002 SOL/side; position <= 2% of pool liquidity; exits only when the pool traded in the last 5 min",
- "data": "GeckoTerminal public API + pump.fun + RugCheck (no DexScreener)",
  "file_sha256": {
-  "lab_sleeves.json": "b6db0232445a4239f13022353cc353499823694a9493489922e5d302cd55fc8b",
-  "lab_strategies.py": "94ceb56a5434668acab72dbe8ac67ded2fa86a303569a5a214c642f244f73cb9",
-  "shadow.py": "d559178f7598b5d9af71aeab889513e5d4713e9e5ae5aa69cf881e90bb1e05fb"
+  "lab_sleeves.json": "beacf91d919e546bc9c75908737f0949e3eb37d5f0231ecf012a82c63d1b93bf",
+  "lab_strategies.py": "d7820868d9ccaae0093020342d04d5e27a1ff96ade15964671e56df63ef27f35",
+  "shadow.py": "24c817bda4fdacfe1003a08579ae7717175b3741666f781ce0ff289f225d8a54",
+  "lab_filters.py": "a4ded54cc8e86ca4ba69d5352f56564efc7212d42eae230bb6bcc176c13a2e05",
+  "lab_catalog.py": "3b401bec5a59960abea6c69cd2f677b82efc0e2bf1e967a12c5cab17b90dbe46",
+  "fill_delay.py": "0173319dfa983b18c5c5c23dcbb8cf8899149a27392a9c10b9dfa09699526632",
+  "strategy_lib.py": "676179a6c4f634d9bfa9b5d2b17206c4c0fa4b37ecc9866d3f9395324f26441b"
  }
 }
