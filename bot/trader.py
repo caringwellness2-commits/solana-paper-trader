@@ -667,8 +667,16 @@ def finish(st, msgs, save_curve):
     try:
         import feeds as _feeds
         st["feeds"] = _feeds.status_for_state()
-        st["feed_go_live_at"] = (st["feeds"] or {}).get("go_live_at")
-        st["feed_go_live_unix"] = (st["feeds"] or {}).get("go_live_unix")
+        # Keep a previously recorded go-live if this runner's feed_status is still empty.
+        if (st["feeds"] or {}).get("go_live_unix"):
+            st["feed_go_live_at"] = st["feeds"]["go_live_at"]
+            st["feed_go_live_unix"] = st["feeds"]["go_live_unix"]
+        else:
+            st["feed_go_live_at"] = st.get("feed_go_live_at")
+            st["feed_go_live_unix"] = st.get("feed_go_live_unix")
+            if st.get("feed_go_live_unix") and st.get("feeds"):
+                st["feeds"]["go_live_at"] = st.get("feed_go_live_at")
+                st["feeds"]["go_live_unix"] = st.get("feed_go_live_unix")
     except Exception:
         st.setdefault("feeds", None)
     st["heartbeat"] = {"t": t, "loop_pid": pid_of("loop.pid"), "guard_pid": pid_of("guard.pid"),

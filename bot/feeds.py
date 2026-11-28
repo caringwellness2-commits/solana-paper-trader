@@ -460,6 +460,20 @@ def _init_state():
     _accounts = _load(ACCOUNTS, {})
     sch = _load(SCHEMA, {})
     _schema_logged = set(sch.keys()) if isinstance(sch, dict) else set()
+    # Never lose a prior go-live across a job handover (feed_status starts empty on a new runner).
+    st = _status_skeleton()
+    if not st.get("go_live_unix"):
+        published = _load(os.path.join(BASE, "state.json"), {}) or {}
+        go = published.get("feed_go_live_unix") or (published.get("feeds") or {}).get("go_live_unix")
+        at = published.get("feed_go_live_at") or (published.get("feeds") or {}).get("go_live_at")
+        src = (published.get("feeds") or {}).get("go_live_source")
+        if go:
+            st["go_live_unix"] = go
+            st["go_live_at"] = at
+            st["go_live_source"] = src or st.get("go_live_source")
+            st["updated_at"] = iso()
+            _dump(STATUS, st)
+            log(f"feeds: restored go-live at {at} from published state")
 
 
 def _status_skeleton():
@@ -1008,43 +1022,33 @@ async def pumpdev_loop():
             key = _secret("PUMPDEV_API_KEY")
             log("pumpdev: connecting (keyless)" if not key else "pumpdev: connecting (API key present, not logged)")
             ws = await _connect(PUMPDEV_URL)
-            backoff = 1
+            # Do not reset backoff here: a successful TCP connect can still fail auth.
             if key:
                 await ws.send(json.dumps({"method": "auth", "key": key}))
-                # wait for auth ok before subscribe
                 ok = False
-                try:
-                    raw = await asyncio.wait_for(ws.recv(), timeout=15)
-                except asyncio.TimeoutError:
-                    raw = None
-                evs = unwrap(raw) if raw is not None else []
-                for ev in evs:
-                    note_schema("pumpdev_auth", ev)
-                    typ = (ev.get("type") or ev.get("event") or "")
-                    status = (ev.get("status") or "").lower()
-                    if str(typ).lower() == "auth" and status in ("ok", "success", "authenticated", ""):
-                        # empty status but type auth: still inspect
-                        if status in ("ok", "success", "authenticated") or ev.get("ok") is True:
-                            ok = True
-                    if str(typ).lower() == "auth" and status in ("ok", "success", "authenticated"):
-                        ok = True
-                    if ev.get("type") == "auth" and ev.get("status") == "ok":
-                        ok = True
-                if not ok:
-                    # some servers may reply connected then auth in a later frame; try one more
+                deadline = time.time() + 15
+                while time.time() < deadline and not ok:
                     try:
-                        raw = await asyncio.wait_for(ws.recv(), timeout=8)
-                        for ev in unwrap(raw):
-                            if ev.get("type") == "auth" and ev.get("status") == "ok":
-                                ok = True
+                        raw = await asyncio.wait_for(ws.recv(), timeout=max(0.2, deadline - time.time()))
                     except asyncio.TimeoutError:
-                        pass
+                        break
+                    for ev in unwrap(raw):
+                        note_schema("pumpdev_" + (tx_type(ev) or ev.get("type") or "frame"), ev)
+                        typ = str(ev.get("type") or ev.get("event") or "").lower()
+                        status = str(ev.get("status") or "").lower()
+                        # connected / connectionStatus frames arrive first and must be ignored
+                        if typ == "auth" and (status in ("ok", "success", "authenticated") or ev.get("ok") is True):
+                            ok = True
+                        elif typ == "auth" and status in ("error", "fail", "failed", "denied"):
+                            log("pumpdev: auth rejected (status only, no key logged)")
+                            raise RuntimeError("pumpdev auth rejected")
                 if not ok:
-                    log("pumpdev: auth did not return status=ok; will not subscribe on this connection")
+                    log("pumpdev: auth did not return status=ok (likely handshake frames before the ack)")
                     patch_status("pumpdev", up=False, last_error="auth failed", auth="key")
                     raise RuntimeError("pumpdev auth failed")
                 log("pumpdev: authenticated")
             await ws.send(json.dumps({"method": "subscribeNewToken"}))
+            backoff = 1
             current_trades = set()
             last_trade_sync = 0.0
             budget_logged = False
