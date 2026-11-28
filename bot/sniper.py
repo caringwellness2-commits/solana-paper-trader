@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Sniper scout: detects the newest Solana tokens as fast as free public sources allow and runs
+an automated 'research' check before the trader may buy. NEVER trades itself; writes
+sniper_signals.json (trader.py executes, sole writer of state.json). PAPER project only.
+
+Sources (all free, no account): pump.fun public frontend API (newest coins + recently traded
+coins, with created_timestamp), GeckoTerminal new_pools (pool_created_at; CDN-cached ~60 s),
+DexScreener token-profiles/latest. Detection latency = first time we saw it - its creation time;
+measured and logged (data/sniper_detections.jsonl). Polling public APIs cannot reliably reach
+< 1 s; the real figures are recorded.
+
+Research (all must pass for a buy signal): DexScreener-priced pair with liquidity >= $12k,
+>= 30 txns in 5m with >= 60% buys, 5m change -5%..+40%, at least one social/website on the
+DexScreener profile; RugCheck: no danger risk, mint+freeze revoked, top-10 ex-LP < 30%,
+creator holds < 5%, LP locked/burned >= 90% when reported, insider-graph count <= 30.
+Watches each coin for 30 min after creation; re-checks every run while it is young."""
+import json, os, sys, time, traceback, datetime
+from concurrent.futures import ThreadPoolExecutor
+from common import BASE, DEX, RUG, iso, get_json, atomic_write_json, read_json, tokens_pairs
+from strategy_lib import SLEEVES
+from scout import top10_ex_lp
+import social
+
+C = SLEEVES["sniper"]
+OUT = os.path.join(BASE, "sniper_signals.json")
+LOG = os.path.join(BASE, "logs", "sniper.log")
+WATCH = os.path.join(BASE, "data", "sniper_watch.json")
+DET = os.path.join(BASE, "data", "sniper_detections.jsonl")
+RCC = os.path.join(BASE, "logs", "sniper_rc_cache.json")
+CREATORS = os.path.join(BASE, "data", "creators.json")
+PUMP = "https://frontend-api-v3.pump.fun/coins"
+GT = "https://api.geckoterminal.com/api/v2"
+MAX_RC = 2      # RugCheck reports per run (scout uses its own budget)
+RC_TTL = 300
+
+
+def log(m):
+    with open(LOG, "a") as f:
+        f.write(f"{iso()} {m}\n")
+
+
+def fetch(url):
+    try:
+        return get_json(url, timeout=8, retries=2)
+    except Exception as e:
+        return e
+
+
+def main():
+    t0 = time.time()
+    watch = read_json(WATCH, {}) or {}
+    now = time.time()
+    creators = read_json(CREATORS, {}) or {}
+    urls = {
+        "pump_new": f"{PUMP}?offset=0&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
+        "pump_active": f"{PUMP}?offset=0&limit=50&sort=last_trade_timestamp&order=DESC&includeNsfw=false",
+    }
+    # GeckoTerminal is CDN-cached ~60 s and allows ~30 req/min: poll it every ~30 s only;
+    # DexScreener profiles every ~15 s (limit 60/min shared with scout/recorder).
+    slot = int(now // 5)
+    if slot % 6 == 0:
+        urls["gt_new"] = f"{GT}/networks/solana/new_pools?page=1"
+    if slot % 3 == 0:
+        urls["dex_profiles"] = f"{DEX}/token-profiles/latest/v1"
+    with ThreadPoolExecutor(len(urls)) as ex:
+        res = dict(zip(urls, ex.map(fetch, urls.values())))
+    det_t = time.time()
+    new_det, errs = [], []
+    for k, v in res.items():
+        if isinstance(v, Exception):
+            errs.append(f"{k}: {str(v)[:80]}")
+    for k in ("pump_new", "pump_active"):
+        v = res.get(k)
+        if isinstance(v, list):
+            for c in v:
+                m, ct = c.get("mint"), c.get("created_timestamp")
+                if not m or not ct:
+                    continue
+                if now - ct / 1000 > C["max_age_min"] * 60:
+                    continue  # recently traded but old coin: not a new pair
+                w = watch.get(m)
+                if w is None:
+                    w = watch[m] = {"symbol": c.get("symbol"), "created": ct / 1000, "detected": det_t,
+                                    "source": k}
+                    new_det.append((m, w))
+                w["mcap"] = c.get("usd_market_cap")
+                w["complete"] = c.get("complete")
+                w["metadata_uri"] = c.get("metadata_uri")
+                w["creator"] = c.get("creator")
+                if k == "pump_new" and c.get("creator"):
+                    lst = creators.setdefault(c["creator"], [])
+                    if m not in lst:
+                        lst.append(m)
+    v = res.get("gt_new")
+    if isinstance(v, dict):
+        for pool in v.get("data") or []:
+            a = pool.get("attributes") or {}
+            bid = (((pool.get("relationships") or {}).get("base_token") or {}).get("data") or {}).get("id", "")
+            if not bid.startswith("solana_") or not a.get("pool_created_at"):
+                continue
+            m = bid[7:]
+            ct = datetime.datetime.fromisoformat(a["pool_created_at"].replace("Z", "+00:00")).timestamp()
+            if m not in watch:
+                watch[m] = {"symbol": (a.get("name") or "").split(" / ")[0], "created": ct, "detected": det_t,
+                            "source": "gt_new", "reserve_usd": a.get("reserve_in_usd")}
+                new_det.append((m, watch[m]))
+    v = res.get("dex_profiles")
+    if isinstance(v, list):
+        for it in v:
+            if it.get("chainId") == "solana" and it.get("tokenAddress") and it["tokenAddress"] not in watch:
+                # creation time unknown until the pair lookup below; latency filled in then
+                watch[it["tokenAddress"]] = {"symbol": None, "created": None, "detected": det_t, "source": "dex_profiles"}
+    # latency records for new detections with known creation time
+    lat = []
+    os.makedirs(os.path.dirname(DET), exist_ok=True)
+    with open(DET, "a") as f:
+        for m, w in new_det:
+            if w.get("created") and w["source"] in ("pump_new", "gt_new"):
+                l = round(w["detected"] - w["created"], 2)
+                lat.append((w["source"], l))
+                f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l}) + "\n")
+    # prune: keep 30 min after creation (or 30 min after detection if creation unknown)
+    watch = {m: w for m, w in watch.items() if now - (w.get("created") or w["detected"]) <= C["max_age_min"] * 60}
+    # deeper check only for coins plausibly tradable: graduated / big enough / from DEX lists
+    focus = [m for m, w in watch.items()
+             if w["source"] in ("gt_new", "dex_profiles") or w.get("complete") or (w.get("mcap") or 0) >= 20000]
+    focus = sorted(focus, key=lambda m: -(watch[m].get("mcap") or 0))[:60]
+    signals, checked, passed, reasons = [], 0, 0, {}
+    pairs = {}
+    if focus:
+        try:
+            for p in tokens_pairs(focus):
+                if p.get("chainId") != "solana":
+                    continue
+                b = p["baseToken"]["address"]
+                if b in watch and ((p.get("liquidity") or {}).get("usd") or 0) > ((pairs.get(b, {}).get("liquidity") or {}).get("usd") or 0):
+                    pairs[b] = p
+        except Exception as e:
+            errs.append(f"dex pairs: {str(e)[:80]}")
+    rcc = read_json(RCC, {}) or {}
+    rcc = {k: v for k, v in rcc.items() if now - v["ts"] < RC_TTL}
+    rc_budget = MAX_RC
+    soc_budget = [3]
+
+    def why(m, msg):
+        reasons[msg.split(":")[0]] = reasons.get(msg.split(":")[0], 0) + 1
+        return msg
+
+    for m in focus:
+        p = pairs.get(m)
+        w = watch[m]
+        if not p:
+            why(m, "no priced pair yet"); continue
+        if not w.get("created") and p.get("pairCreatedAt"):
+            w["created"] = p["pairCreatedAt"] / 1000
+            l = round(w["detected"] - w["created"], 2)
+            with open(DET, "a") as f:
+                f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l}) + "\n")
+        checked += 1
+        age_min = (now - (p.get("pairCreatedAt", 0) / 1000)) / 60
+        liq = (p.get("liquidity") or {}).get("usd") or 0
+        tx = ((p.get("txns") or {}).get("m5") or {})
+        b, s = tx.get("buys", 0), tx.get("sells", 0)
+        ch = ((p.get("priceChange") or {}).get("m5")) or 0
+        info = p.get("info") or {}
+        socials = len(info.get("socials") or []) + len(info.get("websites") or [])
+        if age_min > C["max_age_min"]:
+            why(m, "pair older than 30 min"); continue
+        if liq < C["liq_min"]:
+            why(m, f"liquidity: ${liq:,.0f}"); continue
+        if b + s < C["txns_5m_min"] or b / max(1, b + s) < C["buy_ratio_min"]:
+            why(m, f"flow: {b} buys/{s} sells in 5m"); continue
+        if not (C["chg_5m_min"] <= ch <= C["chg_5m_max"]):
+            why(m, f"5m change: {ch:+.1f}%"); continue
+        if socials < 1 and not w.get("metadata_uri"):
+            why(m, "no socials/website on DexScreener"); continue
+        rep = (rcc.get(m) or {}).get("r")
+        if rep is None:
+            if rc_budget <= 0:
+                why(m, "rugcheck: deferred (budget)"); continue
+            rc_budget -= 1
+            try:
+                rep = get_json(f"{RUG}/v1/tokens/{m}/report", timeout=15, retries=2)
+            except Exception as e:
+                why(m, f"rugcheck: unavailable"); continue
+            rep = {k: rep.get(k) for k in ("risks", "mintAuthority", "freezeAuthority", "topHolders", "markets",
+                                           "knownAccounts", "creatorBalance", "token", "graphInsidersDetected", "rugged")}
+            rcc[m] = {"ts": now, "r": rep}
+        danger = [r.get("name") for r in rep.get("risks") or [] if (r.get("level") or "").lower() == "danger"]
+        top10, nh = top10_ex_lp(rep)
+        supply = ((rep.get("token") or {}).get("supply")) or 0
+        creator_pct = 100 * (rep.get("creatorBalance") or 0) / supply if supply else None
+        lp_locks = [((mk.get("lp") or {}).get("lpLockedPct")) for mk in rep.get("markets") or []]
+        lp_locks = [x for x in lp_locks if x is not None]
+        lp_locked = max(lp_locks) if lp_locks else None
+        ins = rep.get("graphInsidersDetected") or 0
+        fail = None
+        if danger or rep.get("rugged"):
+            fail = f"rugcheck danger: {', '.join(danger)[:80]}"
+        elif rep.get("mintAuthority") is not None or rep.get("freezeAuthority") is not None:
+            fail = "rugcheck: mint/freeze authority not revoked"
+        elif not nh or top10 >= C["top10_max"]:
+            fail = f"holders: top10 ex-LP {top10:.1f}%"
+        elif creator_pct is not None and creator_pct >= C["creator_max_pct"]:
+            fail = f"creator: holds {creator_pct:.1f}%"
+        elif lp_locked is not None and lp_locked < C["lp_locked_min"]:
+            fail = f"lp: only {lp_locked:.0f}% locked/burned"
+        elif ins > C["insiders_max"]:
+            fail = f"insiders: graph detected {ins}"
+        if not fail:
+            soc = social.analyze(m, p, soc_budget)
+            if soc is None:
+                fail = "social: deferred (budget)"
+            elif not soc["ok"]:
+                fail = "social: " + "; ".join(soc["reasons"])
+        if fail:
+            why(m, fail); continue
+        passed += 1
+        signals.append({
+            "mint": m, "symbol": p["baseToken"].get("symbol"), "pair_address": p["pairAddress"],
+            "signal_at": iso(), "created_at": iso(datetime.datetime.fromtimestamp(w["created"], datetime.timezone.utc)) if w.get("created") else None,
+            "detection_latency_s": round(w["detected"] - w["created"], 2) if w.get("created") else None,
+            "age_minutes": round(age_min, 1), "liquidity_usd": liq,
+            "research": (f"liq ${liq:,.0f}; 5m {b} buys/{s} sells ({b/max(1,b+s):.0%} buys), 5m {ch:+.1f}%; "
+                         f"{socials} socials; RugCheck: no danger, mint+freeze revoked, top10 ex-LP {top10:.1f}%, "
+                         f"creator {creator_pct if creator_pct is None else round(creator_pct,2)}%, "
+                         f"LP locked {lp_locked}%, insiders {ins}; social: {soc['summary']}"),
+            "social": soc,
+        })
+    atomic_write_json(RCC, rcc)
+    atomic_write_json(WATCH, watch)
+    # creators seen in the last 24 h (serial-launch signal for social.py)
+    live_m = set(watch)
+    creators = {cr: ms[-50:] for cr, ms in creators.items() if any(m in live_m for m in ms) or len(ms) >= 3}
+    if len(creators) > 20000:
+        creators = dict(list(creators.items())[-20000:])
+    atomic_write_json(CREATORS, creators)
+    atomic_write_json(OUT, {"updated_at": iso(), "signals": signals})
+    ls = sorted(l for _, l in lat)
+    med = ls[len(ls) // 2] if ls else None
+    log(f"run {time.time()-t0:.1f}s: new={len(new_det)} watch={len(watch)} focus={len(focus)} checked={checked} "
+        f"signals={passed} latency_s(min/median)={ls[0] if ls else None}/{med} by_source="
+        f"{ {src: min(l for s2, l in lat if s2 == src) for src in set(s for s, _ in lat)} } "
+        f"rejects={json.dumps(reasons)}" + (f" errors={errs}" if errs else ""))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except Exception:
+        log("sniper crashed: " + traceback.format_exc().replace("\n", " | "))
+        sys.exit(1)

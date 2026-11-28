@@ -62,7 +62,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
 <div class="card"><h2>Equity curve (SOL)</h2><svg id="chart" preserveAspectRatio="none"></svg></div>
 
 <div class="card"><h2>Open positions</h2><div class="tw"><table>
-<thead><tr><th>Token</th><th>Strategy</th><th>Opened (local)</th><th>Cost SOL</th><th>Value SOL</th><th>P&amp;L</th><th>Exit plan</th></tr></thead>
+<thead><tr><th>Token</th><th>Strategy</th><th>Opened (local)</th><th>Cost SOL</th><th>Value SOL</th><th>P&amp;L</th><th>Why bought (flow · chart · social · research)</th><th>Exit plan</th></tr></thead>
 <tbody id="open"></tbody></table></div></div>
 
 <div class="card"><h2>Recent closed trades</h2><div class="tw"><table>
@@ -128,7 +128,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     $('winrate').textContent=cl.length?(wins/cl.length*100).toFixed(0)+'% ('+wins+'/'+cl.length+')':'–';
     var real=cl.reduce(function(a,c){return a+(c.pnl_sol||0)},0);
     $('realized').innerHTML='<span class="'+cls(real)+'">'+sg(real)+' SOL</span>';
-    $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+tag(p.strategy)+'</td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="7" class="mut">No open positions</td></tr>';
+    $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+tag(p.strategy)+'</td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut" title="'+esc(p.entry_signal)+'" style="white-space:normal;min-width:260px;max-width:420px">'+esc((p.entry_signal||'').slice(0,220))+((p.entry_signal||'').length>220?'…':'')+'</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No open positions</td></tr>';
     var rc=cl.slice(-25).reverse();
     $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+tag(c.strategy)+(c.partial?' <span class="mut">partial</span>':'')+'</td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No closed trades yet</td></tr>';
     var lg=(s.log||[]).slice(-20).reverse();

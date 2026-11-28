@@ -1,0 +1,85 @@
+{
+  "updated_at": "2026-11-28T21:31:10Z",
+  "name": "flow-structure v2",
+  "adopted": false,
+  "params": {},
+  "data": {
+    "snapshots": 17795,
+    "timesteps": 158,
+    "from": "2026-11-28T13:45:44Z",
+    "to": "2026-11-28T21:30:31Z"
+  },
+  "notional_sol": 0.125,
+  "method": "walk-forward 70/30, pick by train LCB, adopt if test >= defaults",
+  "defaults_evidence": {
+    "train": {
+      "trades": 2,
+      "win_rate": 1.0,
+      "expectancy_pct": 18.61,
+      "lcb_pct": 11.79,
+      "total_pct_of_notional": 37.2,
+      "median_pct": 25.43
+    },
+    "test": {
+      "trades": 0,
+      "win_rate": null,
+      "expectancy_pct": null,
+      "lcb_pct": null,
+      "total_pct_of_notional": 0
+    }
+  },
+  "backtest_compare_full_period": {
+    "label": "BACKTEST on recorded real snapshots (not live results); social filter not replayable",
+    "v1_flow_survivor_approx": {
+      "trades": 1,
+      "win_rate": 1.0,
+      "expectancy_pct": 47.74,
+      "lcb_pct": 0.0,
+      "total_pct_of_notional": 47.7,
+      "median_pct": 47.74
+    },
+    "v2_flow_structure": {
+      "trades": 2,
+      "win_rate": 1.0,
+      "expectancy_pct": 18.61,
+      "lcb_pct": 11.79,
+      "total_pct_of_notional": 37.2,
+      "median_pct": 25.43
+    },
+    "v2_without_chart_filter": {
+      "trades": 9,
+      "win_rate": 0.333,
+      "expectancy_pct": 16.06,
+      "lcb_pct": -10.07,
+      "total_pct_of_notional": 144.6,
+      "median_pct": -2.59
+    }
+  },
+  "note": "no combo reached 30 simulated train trades yet (defaults: train 2, test 0). Using research defaults.",
+  "sleeves_review": {
+    "main": {
+      "trades": 6,
+      "win_rate": 0.167,
+      "expectancy_pct": -23.03,
+      "lcb_pct": -38.86,
+      "total_pct_of_notional": -138.2,
+      "median_pct": -5.53
+    },
+    "sniper": {
+      "trades": 10,
+      "win_rate": 0.6,
+      "expectancy_pct": 2.94,
+      "lcb_pct": -20.67,
+      "total_pct_of_notional": 29.4,
+      "median_pct": 40.59
+    },
+    "scalper": {
+      "trades": 0,
+      "win_rate": null,
+      "expectancy_pct": null,
+      "lcb_pct": null,
+      "total_pct_of_notional": 0
+    }
+  },
+  "runtime_s": 1.3
+}
