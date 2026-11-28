@@ -1,11 +1,11 @@
 """GeckoTerminal public API client shared by every bot (PAPER trading only).
 GeckoTerminal's free tier allows ~30 requests/min, so all processes share ONE budget:
-  * a cross-process sliding-window limiter (logs/gt_bucket.json, fcntl lock), default 24 calls/min,
-    with priorities: 0 = open positions (may use the whole budget), 1 = entries/fills/sniper
-    (keeps 4 spare for priority 0), 2 = discovery/recorder/charts (keeps 9 spare);
+  * a cross-process sliding-window limiter (logs/gt_bucket.json, fcntl lock), default 12 calls/min,
+    with priorities: 0 = open positions (may use the whole budget, waits for its pacing slot),
+    1 = entries/fills/sniper (keeps 3 spare), 2 = discovery/recorder/charts/social (keeps 6 spare);
   * a shared pool cache (data/gt_pools.json) so a pool fetched by one bot is reused by the others;
   * batched endpoints only: /pools/multi/{<=30 pools}, /tokens/multi/{<=30 mints}?include=top_pools;
-  * on HTTP 429 every process backs off (15 s, doubling to 120 s).
+  * calls are paced >= 4.5 s apart (a caller waits up to 10 s for its slot); on HTTP 429 every process backs off (8 s doubling to 64 s).
 If the budget is exhausted or a call fails, GTBudget/GTError is raised: callers log and skip the
 cycle. Nothing is ever invented: a pool that wasn't fetched recently is simply missing.
 Pools are returned in the bots' common pair shape (pairAddress, baseToken, priceUsd, liquidity.usd,
@@ -18,8 +18,11 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.geckoterminal.com/api/v2"
 NET = "solana"
 WSOL = "So11111111111111111111111111111111111111112"
-BUDGET = int(os.environ.get("GT_BUDGET_PER_MIN", "24"))
-RESERVE = {0: 0, 1: 4, 2: 9}
+# Measured on GitHub Actions (shared runner IPs): 24/min with bursts drew HTTP 429 on 1 in 3 calls,
+# so: 12 calls/min, at least 4.5 s apart (no bursts), short shared back-off on 429.
+BUDGET = int(os.environ.get("GT_BUDGET_PER_MIN", "12"))
+MIN_GAP = float(os.environ.get("GT_MIN_GAP_S", "4.5"))
+RESERVE = {0: 0, 1: 3, 2: 6}
 LOGS = os.path.join(BASE, "logs"); DATA = os.path.join(BASE, "data")
 BUCKET = os.path.join(LOGS, "gt_bucket.json")
 LOCK = os.path.join(LOGS, "gt.lock")
@@ -64,27 +67,37 @@ def _wj(p, o):
 
 
 def _acquire(prio, who):
-    now = time.time()
-    with _Lock():
-        b = _rj(BUCKET, {})
-        calls = [t for t in b.get("calls", []) if now - t < 60]
-        if now < b.get("backoff_until", 0):
-            raise GTBudget(f"backing off after HTTP 429 ({b['backoff_until'] - now:.0f}s left)")
-        if len(calls) >= BUDGET - RESERVE.get(prio, 9):
-            b.setdefault("refused", {}); b["refused"][str(prio)] = b["refused"].get(str(prio), 0) + 1
-            _wj(BUCKET, {**b, "calls": calls})
-            raise GTBudget(f"GeckoTerminal budget: {len(calls)}/{BUDGET} calls in the last 60 s (priority {prio})")
-        calls.append(now)
-        st = b.setdefault("by_who", {}); st[who] = st.get(who, 0) + 1
-        b["total"] = b.get("total", 0) + 1
-        _wj(BUCKET, {**b, "calls": calls})
+    """Take one call slot. Waits (up to ~10 s) for the >= MIN_GAP pacing slot; raises GTBudget if
+    the per-minute budget for this priority is used up or a 429 back-off is active."""
+    deadline = time.time() + 10
+    while True:
+        now = time.time()
+        with _Lock():
+            b = _rj(BUCKET, {})
+            calls = [t for t in b.get("calls", []) if now - t < 60]
+            if now < b.get("backoff_until", 0):
+                raise GTBudget(f"backing off after HTTP 429 ({b['backoff_until'] - now:.0f}s left)")
+            if len(calls) >= BUDGET - RESERVE.get(prio, 6):
+                b.setdefault("refused", {}); b["refused"][str(prio)] = b["refused"].get(str(prio), 0) + 1
+                _wj(BUCKET, {**b, "calls": calls})
+                raise GTBudget(f"GeckoTerminal budget: {len(calls)}/{BUDGET} calls in the last 60 s (priority {prio})")
+            wait = MIN_GAP - (now - calls[-1]) if calls else 0
+            if wait <= 0:
+                calls.append(now)
+                st = b.setdefault("by_who", {}); st[who] = st.get(who, 0) + 1
+                b["total"] = b.get("total", 0) + 1
+                _wj(BUCKET, {**b, "calls": calls})
+                return
+        if now + wait > deadline:
+            raise GTBudget(f"GeckoTerminal pacing: no call slot within 10 s (priority {prio})")
+        time.sleep(wait + 0.05 + 0.25 * prio + (os.getpid() % 7) * 0.03)  # open positions get the slot first
 
 
 def _on_429():
     with _Lock():
         b = _rj(BUCKET, {})
         k = min(3, b.get("k429", 0))
-        b["backoff_until"] = time.time() + 15 * (2 ** k)
+        b["backoff_until"] = time.time() + 8 * (2 ** k)  # 8, 16, 32, 64 s
         b["k429"] = k + 1; b["n429"] = b.get("n429", 0) + 1
         _wj(BUCKET, b)
 
@@ -190,7 +203,12 @@ def pools_multi(addrs, max_age=20, prio=1, who="?", max_calls=4):
     need = [a for a in addrs if a not in out]
     got = []
     for i in range(0, min(len(need), 30 * max_calls), 30):
-        d = get(f"/networks/{NET}/pools/multi/{','.join(need[i:i + 30])}", prio=prio, who=who) or {}
+        try:
+            d = get(f"/networks/{NET}/pools/multi/{','.join(need[i:i + 30])}", prio=prio, who=who) or {}
+        except (GTBudget, GTError):
+            if i == 0 and not out:
+                raise
+            break  # keep what we already have
         syms = {t["id"]: (t.get("attributes") or {}).get("symbol") for t in d.get("included") or [] if t.get("type") == "token"}
         for pool in d.get("data") or []:
             p = adapt(pool, syms); got.append(p); out[p["pairAddress"]] = p
@@ -215,7 +233,12 @@ def tokens_best_pairs(mints, max_age=60, prio=2, who="?", max_calls=3):
             need.append(m)
     got = []
     for i in range(0, min(len(need), 30 * max_calls), 30):
-        d = get(f"/networks/{NET}/tokens/multi/{','.join(need[i:i + 30])}", {"include": "top_pools"}, prio=prio, who=who) or {}
+        try:
+            d = get(f"/networks/{NET}/tokens/multi/{','.join(need[i:i + 30])}", {"include": "top_pools"}, prio=prio, who=who) or {}
+        except (GTBudget, GTError):
+            if i == 0 and not out:
+                raise
+            break  # keep what we already have
         syms = {t["id"]: (t.get("attributes") or {}).get("symbol") for t in d.get("data") or []}
         for pool in d.get("included") or []:
             if pool.get("type") != "pool":
@@ -273,6 +296,16 @@ def ohlcv_minute(pool, limit=60, prio=2, who="?", ttl=90):
     d = get(f"/networks/{NET}/pools/{pool}/ohlcv/minute", {"aggregate": 1, "limit": limit, "currency": "token"},
             prio=prio, who=who, ttl=ttl) or {}
     return ((d.get("data") or {}).get("attributes") or {}).get("ohlcv_list") or []
+
+
+def all_open_pools():
+    """Pools held by the main portfolio AND every shadow sleeve: fetched together so one
+    /pools/multi call refreshes all of them (cache shared by trader.py and shadow.py)."""
+    st = _rj(os.path.join(BASE, "state.json"), {}) or {}
+    lab = _rj(os.path.join(DATA, "lab_state.json"), {}) or {}
+    a = [p.get("pair_address") for p in st.get("open_positions") or []]
+    a += [p.get("pair") for sl in (lab.get("sleeves") or {}).values() for p in sl.get("positions") or []]
+    return [x for x in dict.fromkeys(a) if x]
 
 
 def budget_status():

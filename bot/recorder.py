@@ -3,7 +3,7 @@
 pair age <= 30 days) to data/snapshots-YYYYMMDD.jsonl (UTC day). Used by tuner.py for honest
 walk-forward replays. RugCheck flags are taken from the scout's cache (no extra RugCheck calls).
 Only real, live GeckoTerminal values are written (shared ~24 req/min budget, priority 2:
-up to 3 batched calls/run = 90 tokens, tracked tokens first; tokens not refreshed are skipped). Keeps 7 days of files. PAPER project only."""
+up to 2 batched calls/run = 60 tokens, tracked tokens first; tokens not refreshed are skipped). Keeps 7 days of files. PAPER project only."""
 import json, os, sys, time, glob, traceback, datetime
 from common import BASE, iso, sol_usd, price_sol_of, read_json, tokens_pairs
 
@@ -44,7 +44,7 @@ def main():
         # keep following recently recorded tokens even after they drop out of discovery lists or
         # below $10k liquidity, so replays see rugs/collapses instead of silently losing them
         mints = list(dict.fromkeys(sorted(tracked, key=lambda m: -tracked[m]) + sorted(uni, key=lambda m: -uni[m])))
-        pairs = {p["baseToken"]["address"]: p for p in tokens_pairs(mints, max_age=50, prio=2, max_calls=3)}
+        pairs = {p["baseToken"]["address"]: p for p in tokens_pairs(mints, max_age=50, prio=2, max_calls=2)}
     except Exception as e:
         log(f"SKIP: live data unavailable ({e})")
         return 0

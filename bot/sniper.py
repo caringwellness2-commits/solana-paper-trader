@@ -58,8 +58,8 @@ def main():
     }
     with ThreadPoolExecutor(len(urls)) as ex:
         res = dict(zip(urls, ex.map(fetch, urls.values())))
-    # GeckoTerminal new_pools: CDN-cached ~60 s and the budget is shared, so at most every ~30 s
-    if int(now // 5) % 6 == 0:
+    # GeckoTerminal new_pools: CDN-cached ~60 s and the budget is shared, so at most every ~60 s
+    if int(now // 5) % 12 == 0:
         try:
             res["gt_new"] = gt.list_pools("/networks/solana/new_pools", {"page": 1}, prio=1, who="sniper", ttl=25)
         except Exception as e:
@@ -121,7 +121,7 @@ def main():
     pairs = {}
     if focus:
         try:
-            for p in tokens_pairs(focus, max_age=15, prio=1, max_calls=1):
+            for p in tokens_pairs(focus, max_age=30, prio=1, max_calls=1):
                 if p.get("chainId") != "solana":
                     continue
                 b = p["baseToken"]["address"]

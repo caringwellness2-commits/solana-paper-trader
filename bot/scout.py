@@ -54,11 +54,13 @@ ROT = os.path.join(BASE, "logs", "scout_rotation.json")
 def discover_mints():
     """Fetch the next GeckoTerminal list in the rotation; return (all mints seen in 2 h, errors)."""
     errors = []
+    uni = read_json(UNIVERSE, {}) or {}
+    now = time.time()
+    if int(now // 30) % 2:  # one list call per ~60 s (shared GeckoTerminal budget)
+        return sorted(uni, key=lambda m: -uni[m]), errors
     k = (read_json(ROT, {}) or {}).get("i", 0) % len(GT_LISTS)
     atomic_write_json(ROT, {"i": k + 1})
     path, params = GT_LISTS[k]
-    uni = read_json(UNIVERSE, {}) or {}
-    now = time.time()
     try:
         for p in gt.list_pools(path, params, prio=2, who="scout", ttl=55):
             m = p["baseToken"]["address"]
@@ -74,7 +76,7 @@ def discover_mints():
 def best_pairs(mints):
     """Deepest-liquidity Solana pair per mint where the mint is the BASE token."""
     best = {}
-    for p in tokens_pairs(mints, max_age=120, prio=2, max_calls=2):
+    for p in tokens_pairs(mints, max_age=120, prio=2, max_calls=1):
         if p.get("chainId") != "solana":
             continue
         m = p["baseToken"]["address"]

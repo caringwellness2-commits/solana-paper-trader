@@ -118,13 +118,14 @@ def main():
         if (now - parse_iso(c["closed_at"])).total_seconds() < P["cooldown_min"] * 60}
     # GeckoTerminal (shared ~24 req/min budget): open positions first (priority 0, refreshed when
     # older than 20 s), then entry candidates (priority 1, reuse pools other bots fetched < 45 s ago)
-    pos_need = [p["pair_address"] for p in st["open_positions"]]
+    import gt
+    pos_need = list(dict.fromkeys([p["pair_address"] for p in st["open_positions"]] + gt.all_open_pools()))
     ent_need = [x["pair_address"] for x in snip_sigs if x["mint"] not in cool][:5] + \
                [c["pair_address"] for c in cands if c["mint"] not in cool][:25]
     live = {}
     if pos_need:
         try:
-            live.update(pairs_by_addresses(pos_need, max_age=20, prio=0))
+            live.update(pairs_by_addresses(pos_need, max_age=25, prio=0, max_calls=2))
         except Exception as e:
             flog(f"position price fetch skipped: {e}")
     if ent_need:

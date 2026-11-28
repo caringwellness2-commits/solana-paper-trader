@@ -155,7 +155,8 @@ def main():
         if cands:
             want[s["name"]] = cands[:s.get("max_open", MAX_OPEN) - len(sl["positions"])]
     # 2) live GeckoTerminal prices: open positions first (priority 0), then entry candidates (priority 1)
-    pos_addrs = list({p["pair"] for sl in lab["sleeves"].values() for p in sl["positions"]})
+    import gt
+    pos_addrs = list(dict.fromkeys([p["pair"] for sl in lab["sleeves"].values() for p in sl["positions"]] + gt.all_open_pools()))
     cand_addrs = list({c[1] for cs in want.values() for c in cs} - set(pos_addrs))
     live, raw = {}, {}
     solusd = None
@@ -163,7 +164,7 @@ def main():
         try:
             solusd = sol_usd()
             if pos_addrs:
-                raw.update(pairs_by_addresses(pos_addrs, max_age=20, prio=0))
+                raw.update(pairs_by_addresses(pos_addrs, max_age=25, prio=0, max_calls=2))
         except Exception as e:
             log(f"SKIP cycle: live prices unavailable ({str(e)[:120]})")
             return 0
@@ -255,7 +256,7 @@ def main():
         lab["backtest"] = {"label": bt["label"], "generated_utc": bt["generated_utc"], "cost_model": bt["cost_model"],
                            "series": {ds: d["series"] for ds, d in bt["datasets"].items()}, "rows": rows}
     lab["sizing"] = f"Default {int(SIZE_FRAC*100)}% of sleeve equity per trade, max {MAX_OPEN} open, min {MIN_POS} SOL (exceptions shown per sleeve)"
-    lab["data_source"] = "GeckoTerminal (shared ~24 req/min budget; open positions refreshed every ~20 s, data may lag up to ~60 s from GeckoTerminal's cache)"
+    lab["data_source"] = "GeckoTerminal (shared 12 req/min budget, calls >= 4.5 s apart; all open positions refreshed together every ~25-30 s; GeckoTerminal's own cache can add up to ~60 s)"
     try:
         import gt
         lab["gt_budget"] = gt.budget_status()
