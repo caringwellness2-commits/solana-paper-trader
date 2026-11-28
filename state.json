@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T20:33:38Z",
+  "updated_at": "2026-11-28T20:58:24Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.343479,
-  "equity": 0.371481,
+  "equity": 0.367459,
   "open_positions": [
     {
       "symbol": "CEO",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T19:58:36Z",
       "strategy": "sniper",
       "cost_sol": 0.017687,
-      "value_sol": 0.028002,
-      "pnl_pct": 58.32,
+      "value_sol": 0.02398,
+      "pnl_pct": 35.58,
       "qty": 11303.877944808992,
       "entry_price_sol": 1.447e-06,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": true,
       "peak_value_sol": 0.030129,
       "peak_pnl_pct": 70.34,
-      "move_pct": 87.15,
+      "move_pct": 62.06,
       "peak_move_pct": 100.41,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 2.708e-06,
-      "last_liquidity_usd": 75556.43
+      "last_price_sol": 2.345e-06,
+      "last_liquidity_usd": 70228.82
     }
   ],
   "closed_trades": [
@@ -4167,6 +4167,26 @@
     {
       "t": "2026-11-28T20:33:38Z",
       "equity": 0.371481
+    },
+    {
+      "t": "2026-11-28T20:57:44Z",
+      "equity": 0.367492
+    },
+    {
+      "t": "2026-11-28T20:57:54Z",
+      "equity": 0.367492
+    },
+    {
+      "t": "2026-11-28T20:58:04Z",
+      "equity": 0.367492
+    },
+    {
+      "t": "2026-11-28T20:58:14Z",
+      "equity": 0.367492
+    },
+    {
+      "t": "2026-11-28T20:58:24Z",
+      "equity": 0.367459
     }
   ],
   "log": [
@@ -4351,12 +4371,12 @@
       "msg": "PARTIAL SELL [sniper] CEO: sniper partial take-profit: price +69.1% >= +60.0%. Proceeds 0.0251 SOL vs cost 0.0177 (P&L +0.0074 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T20:33:38Z",
-      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (MoonBoy flow weak; FIONA flow weak)."
+      "t": "2026-11-28T20:58:24Z",
+      "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (FIONA flow weak)."
     },
     {
-      "t": "2026-11-28T20:33:38Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. nelson: 5m volume pace 1.44x of 1h avg (<1.5); Artcoin: 5m volume pace 0.35x of 1h avg (<1.5); STEADY: 5m volume pace 0.70x of 1h avg (<1.5)). Holding 1 position(s): CEO +58.3%. Equity 0.3715 SOL, cash 0.3435 SOL."
+      "t": "2026-11-28T20:58:24Z",
+      "msg": "No new entry: candidates.json is stale (25 min old). Holding 1 position(s): CEO +35.6%. Equity 0.3675 SOL, cash 0.3435 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4364,7 +4384,7 @@
   "strategy": {
     "name": "flow-survivor v1",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T19:58:27Z",
+    "tuned_at": "2026-11-28T20:57:44Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.5x, buys >= 58%, 5m +1..+15% | exit: SL -15%, sell 50% at +35%, trail 15% after +25%, time 45m",
     "params": {
       "age_min_minutes": 120,
@@ -4395,7 +4415,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T20:33:38Z",
+    "t": "2026-11-28T20:58:24Z",
     "loop_pid": 108048,
     "guard_pid": 54265,
     "candidates": 8
@@ -4431,7 +4451,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.074296,
+    "cap_sol": 0.073492,
     "exposure_sol": 0.017687
   },
   "sleeve_warnings": {
