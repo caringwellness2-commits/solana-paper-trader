@@ -1,0 +1,221 @@
+{
+ "registered_at_utc": "2026-11-28T22:45:12Z",
+ "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration.",
+ "sleeves": [
+  {
+   "name": "dip_reclaim_big",
+   "entry": "dip_reclaim",
+   "kind": "series",
+   "exit": {
+    "tp": 100,
+    "sl": -40,
+    "time": 90,
+    "trail": [
+     15,
+     0.35
+    ]
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "dip_reclaim_big_xl",
+   "entry": "dip_reclaim",
+   "kind": "series",
+   "exit": {
+    "tp": 100,
+    "sl": -40,
+    "time": 90,
+    "trail": [
+     15,
+     0.35
+    ]
+   },
+   "control": false,
+   "size": "90% x max 1"
+  },
+  {
+   "name": "dip_reclaim_tight",
+   "entry": "dip_reclaim",
+   "kind": "series",
+   "exit": {
+    "tp": 8,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "dip_deep_bounce",
+   "entry": "dip_deep_bounce",
+   "kind": "series",
+   "exit": {
+    "tp": 100,
+    "sl": -15,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "mom15_hl",
+   "entry": "mom15_hl",
+   "kind": "series",
+   "exit": {
+    "tp": 100,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "brk60_tight",
+   "entry": "brk60_strong",
+   "kind": "series",
+   "exit": {
+    "tp": 8,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "brk60_strong",
+   "entry": "brk60_strong",
+   "kind": "series",
+   "exit": {
+    "tp": 100,
+    "sl": -40,
+    "time": 90,
+    "trail": [
+     15,
+     0.35
+    ]
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "trend_pullback",
+   "entry": "trend_pullback",
+   "kind": "series",
+   "exit": {
+    "tp": 35,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "vol_spike",
+   "entry": "vol_spike",
+   "kind": "series",
+   "exit": {
+    "tp": 35,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "flow_buyers",
+   "entry": "flow_buyers",
+   "kind": "series",
+   "exit": {
+    "tp": 35,
+    "sl": -15,
+    "time": 10,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "snipe_loose",
+   "entry": "snipe_loose",
+   "kind": "sniper",
+   "exit": {
+    "tp": 40,
+    "sl": -25,
+    "time": 30,
+    "trail": [
+     15,
+     0.35
+    ]
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "snipe_safe_quick",
+   "entry": "snipe_safe_quick",
+   "kind": "sniper",
+   "exit": {
+    "tp": 25,
+    "sl": -20,
+    "time": 15,
+    "trail": null
+   },
+   "control": false,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "control_any",
+   "entry": "control_any",
+   "kind": "series",
+   "exit": {
+    "tp": 60,
+    "sl": -40,
+    "time": 90,
+    "trail": null
+   },
+   "control": true,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "ctrl_postmig_dip",
+   "entry": "ctrl_postmig_dip",
+   "kind": "series",
+   "exit": {
+    "tp": 30,
+    "sl": -30,
+    "time": 90,
+    "trail": null
+   },
+   "control": true,
+   "size": "30% x max 3"
+  },
+  {
+   "name": "baseline_age30",
+   "entry": "baseline_age30",
+   "kind": "baseline",
+   "exit": {
+    "tp": 100000,
+    "sl": -100,
+    "time": 60,
+    "trail": null
+   },
+   "control": true,
+   "size": "30% x max 3"
+  }
+ ],
+ "promotion_test": "n >= 30 live closed trades; one-sided p(mean>0) < 0.05/number_of_sleeves; mean after dropping 10 best trades > 0; mean and win rate >= main; never a control",
+ "costs": "slippage max(1,100*usd/liq) cap 100; 1% fee; 0.002 SOL/side; position <= 2% of pool liquidity; exits only when the pool traded in the last 5 min",
+ "data": "GeckoTerminal public API + pump.fun + RugCheck (no DexScreener)",
+ "file_sha256": {
+  "lab_sleeves.json": "b6db0232445a4239f13022353cc353499823694a9493489922e5d302cd55fc8b",
+  "lab_strategies.py": "94ceb56a5434668acab72dbe8ac67ded2fa86a303569a5a214c642f244f73cb9",
+  "shadow.py": "d559178f7598b5d9af71aeab889513e5d4713e9e5ae5aa69cf881e90bb1e05fb"
+ }
+}

@@ -158,7 +158,12 @@ def main():
         socials = len(w.get("links") or {})  # pump.fun metadata links (GeckoTerminal has no socials in pool data)
         rec = {"mint": m, "symbol": p["baseToken"].get("symbol"), "pair": p["pairAddress"], "age": round(age_min, 2),
                "liq": liq, "buys": b, "sells": s, "chg5": ch, "socials": socials, "meta": bool(w.get("metadata_uri")),
-               "latency": round(w["detected"] - w["created"], 2) if w.get("created") else None, "fail": None}
+               "latency": round(w["detected"] - w["created"], 2) if w.get("created") else None, "fail": None,
+               "buyers": tx.get("buyers"), "sellers": tx.get("sellers"),
+               # created->pool gap: pump.fun coin creation vs. GeckoTerminal pool creation (instant "bought-whole" graduates)
+               "grad_gap_s": (round(p["pairCreatedAt"] / 1000 - w["created"], 1)
+                              if w.get("source") == "pump_new" or w.get("source") == "pump_active" else None) if p.get("pairCreatedAt") and w.get("created") else None,
+               "creator_launches_24h": len(creators.get(w.get("creator"), [])) if w.get("creator") else None}
         seen.append(rec)
         if age_min > C["max_age_min"]:
             rec["fail"] = "age"; why(m, "pair older than 30 min"); continue

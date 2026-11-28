@@ -173,7 +173,8 @@ def adapt(pool, sym_by_id=None):
         "quoteUsd": _f(a.get("quote_token_price_usd")),
         "liquidity": {"usd": _f(a.get("reserve_in_usd")) or 0},
         "volume": {k: _f(vol.get(k)) or 0 for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
-        "txns": {k: {"buys": (tx.get(k) or {}).get("buys", 0), "sells": (tx.get(k) or {}).get("sells", 0)}
+        "txns": {k: {"buys": (tx.get(k) or {}).get("buys", 0), "sells": (tx.get(k) or {}).get("sells", 0),
+                     "buyers": (tx.get(k) or {}).get("buyers"), "sellers": (tx.get(k) or {}).get("sellers")}
                  for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
         "priceChange": {k: _f(pc.get(k)) or 0 for k in ("m5", "m15", "m30", "h1", "h6", "h24")},
         "pairCreatedAt": cms, "fdv": _f(a.get("fdv_usd")), "marketCap": _f(a.get("market_cap_usd")),

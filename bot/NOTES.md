@@ -133,3 +133,18 @@ Strategy lab (lab_strategies.py, lab/backtest.py, lab/fetch_history.py, shadow.p
 - Promotion rule: >= 30 live closed trades, 95% lower bound of avg P&L > 0 after costs, avg P&L and win rate
   >= main's. Flagged "promotable" on the site; promotion into the main portfolio is a manual code change.
 - Re-run backtest: cd /workspace/paper-trader && python3 lab/fetch_history.py && python3 lab/backtest.py
+
+## 2026-11-29 ~06:50 AM Manila — research-driven validation (lab v3)
+Input: /workspace/research/solana-memecoin-patterns.md (18 sourced findings). Applied:
+- Pre-registration: lab/preregistration.json (sleeves, exits, promotion test, file hashes) written before live trades.
+- Backtest: held-out last 20% of signals never used for any choice; Bonferroni threshold 0.05/#rules on held-out
+  p-values; mean without the 10 best trades; entries fill 1 bar (~60 s) after the signal; exits only in minutes with
+  trades (sellability); positions skipped if > 2% of pool liquidity (fills capped by depth); take-profits capped at TP.
+- Controls: ctrl_postmig_dip (published -15.7%/trade; our replication -9.8% held-out), baseline_age30 (buy every pool at
+  30 min, hold 1 h; own real-time snapshots -65..-71%/trade), control_any (random token). Controls are never promoted.
+- Survivor bias: OHLCV pools from trending/top-volume lists survived by construction; OHLCV_REC (pools our recorder picked)
+  and SNAP (real-time snapshots) are the honest datasets.
+- Sniper sleeves exclude instant graduations (< 5 s coin->pool), serial deployers (>= 3 launches/24 h) and use distinct-wallet
+  buy share (GeckoTerminal buyers/sellers). Bundled-launch (31+ buyers in first 10 s) and SOL-weighted buy ratio need
+  per-trade data beyond the free budget: recorded as unavailable, not guessed.
+- Result: no rule is significant after correction; best walk-forward rule (dip_reclaim) is negative on the held-out period.

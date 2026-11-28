@@ -72,7 +72,17 @@ ENTRIES = {
                     lambda f: _liq_ok(f) and f["bs"] is not None and f["bs"] >= 0.60 and (f["tx5"] or 0) >= 50 and _between(f["r5"], 0, 0.15)),
     "control_any": ("CONTROL: enter any liquid token every 30 min regardless of signal (shows the cost drag)",
                     None),  # handled by the engines (every 30th bar)
+    # research controls (/workspace/research/solana-memecoin-patterns.md #4, #16): pre-registered, NOT tuned
+    "ctrl_postmig_dip": ("NEGATIVE CONTROL (published -15.7%/trade): pool <= 24 h old, >= 40% below its 60-min high; +30%/-30% bracket",
+                         lambda f: f["age"] is not None and f["age"] <= 1440 and f["dd60"] <= -0.40),
+    "baseline_age30": ("BASELINE: buy every pool at 30 minutes old, hold 60 minutes (calibration)", None),  # engines
 }
+
+# Research-driven controls use fixed, pre-registered exits (no tuning, so they stay honest controls)
+PREREG_EXIT = {"ctrl_postmig_dip": {"tp": 30, "sl": -30, "time": 90, "trail": None},
+               "baseline_age30": {"tp": 100000, "sl": -100, "time": 60, "trail": None}}
+DEPTH_CAP = 0.02   # never trade more than 2% of pool liquidity (fills capped by pool depth)
+ENTRY_DELAY_BARS = 1  # backtest fills one bar (~60 s) after the signal (latency)
 
 # Exit grid swept by the backtester. tp/sl in %, time in minutes, trail = (activate %, give-back fraction)
 TP = [8, 12, 20, 35, 60, 100]

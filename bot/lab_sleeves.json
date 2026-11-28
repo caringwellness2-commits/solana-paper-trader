@@ -13,7 +13,7 @@
    ]
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST (best): walk-forward 48% win, avg +6.2%, n=81; 95% low -2.1% (not proven)"
+  "backtest": "BACKTEST held-out (last 20%, untouched): 32% win, avg -6.2%, n=22; drop-top-10 avg -31.9%. Walk-forward looked positive (+7.6%) but did not hold. Research #4: post-migration dip buying loses."
  },
  {
   "name": "dip_reclaim_big_xl",
@@ -29,7 +29,7 @@
    ]
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST at 0.45 SOL: walk-forward 53% win, avg +8.0%, n=81; 95% low -0.3% (bigger size = smaller fixed-cost share)",
+  "backtest": "same rule at 0.45 SOL: held-out 32% win, avg -4.5%, n=22 (not significant)",
   "size_frac": 0.9,
   "max_open": 1
  },
@@ -44,7 +44,7 @@
    "trail": null
   },
   "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes",
-  "backtest": "BACKTEST high-win-rate trap: test 88% win (n=33) but avg win +1.0% vs avg loss -24.7% -> avg -2.1%"
+  "backtest": "BACKTEST high-win-rate trap: 88% win on the test split but avg win ~+1% vs avg loss ~-25% -> negative average"
  },
  {
   "name": "dip_deep_bounce",
@@ -57,7 +57,7 @@
    "trail": null
   },
   "desc": "mean reversion: -35% in 30m then a +2% green minute",
-  "backtest": "BACKTEST: walk-forward 46% win, avg -3.7%, n=24 (tiny sample)"
+  "backtest": "BACKTEST held-out: 57% win, avg +4.1%, n=7 (far too few to mean anything)"
  },
  {
   "name": "mom15_hl",
@@ -70,7 +70,7 @@
    "trail": null
   },
   "desc": "momentum: +15% in 15m, +3% in 5m, higher lows",
-  "backtest": "BACKTEST: walk-forward 37% win, avg +0.3%, n=190; 95% low -5.7%"
+  "backtest": "BACKTEST held-out: 35% win, avg -2.6%, n=51"
  },
  {
   "name": "brk60_tight",
@@ -83,7 +83,7 @@
    "trail": null
   },
   "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST high-win-rate trap: test 67% win (n=85) but avg -7.1% (wins +1.0%, losses -23.8%)"
+  "backtest": "BACKTEST high-win-rate trap: 67% win but avg -7.1% (wins +1%, losses -24%)"
  },
  {
   "name": "brk60_strong",
@@ -99,7 +99,7 @@
    ]
   },
   "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume",
-  "backtest": "BACKTEST: walk-forward 33% win, avg -4.6%, n=211"
+  "backtest": "BACKTEST held-out: 28% win, avg -8.6%, n=57"
  },
  {
   "name": "trend_pullback",
@@ -112,7 +112,7 @@
    "trail": null
   },
   "desc": "uptrend pullback: +30% in 60m, 8-20% off the high, above VWAP",
-  "backtest": "BACKTEST: walk-forward 18% win, avg -2.5%, n=88"
+  "backtest": "BACKTEST held-out: 25% win, avg -8.0%, n=24"
  },
  {
   "name": "vol_spike",
@@ -125,7 +125,7 @@
    "trail": null
   },
   "desc": "volume spike scalp: 3x volume, green minute, 0..+10% in 5m",
-  "backtest": "BACKTEST: walk-forward 9% win, avg -6.2%, n=2097"
+  "backtest": "BACKTEST held-out: 10% win, avg -6.1%, n=559"
  },
  {
   "name": "flow_buyers",
@@ -138,7 +138,7 @@
    "trail": null
   },
   "desc": "order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
-  "backtest": "BACKTEST (own snapshots only): walk-forward 10% win, avg -7.5%, n=51"
+  "backtest": "BACKTEST (own snapshots) held-out: 0% win, avg -7.1%, n=14"
  },
  {
   "name": "snipe_loose",
@@ -153,7 +153,7 @@
     0.35
    ]
   },
-  "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable)",
+  "desc": "new pairs <= 30 min: >= 55% buys, >= 20 txns/5m, liq >= $8k, 5m -10..+60%; no RugCheck/social gate (live-only, not backtestable); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
   "backtest": null
  },
  {
@@ -166,7 +166,7 @@
    "time": 15,
    "trail": null
   },
-  "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only)",
+  "desc": "new pairs <= 30 min passing the sniper's RugCheck safety (no social gate), quick exits (live-only); excludes instant graduations (<5 s) and serial deployers; buy share = distinct buyers / distinct traders",
   "backtest": null
  },
  {
@@ -180,6 +180,35 @@
    "trail": null
   },
   "desc": "CONTROL: a random liquid token every 30 min, same costs (measures pure cost drag)",
-  "backtest": "BACKTEST control: walk-forward 11% win, avg -6.2%, n=5992"
+  "backtest": "CONTROL. BACKTEST held-out: 14% win, avg -5.5%, n=1595 (pure cost drag)",
+  "control": true
+ },
+ {
+  "name": "ctrl_postmig_dip",
+  "entry": "ctrl_postmig_dip",
+  "kind": "series",
+  "control": true,
+  "exit": {
+   "tp": 30,
+   "sl": -30,
+   "time": 90,
+   "trail": null
+  },
+  "desc": "NEGATIVE CONTROL from research #4 (published -15.7%/trade): pool <= 24 h old, >= 40% below its 60-min high; fixed +30%/-30% bracket",
+  "backtest": "BACKTEST held-out: 31% win, avg -9.8%, n=71 (own-picked pools: -11.7%, n=55) - replicates the published loss"
+ },
+ {
+  "name": "baseline_age30",
+  "entry": "baseline_age30",
+  "kind": "baseline",
+  "control": true,
+  "exit": {
+   "tp": 100000,
+   "sl": -100,
+   "time": 60,
+   "trail": null
+  },
+  "desc": "BASELINE: buy every pool when it is 30 minutes old (liq >= $10k), hold 60 minutes",
+  "backtest": "BACKTEST: own real-time snapshots (no survivor bias) avg -71% held-out (n=10), -65% walk-forward (n=29); candle data for pools picked later looks positive only because those pools survived"
  }
 ]

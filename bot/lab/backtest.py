@@ -95,7 +95,13 @@ def events_for(series, rule_name):
     for si, s in enumerate(series):
         c, v = s["c"], s["v"]
         last = -10 ** 9
-        for i in range(L.MIN_BARS - 1, len(c) - 1):
+        if rule_name == "baseline_age30":
+            ag = s["age"]
+            for i in range(0, len(c) - 2):
+                if ag[i] is not None and 30 <= ag[i] < 31 and (s["liq"][i] or 0) >= 10000:
+                    ev.append((si, i)); break
+            continue
+        for i in range(L.MIN_BARS - 1, len(c) - 2):
             if i - last < COOLDOWN or not s["obs"][i]:
                 continue
             if rule_name == "control_any":
@@ -118,22 +124,25 @@ def precompute(series):
 
 def paths(series, ev):
     E = len(ev)
-    M = np.full((E, H + 1), np.nan); LQ = np.full((E, H + 1), np.nan)
+    M = np.full((E, H + 1), np.nan); LQ = np.full((E, H + 1), np.nan); V = np.zeros((E, H + 1))
     T = np.zeros(E); L0 = np.zeros(E)
-    for e, (si, i) in enumerate(ev):
-        s = series[si]; c = s["c"]; p0 = c[i]
+    for e, (si, i0) in enumerate(ev):
+        s = series[si]; c = s["c"]
+        i = i0 + L.ENTRY_DELAY_BARS  # fill one bar after the signal (latency), at that bar's close
+        p0 = c[i]
         j1 = min(len(c), i + H + 1)
         seg = np.array(c[i:j1], dtype=float)
         M[e, :len(seg)] = (seg / p0 - 1) * 100
         lq = [x if x is not None else np.nan for x in s["liq"][i:j1]]
         LQ[e, :len(lq)] = lq
+        vv = s["v"][i:j1]; V[e, :len(vv)] = vv
         T[e] = (s["t0"] + i) * 60
         L0[e] = s["liq"][i] or np.nan
     # carry the last known value forward (series ended = close at last price)
     for A in (M, LQ):
         for k in range(1, H + 1):
             m = np.isnan(A[:, k]); A[m, k] = A[m, k - 1]
-    return M, LQ, T, L0
+    return M, LQ, T, L0, V
 
 
 def slip(usd, liq):
@@ -150,7 +159,7 @@ def pnl_pct(move, liq0, liq1, solusd):
     return (proceeds - S) / S * 100
 
 
-def simulate(M, LQ, L0, ex, solusd, use_liq):
+def simulate(M, LQ, L0, ex, solusd, use_liq, V=None):
     E = M.shape[0]
     tm = ex["time"]
     W = M[:, 1:tm + 1]
@@ -163,12 +172,29 @@ def simulate(M, LQ, L0, ex, solusd, use_liq):
         hit |= LQ[:, 1:tm + 1] < 0.4 * L0[:, None]
     any_ = hit.any(axis=1)
     k = np.where(any_, hit.argmax(axis=1), tm - 1)
+    if V is not None:  # sellability: you can only sell in a minute where the pool actually traded
+        for e in range(E):
+            j = k[e]
+            while j < H - 1 and V[e, j + 1] <= 0:
+                j += 1
+            if j != k[e]:
+                k[e] = j
+        W = M[:, 1:]
     mv = W[np.arange(E), k]
     # conservative: a take-profit fills AT the TP level even if the bar closed higher (1-minute
     # spikes in thin pools are often not sellable); stops fill at the (worse) bar close
     mv = np.where(mv >= ex["tp"], ex["tp"], mv)
     lq1 = LQ[np.arange(E), k + 1]
     return pnl_pct(mv, L0, lq1, solusd), k + 1
+
+
+def pval_mean_gt0(x):
+    """One-sided t-test p-value for mean > 0 (normal approx)."""
+    x = np.asarray(x, dtype=float)
+    if len(x) < 3 or np.std(x, ddof=1) == 0:
+        return None
+    t = x.mean() / (np.std(x, ddof=1) / math.sqrt(len(x)))
+    return round(0.5 * math.erfc(t / math.sqrt(2)), 4)
 
 
 def stats(x, frac=0.3):
@@ -184,7 +210,9 @@ def stats(x, frac=0.3):
             "avg_loss_pct": round(float(x[x <= 0].mean()), 2) if (x <= 0).any() else None,
             "total_ledger_pct": round(float(eq[-1] * 100), 1),
             "max_dd_ledger_pct": round(float((peak - eq).max() * 100), 1),
-            "lcb95_mean_pct": round(float(x.mean() - 1.96 * sd / math.sqrt(n)), 2) if sd else None}
+            "lcb95_mean_pct": round(float(x.mean() - 1.96 * sd / math.sqrt(n)), 2) if sd else None,
+            "mean_ex_top10_pct": round(float(np.sort(x)[:-10].mean()), 2) if n > 12 else None,
+            "p_mean_gt0": pval_mean_gt0(x)}
 
 
 def score(x):  # selection score on TRAIN: lower confidence bound of the mean (penalises small samples)
@@ -194,39 +222,56 @@ def score(x):  # selection score on TRAIN: lower confidence bound of the mean (p
 
 
 def run_dataset(name, series, solusd, use_liq, rules):
+    """Pre-registered rules. Time order: DEV = first 80% of signals, HELD-OUT = last 20% (never used
+    for any choice). Inside DEV: exit chosen on the first 70%, checked on the last 30%, plus a
+    3-fold walk-forward. Controls use fixed pre-registered exits. Held-out p-values are compared
+    to a Bonferroni threshold 0.05 / (number of rules)."""
     t0 = time.time()
     precompute(series)
     grid = list(L.exit_grid())
     res = {}
     for rn in rules:
         ev = events_for(series, rn)
+        # depth cap: skip signals where our position would exceed 2% of pool liquidity
+        ev = [(si, i) for si, i in ev if (series[si]["liq"][i] or 0) * L.DEPTH_CAP >= S * (solusd or 0)]
         if len(ev) < 20:
             res[rn] = {"events": len(ev), "note": "too few signals to test"}
             continue
-        M, LQ, T, L0 = paths(series, ev)
-        order = np.argsort(T); M, LQ, T, L0 = M[order], LQ[order], T[order], L0[order]
-        n = len(T); cut = int(n * 0.7)
-        sims = [simulate(M, LQ, L0, ex, solusd, use_liq)[0] for ex in grid]
-        # 70/30
-        best = max(range(len(grid)), key=lambda g: score(sims[g][:cut]))
-        hiwin = max(range(len(grid)), key=lambda g: (np.mean(sims[g][:cut] > 0), np.mean(sims[g][:cut])))
-        # walk-forward 4 folds: pick on folds < k, test on fold k
-        folds = np.array_split(np.arange(n), 4)
-        oos = []; picks = []
+        M, LQ, T, L0, V = paths(series, ev)
+        order = np.argsort(T); M, LQ, T, L0, V = M[order], LQ[order], T[order], L0[order], V[order]
+        n = len(T); dev_n = int(n * 0.8); cut = int(dev_n * 0.7)
+        if rn in L.PREREG_EXIT:
+            g_ex = [L.PREREG_EXIT[rn]]
+        else:
+            g_ex = grid
+        sims = [simulate(M, LQ, L0, ex, solusd, use_liq, V)[0] for ex in g_ex]
+        best = max(range(len(g_ex)), key=lambda g: score(sims[g][:cut]))
+        hiwin = max(range(len(g_ex)), key=lambda g: (np.mean(sims[g][:cut] > 0), np.mean(sims[g][:cut])))
+        folds = np.array_split(np.arange(dev_n), 4)
+        oos, picks = [], []
         for k in range(1, 4):
             tr = np.concatenate(folds[:k]); te = folds[k]
-            g = max(range(len(grid)), key=lambda gg: score(sims[gg][tr]))
-            oos.extend(sims[g][te].tolist()); picks.append(L.exit_label(grid[g]))
+            g = max(range(len(g_ex)), key=lambda gg: score(sims[gg][tr]))
+            oos.extend(sims[g][te].tolist()); picks.append(L.exit_label(g_ex[g]))
+        final = max(range(len(g_ex)), key=lambda g: score(sims[g][:dev_n]))  # chosen on all DEV only
         res[rn] = {
-            "events": n, "pools": len(set(si for si, _ in ev)),
-            "period_utc": [datetime.datetime.utcfromtimestamp(T[0]).strftime("%Y-%m-%dT%H:%MZ"),
-                           datetime.datetime.utcfromtimestamp(T[-1]).strftime("%Y-%m-%dT%H:%MZ")],
-            "best_exit": grid[best], "best_exit_label": L.exit_label(grid[best]),
-            "train": stats(sims[best][:cut]), "test": stats(sims[best][cut:]),
+            "events": n, "pools": len(set(si for si, _ in ev)), "preregistered_exit": rn in L.PREREG_EXIT,
+            "period_utc": [datetime.datetime.fromtimestamp(T[0], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+                           datetime.datetime.fromtimestamp(T[-1], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")],
+            "heldout_from_utc": datetime.datetime.fromtimestamp(T[dev_n], datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+            "best_exit": g_ex[best], "best_exit_label": L.exit_label(g_ex[best]),
+            "train": stats(sims[best][:cut]), "test": stats(sims[best][cut:dev_n]),
             "walk_forward_oos": stats(oos), "wf_exit_picks": picks,
-            "high_winrate_exit": L.exit_label(grid[hiwin]),
-            "high_winrate_train": stats(sims[hiwin][:cut]), "high_winrate_test": stats(sims[hiwin][cut:]),
+            "final_exit_label": L.exit_label(g_ex[final]), "heldout": stats(sims[final][dev_n:]),
+            "high_winrate_exit": L.exit_label(g_ex[hiwin]),
+            "high_winrate_train": stats(sims[hiwin][:cut]), "high_winrate_test": stats(sims[hiwin][cut:dev_n]),
         }
+    m = sum(1 for r in res.values() if "heldout" in r)
+    for r in res.values():
+        if "heldout" in r:
+            p = r["heldout"].get("p_mean_gt0")
+            r["bonferroni_threshold"] = round(0.05 / max(1, m), 4)
+            r["significant_after_correction"] = bool(p is not None and p < 0.05 / max(1, m))
     print(f"{name}: {len(series)} series, {time.time()-t0:.0f}s", flush=True)
     return res
 
@@ -241,7 +286,7 @@ def main():
     rules = list(L.ENTRIES)
     out = {"generated_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
            "label": "BACKTEST on real recorded data (not live results)",
-           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions; stops/time exits at bar close, take-profits capped at the TP level",
+           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
            "sol_usd_median": solusd,
            "datasets": {}}
     out["datasets"]["SNAP"] = {"desc": "our recorded live snapshots (liquidity + txn flow)", "series": len(snap),
@@ -249,15 +294,21 @@ def main():
     out["datasets"]["OHLCV"] = {"desc": "GeckoTerminal 1m candles (no flow; liquidity = recorded median or current reserve)",
                                 "series": len(ohl), "liq_from_current_reserve": sum(1 for s in ohl if s["liq_is_current"]),
                                 "results": run_dataset("OHLCV", ohl, solusd, False, [r for r in rules if r != "flow_buyers"])}
+    rec = [x for x in ohl if "recorded" in (x.get("src") or [])]
+    out["datasets"]["OHLCV_REC"] = {"desc": "GeckoTerminal 1m candles for ONLY the pools our own recorder picked live (less survivor bias than trending/top-volume lists)",
+                                    "series": len(rec), "results": run_dataset("OHLCV_REC", rec, solusd, False, [r for r in rules if r != "flow_buyers"])}
+    out["survivor_bias_note"] = ("OHLCV includes pools taken from GeckoTerminal trending / top-24h-volume lists at fetch time; those "
+                                 "pools survived by construction, so their past looks better than a live entry would have been. "
+                                 "OHLCV_REC and SNAP use only pools our bot picked in real time.")
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     for ds, d in out["datasets"].items():
         print(f"\n== {ds} ({d['series']} series) ==")
-        print(f"{'rule':16} {'n':>5} | {'exit (picked on train)':42} | {'TEST n':>6} {'win':>5} {'mean':>7} {'med':>6} | {'WF n':>5} {'win':>5} {'mean':>7} {'lcb':>7}")
+        print(f"{'rule':16} {'n':>5} | {'exit (picked on train)':34} | {'TEST n':>6} {'win':>5} {'mean':>6} | {'WF n':>5} {'win':>5} {'mean':>6} | {'HOLD n':>6} {'win':>5} {'mean':>6} {'exTop10':>7} {'p':>6} sig")
         for rn, r in d["results"].items():
             if "test" not in r:
                 print(f"{rn:16} {r['events']:>5} | {r.get('note','')}"); continue
-            te, wf = r["test"], r["walk_forward_oos"]
-            print(f"{rn:16} {r['events']:>5} | {r['best_exit_label'][:42]:42} | {te['n']:>6} {te['win_rate']:>5} {te['mean_pct']:>7} {te['median_pct']:>6} | {wf['n']:>5} {wf['win_rate']:>5} {wf['mean_pct']:>7} {str(wf['lcb95_mean_pct']):>7}")
+            te, wf, ho = r["test"], r["walk_forward_oos"], r["heldout"]
+            print(f"{rn:16} {r['events']:>5} | {r['best_exit_label'][:34]:34} | {te['n']:>6} {te['win_rate']:>5} {te['mean_pct']:>6} | {wf['n']:>5} {wf['win_rate']:>5} {wf['mean_pct']:>6} | {ho['n']:>6} {ho.get('win_rate')!s:>5} {ho.get('mean_pct')!s:>6} {ho.get('mean_ex_top10_pct')!s:>7} {ho.get('p_mean_gt0')!s:>6} {'YES' if r['significant_after_correction'] else 'no'}")
 
 
 if __name__ == "__main__":

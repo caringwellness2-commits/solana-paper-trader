@@ -21,7 +21,7 @@ START = 0.5
 SIZE_FRAC, MAX_OPEN, MIN_POS = 0.30, 3, 0.03
 COOLDOWN_S = 15 * 60
 PROMOTE_MIN_TRADES = 30
-LAB_VERSION = 2  # v2: GeckoTerminal data, 13 sleeves
+LAB_VERSION = 3  # v3: research exclusions, controls, depth cap, sellability, pre-registered
 
 # Sleeves under live test. "bt" = which backtest picked the exit (see lab/backtest_results.json).
 SLEEVES = json.load(open(os.path.join(BASE, "lab_sleeves.json")))
@@ -32,10 +32,28 @@ def log(m):
         f.write(f"{iso()} {m}\n")
 
 
+def research_exclusions(r):
+    """Research-driven exclusions (/workspace/research/solana-memecoin-patterns.md #2, #8, #14):
+    instant 'bought-whole' graduations (pool within ~5 s of coin creation), serial deployers (>= 3
+    launches in 24 h), and wash-trading-prone flow (judged on DISTINCT wallets, not txn counts).
+    'Bundled launch' (31+ buyers in the first 10 s) needs per-trade history we can't afford on the
+    free budget, so it is recorded as unavailable rather than guessed."""
+    if r.get("grad_gap_s") is not None and 0 <= r["grad_gap_s"] < 5:
+        return "instant graduation"
+    if (r.get("creator_launches_24h") or 0) >= 3:
+        return "serial deployer"
+    return None
+
+
 def sniper_rule(name, r):
     """Live-only variants on coins the sniper looked at (pairs <= 30 min old)."""
-    tx = r["buys"] + r["sells"]
-    bs = r["buys"] / tx if tx else 0
+    if research_exclusions(r):
+        return False
+    ub, us = r.get("buyers"), r.get("sellers")
+    if ub is None or us is None:
+        return False  # no distinct-wallet data this cycle: skip, never guess
+    tx = ub + us  # distinct wallets in 5 min (wash trades inflate raw txn counts)
+    bs = ub / tx if tx else 0
     if name == "snipe_loose":  # no social / RugCheck requirement, just flow + liquidity
         return r["age"] <= 30 and r["liq"] >= 8000 and tx >= 20 and bs >= 0.55 and -10 <= r["chg5"] <= 60
     if name == "snipe_safe_quick":  # sniper's RugCheck safety, no social gate, quick exits
@@ -102,7 +120,12 @@ def stats_of(sl):
     n = sl["n"]
     mean = sl["sum"] / n if n else None
     sd = math.sqrt(max(0.0, (sl["sumsq"] - n * mean * mean) / (n - 1))) if n > 1 else None
-    return {"trades": n, "wins": sl["wins"], "win_rate": round(sl["wins"] / n, 3) if n else None,
+    ex10 = ((sl["sum"] - sum(sl.get("top10", []))) / (n - 10)) if n > 12 else None
+    p = None
+    if sd and n > 2:
+        t = mean / (sd / math.sqrt(n)); p = 0.5 * math.erfc(t / math.sqrt(2))
+    return {"mean_ex_top10_pct": round(ex10, 2) if ex10 is not None else None, "p_mean_gt0": round(p, 4) if p is not None else None,
+            "trades": n, "wins": sl["wins"], "win_rate": round(sl["wins"] / n, 3) if n else None,
             "avg_pnl_pct": round(mean, 2) if mean is not None else None,
             "lcb95_pct": round(mean - 1.96 * sd / math.sqrt(n), 2) if sd else None,
             "total_pnl_sol": round(sl["pnl_sol"], 6), "equity": round(sl["equity"], 6),
@@ -134,6 +157,10 @@ def main():
             for r in fresh_chk:
                 if r["mint"] not in held and sniper_rule(s["name"], r):
                     cands.append((r["mint"], r["pair"], f"age {r['age']:.1f}m, liq ${r['liq']:,.0f}, 5m {r['buys']}b/{r['sells']}s, 5m {r['chg5']:+.1f}%"))
+        elif s["kind"] == "baseline":
+            for m, lt in latest.items():
+                if m not in held and lt.get("pair") and lt.get("age") is not None and 30 <= lt["age"] < 32 and (lt.get("liq") or 0) >= 10000:
+                    cands.append((m, lt["pair"], f"baseline: pool age {lt['age']:.1f} min"))
         elif s["name"] == "control_any":
             if now - max([0] + list(sl["last_entry"].values())) >= 1800:
                 pool = [(m, lt) for m, (f, lt) in feats.items() if (f["liq"] or 0) >= 15000 and lt.get("pair")]
@@ -195,11 +222,16 @@ def main():
             why = L.exit_check(move, p["peak"], held, sl["exit"], liq, p["entry_liq"])
             if not why:
                 keep.append(p); continue
+            t5 = ((raw.get(p["pair"]) or {}).get("txns") or {}).get("m5") or {}
+            if (t5.get("buys", 0) + t5.get("sells", 0)) == 0 and held < sl["exit"]["time"] + 60:
+                p["note"] = "exit due but no trades in the pool for 5 min (not sellable now)"
+                keep.append(p); continue
             proceeds, sp = sell_value(p["qty"], price, solusd, liq)
             pnl = proceeds - p["cost"]
             pct = pnl / p["cost"] * 100
             sl["cash"] += proceeds
             sl["n"] += 1; sl["wins"] += pnl > 0; sl["sum"] += pct; sl["sumsq"] += pct * pct; sl["pnl_sol"] += pnl
+            sl["top10"] = sorted(sl.get("top10", []) + [pct], reverse=True)[:10]
             sl["recent"] = (sl["recent"] + [{"t": iso(), "symbol": p["symbol"], "pnl_pct": round(pct, 2),
                                             "pnl_sol": round(pnl, 6), "held_min": round(held, 1), "reason": why}])[-15:]
             msgs.append(f"{name} SELL {p['symbol']} {pct:+.1f}% ({why})")
@@ -216,6 +248,7 @@ def main():
             price, liq = lv
             eq = sl["cash"] + sum(p.get("value", p["cost"]) for p in sl["positions"])
             size = min(sl["cash"], max(MIN_POS, eq * fr))
+            size = min(size, L.DEPTH_CAP * liq / solusd) if solusd else 0  # fills capped at 2% of pool depth
             if size < MIN_POS or liq <= 0:
                 continue
             qty, sp = buy_fill(size, price, solusd, liq)
@@ -228,20 +261,25 @@ def main():
             msgs.append(f"{name} BUY {sym} {size:.3f} SOL ({why})")
     # 5) equity, drawdown, prune
     main_st = ((st.get("sleeves") or {}).get("main") or {})
+    cfg_by = {s["name"]: s for s in SLEEVES}
     for name, sl in lab["sleeves"].items():
         sl["equity"] = sl["cash"] + sum(p.get("value", p["cost"]) for p in sl["positions"])
         sl["peak_eq"] = max(sl["peak_eq"], sl["equity"])
         sl["max_dd_pct"] = max(sl["max_dd_pct"], (1 - sl["equity"] / sl["peak_eq"]) * 100)
         sl["last_entry"] = {m: t for m, t in sl["last_entry"].items() if now - t < 6 * 3600}
         s = stats_of(sl)
-        s["promotion_eligible"] = bool(s["trades"] >= PROMOTE_MIN_TRADES and (s["lcb95_pct"] or -1) > 0
+        s["promotion_eligible"] = bool(s["trades"] >= PROMOTE_MIN_TRADES
+                                       and s["p_mean_gt0"] is not None and s["p_mean_gt0"] < 0.05 / len(SLEEVES)
+                                       and (s["mean_ex_top10_pct"] or -1) > 0
                                        and s["avg_pnl_pct"] > (main_st.get("expectancy_pct") or 0)
-                                       and s["win_rate"] >= (main_st.get("win_rate") or 0))
+                                       and s["win_rate"] >= (main_st.get("win_rate") or 0)
+                                       and not cfg_by.get(name, {}).get("control"))
         sl["stats"] = s
     lab["updated_at"] = iso()
-    lab["promotion_rule"] = (f"Promote to the main portfolio only after >= {PROMOTE_MIN_TRADES} live closed trades with the "
-                             "95% lower confidence bound of average P&L above 0 (after costs), average P&L above main's "
-                             "and win rate at least main's.")
+    lab["promotion_rule"] = (f"Pre-registered (lab/preregistration.json). Promote to the main portfolio only after >= {PROMOTE_MIN_TRADES} live closed "
+                             f"trades with average P&L > 0 after costs at p < 0.05/{len(SLEEVES)} (Bonferroni over all sleeves), "
+                             "average still > 0 after dropping the 10 best trades, average P&L and win rate at least main's; "
+                             "controls/baselines are never promoted.")
     lab["ledger_start_sol"] = START
     bt = read_json(os.path.join(BASE, "lab", "backtest_results.json"), None)
     if bt:
@@ -252,9 +290,11 @@ def main():
                     rows.append({"dataset": ds, "rule": rn, "signals": r["events"], "exit": r["best_exit_label"],
                                  "test": {k: r["test"].get(k) for k in ("n", "win_rate", "mean_pct", "median_pct")},
                                  "wf": {k: r["walk_forward_oos"].get(k) for k in ("n", "win_rate", "mean_pct", "lcb95_mean_pct", "max_dd_ledger_pct")},
+                                 "ho": {k: (r.get("heldout") or {}).get(k) for k in ("n", "win_rate", "mean_pct", "mean_ex_top10_pct", "p_mean_gt0")},
+                                 "sig": r.get("significant_after_correction"),
                                  "hiwin_exit": r["high_winrate_exit"],
                                  "hiwin_test": {k: r["high_winrate_test"].get(k) for k in ("n", "win_rate", "mean_pct", "avg_win_pct", "avg_loss_pct")}})
-        lab["backtest"] = {"label": bt["label"], "generated_utc": bt["generated_utc"], "cost_model": bt["cost_model"],
+        lab["backtest"] = {"survivor_bias_note": bt.get("survivor_bias_note"), "label": bt["label"], "generated_utc": bt["generated_utc"], "cost_model": bt["cost_model"],
                            "series": {ds: d["series"] for ds, d in bt["datasets"].items()}, "rows": rows}
     lab["sizing"] = f"Default {int(SIZE_FRAC*100)}% of sleeve equity per trade, max {MAX_OPEN} open, min {MIN_POS} SOL (exceptions shown per sleeve)"
     lab["data_source"] = ("GeckoTerminal (shared 10 req/min budget, calls >= 5.5 s apart; all open positions refreshed together, "
