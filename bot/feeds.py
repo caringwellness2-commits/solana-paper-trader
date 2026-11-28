@@ -1023,32 +1023,45 @@ async def pumpdev_loop():
             log("pumpdev: connecting (keyless)" if not key else "pumpdev: connecting (API key present, not logged)")
             ws = await _connect(PUMPDEV_URL)
             # Do not reset backoff here: a successful TCP connect can still fail auth.
+            authed = False  # True only when status=ok (keyed tier). "free"/"error" stay on this socket keyless.
+            auth_status, auth_reason = None, None
             if key:
                 await ws.send(json.dumps({"method": "auth", "key": key}))
-                ok = False
                 deadline = time.time() + 15
-                while time.time() < deadline and not ok:
+                while time.time() < deadline and auth_status is None:
                     try:
                         raw = await asyncio.wait_for(ws.recv(), timeout=max(0.2, deadline - time.time()))
                     except asyncio.TimeoutError:
                         break
                     for ev in unwrap(raw):
-                        note_schema("pumpdev_" + (tx_type(ev) or ev.get("type") or "frame"), ev)
                         typ = str(ev.get("type") or ev.get("event") or "").lower()
-                        status = str(ev.get("status") or "").lower()
-                        # connected / connectionStatus frames arrive first and must be ignored
-                        if typ == "auth" and (status in ("ok", "success", "authenticated") or ev.get("ok") is True):
-                            ok = True
-                        elif typ == "auth" and status in ("error", "fail", "failed", "denied"):
-                            log("pumpdev: auth rejected (status only, no key logged)")
-                            raise RuntimeError("pumpdev auth rejected")
-                if not ok:
-                    log("pumpdev: auth did not return status=ok (likely handshake frames before the ack)")
-                    patch_status("pumpdev", up=False, last_error="auth failed", auth="key")
-                    raise RuntimeError("pumpdev auth failed")
-                log("pumpdev: authenticated")
+                        if typ in ("connected", "connectionstatus"):
+                            continue
+                        if typ != "auth":
+                            note_schema("pumpdev_" + (typ or "frame"), ev)
+                            continue
+                        # Never persist raw auth frames (could include a key if echoed).
+                        auth_status = str(ev.get("status") or "").lower() or "unknown"
+                        auth_reason = ev.get("reason") or ev.get("code") or ev.get("message")
+                        if isinstance(auth_reason, str):
+                            auth_reason = _redact(auth_reason)[:160]
+                        break
+                if auth_status in ("ok", "success", "authenticated"):
+                    authed = True
+                    log("pumpdev: authenticated (keyed free-plan limits)")
+                elif auth_status == "free":
+                    log(f"pumpdev: key not applied (status=free reason={auth_reason}); continuing keyless, launches only")
+                elif auth_status == "error":
+                    # e.g. connection_limit — stay on this socket (previous/keyless tier is kept)
+                    log(f"pumpdev: auth error reason={auth_reason}; staying connected keyless, not reconnect-storming")
+                elif auth_status is None:
+                    log("pumpdev: no auth ack within 15s; continuing keyless on this connection")
+                else:
+                    log(f"pumpdev: unexpected auth status={auth_status} reason={auth_reason}; continuing keyless")
             await ws.send(json.dumps({"method": "subscribeNewToken"}))
             backoff = 1
+            # reuse 'key' for trade-sub eligibility only when authed
+            trade_key_ok = bool(key and authed)
             current_trades = set()
             last_trade_sync = 0.0
             budget_logged = False
@@ -1056,7 +1069,7 @@ async def pumpdev_loop():
             async def sync_trade_subs():
                 nonlocal current_trades, last_trade_sync, budget_logged
                 last_trade_sync = time.time()
-                if not key:
+                if not trade_key_ok:
                     return
                 want = []
                 if trade_budget_ok():
@@ -1076,12 +1089,14 @@ async def pumpdev_loop():
                 patch_status("pumpdev", up=True, trade_subs=list(current_trades),
                              **usage_fields())
 
-            patch_status("pumpdev", up=True, connected_at=iso(), last_error=None,
-                         auth=("key" if key else "anonymous"), **usage_fields())
+            patch_status("pumpdev", up=True, connected_at=iso(),
+                         last_error=(None if authed or not key else f"auth status={auth_status} reason={auth_reason}"),
+                         auth=("key" if authed else ("free" if auth_status == "free" else "anonymous")),
+                         auth_status=auth_status, auth_reason=auth_reason, **usage_fields())
             log("pumpdev: subscribed subscribeNewToken (unmetered)"
-                + ("; token trades only for open/pending, cap 25, 50k/month" if key
-                   else "; no token trades (no API key, anonymous quota is too small)"))
-            if key:
+                + ("; token trades only for open/pending, cap 25, 50k/month" if trade_key_ok
+                   else "; no token trades (keyed auth not applied)"))
+            if trade_key_ok:
                 await sync_trade_subs()
             last_msg = time.time()
             while not _stop:
@@ -1092,7 +1107,7 @@ async def pumpdev_loop():
                     if time.time() - last_msg > PUMPDEV_SILENCE_S:
                         log(f"pumpdev: silence >{PUMPDEV_SILENCE_S}s, reconnecting")
                         break
-                    if key:
+                    if trade_key_ok:
                         await sync_trade_subs()
                     continue
                 last_msg = time.time()
@@ -1165,7 +1180,7 @@ async def pumpdev_loop():
                         patch_status("pumpdev", up=True, last_event_at=iso(), events=e + 1, **usage_fields())
                     else:
                         note_schema("pumpdev_other_" + (typ or "unknown"), ev)
-                if key and time.time() - last_trade_sync >= 4:
+                if trade_key_ok and time.time() - last_trade_sync >= 4:
                     await sync_trade_subs()
             patch_status("pumpdev", up=False, last_error="socket closed")
         except asyncio.CancelledError:
