@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T15:56:42Z",
+  "updated_at": "2026-11-28T15:57:32Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.412792,
-  "equity": 0.440785,
+  "equity": 0.442842,
   "open_positions": [
     {
       "symbol": "Artcoin",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T15:01:42Z",
       "strategy": "sniper",
       "cost_sol": 0.021271,
-      "value_sol": 0.027993,
-      "pnl_pct": 31.6,
+      "value_sol": 0.03005,
+      "pnl_pct": 41.27,
       "qty": 12349.337575149682,
       "entry_price_sol": 1.609e-06,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": true,
       "peak_value_sol": 0.036707,
       "peak_pnl_pct": 72.57,
-      "move_pct": 54.01,
+      "move_pct": 64.57,
       "peak_move_pct": 98.76,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 2.478e-06,
-      "last_liquidity_usd": 30505.93
+      "last_price_sol": 2.648e-06,
+      "last_liquidity_usd": 31687.16
     }
   ],
   "closed_trades": [
@@ -2289,6 +2289,26 @@
     {
       "t": "2026-11-28T15:56:42Z",
       "equity": 0.440785
+    },
+    {
+      "t": "2026-11-28T15:56:52Z",
+      "equity": 0.440785
+    },
+    {
+      "t": "2026-11-28T15:57:02Z",
+      "equity": 0.442007
+    },
+    {
+      "t": "2026-11-28T15:57:12Z",
+      "equity": 0.442007
+    },
+    {
+      "t": "2026-11-28T15:57:22Z",
+      "equity": 0.442007
+    },
+    {
+      "t": "2026-11-28T15:57:32Z",
+      "equity": 0.442842
     }
   ],
   "log": [
@@ -2413,12 +2433,12 @@
       "msg": "PARTIAL SELL [sniper] Artcoin: sniper partial take-profit: price +63.8% >= +60.0%. Proceeds 0.0299 SOL vs cost 0.0213 (P&L +0.0086 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T15:56:42Z",
+      "t": "2026-11-28T15:57:32Z",
       "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (FIONA flow weak; PUMPCHAN flow weak)."
     },
     {
-      "t": "2026-11-28T15:56:42Z",
-      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. FIONA: 5m volume pace 0.62x of 1h avg (<1.5); MoonBoy: 5m buy share 55% (<58%); STEADY: 5m volume pace 0.91x of 1h avg (<1.5)). Holding 1 position(s): Artcoin +31.6%. Equity 0.4408 SOL, cash 0.4128 SOL."
+      "t": "2026-11-28T15:57:32Z",
+      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. MoonBoy: 5m buy share 52% (<58%); FIONA: 5m volume pace 0.34x of 1h avg (<1.5); Fireball: 5m volume pace 0.74x of 1h avg (<1.5)). Holding 1 position(s): Artcoin +41.3%. Equity 0.4428 SOL, cash 0.4128 SOL."
     }
   ],
   "milestones_reached": [],
@@ -2457,7 +2477,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T15:56:42Z",
+    "t": "2026-11-28T15:57:32Z",
     "loop_pid": 77703,
     "guard_pid": 54265,
     "candidates": 9
@@ -2493,7 +2513,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.088157,
+    "cap_sol": 0.088568,
     "exposure_sol": 0.021271
   },
   "sleeve_warnings": {}
