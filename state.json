@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T23:01:46Z",
+  "updated_at": "2026-11-28T23:02:36Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -278,26 +278,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T15:59:02Z",
-      "equity": 0.439792
-    },
-    {
-      "t": "2026-11-28T15:59:12Z",
-      "equity": 0.439792
-    },
-    {
-      "t": "2026-11-28T15:59:22Z",
-      "equity": 0.439792
-    },
-    {
-      "t": "2026-11-28T15:59:32Z",
-      "equity": 0.439792
-    },
-    {
-      "t": "2026-11-28T15:59:42Z",
-      "equity": 0.434142
-    },
     {
       "t": "2026-11-28T15:59:52Z",
       "equity": 0.434142
@@ -4277,6 +4257,26 @@
     {
       "t": "2026-11-28T23:01:46Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:01:56Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:02:06Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:02:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:02:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-28T23:02:36Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4509,12 +4509,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-28T23:01:46Z",
+      "t": "2026-11-28T23:02:36Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-28T23:01:46Z",
-      "msg": "No new entry: no entry signal among 1 shortlisted tokens (e.g. nelson: 5m volume pace 0.91x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-28T23:02:36Z",
+      "msg": "No new entry: no entry signal among 1 shortlisted tokens (e.g. nelson: 5m volume pace 0.74x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4555,7 +4555,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T23:01:46Z",
+    "t": "2026-11-28T23:02:36Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 1
@@ -5306,7 +5306,7 @@
       }
     },
     "version": 3,
-    "updated_at": "2026-11-28T23:01:36Z",
+    "updated_at": "2026-11-28T23:02:36Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json). Promote to the main portfolio only after >= 30 live closed trades with average P&L > 0 after costs at p < 0.05/15 (Bonferroni over all sleeves), average still > 0 after dropping the 10 best trades, average P&L and win rate at least main's; controls/baselines are never promoted.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -6410,23 +6410,23 @@
     "sizing": "Default 30% of sleeve equity per trade, max 3 open, min 0.03 SOL (exceptions shown per sleeve)",
     "data_source": "GeckoTerminal (shared 10 req/min budget, calls >= 5.5 s apart; all open positions refreshed together, target every ~25 s, slower when GeckoTerminal rate-limits the shared GitHub runner IP; its own cache can add up to ~60 s)",
     "gt_budget": {
-      "calls_last_60s": 7,
+      "calls_last_60s": 8,
       "budget_per_min": 10,
-      "total_calls": 102,
-      "http_429": 30,
+      "total_calls": 110,
+      "http_429": 33,
       "refused_by_priority": {
-        "2": 43,
-        "1": 42
+        "2": 47,
+        "1": 45
       },
       "calls_by_bot": {
         "recorder": 1,
-        "trader": 29,
-        "sniper": 60,
+        "trader": 31,
+        "sniper": 66,
         "shadow": 11,
         "scout": 1
       },
-      "backoff_s": 0,
-      "http_429_last_10min": 19
+      "backoff_s": 4,
+      "http_429_last_10min": 20
     }
   }
 }
