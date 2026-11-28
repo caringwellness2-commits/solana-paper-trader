@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-11-28T14:05:21Z",
+  "updated_at": "2026-11-28T14:06:14Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.266501,
-  "equity": 0.38931,
+  "equity": 0.390664,
   "open_positions": [
     {
       "symbol": "BITCOINU",
       "mint": "ATbAsdCwrhhVg23DRnWpjqx6kx7ivoK5o8ysNmu1pump",
       "opened_at": "2026-11-28T13:28:58Z",
       "cost_sol": 0.07397,
-      "value_sol": 0.067478,
-      "pnl_pct": -8.78,
+      "value_sol": 0.068995,
+      "pnl_pct": -6.73,
       "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
       "qty": 4298.873151483338,
       "entry_price_sol": 1.641e-05,
@@ -20,17 +20,18 @@
       "entry_volume_1h_usd": 59910.7,
       "peak_value_sol": 0.070174,
       "peak_pnl_pct": -5.13,
-      "last_price_sol": 1.649e-05,
-      "last_liquidity_usd": 78048.35,
-      "entry_liquidity_usd": 77762.14
+      "last_price_sol": 1.685e-05,
+      "last_liquidity_usd": 79030.92,
+      "entry_liquidity_usd": 77762.14,
+      "strategy": "main"
     },
     {
       "symbol": "BRUH",
       "mint": "PgFtGGquvnv2zEkjG2N2QPvBTBrafuExGYEqahRpump",
       "opened_at": "2026-11-28T13:34:39Z",
       "cost_sol": 0.059416,
-      "value_sol": 0.055331,
-      "pnl_pct": -6.88,
+      "value_sol": 0.055168,
+      "pnl_pct": -7.15,
       "exit_plan": "SL -15% | sell 50% at +35% | trail 15% after +25% | time stop 45m if within \u00b18% | exit if liquidity < $5k or drains 40%",
       "qty": 553.9281349886955,
       "entry_price_sol": 0.0001016,
@@ -39,9 +40,10 @@
       "entry_volume_1h_usd": 73555.03,
       "peak_value_sol": 0.057557,
       "peak_pnl_pct": -3.13,
-      "last_price_sol": 0.0001056,
-      "last_liquidity_usd": 213785,
-      "entry_liquidity_usd": 207767.76
+      "last_price_sol": 0.0001053,
+      "last_liquidity_usd": 213463.76,
+      "entry_liquidity_usd": 207767.76,
+      "strategy": "main"
     }
   ],
   "closed_trades": [
@@ -56,7 +58,8 @@
       "pnl_pct": -100.0,
       "reason": "emergency exit: liquidity $2,012 < $5k",
       "exit_price_sol": 2.021e-08,
-      "exit_slippage_pct": 1.0
+      "exit_slippage_pct": 1.0,
+      "strategy": "main"
     },
     {
       "symbol": "Fireball",
@@ -69,7 +72,8 @@
       "pnl_pct": -16.42,
       "reason": "stop loss: -16.4% (limit -15.0%)",
       "exit_price_sol": 6.494e-06,
-      "exit_slippage_pct": 1.0
+      "exit_slippage_pct": 1.0,
+      "strategy": "main"
     },
     {
       "symbol": "MoonBoy",
@@ -82,7 +86,8 @@
       "pnl_pct": -18.26,
       "reason": "stop loss: -18.3% (limit -15.0%)",
       "exit_price_sol": 1.0279202279202278e-05,
-      "exit_slippage_pct": 1.0
+      "exit_slippage_pct": 1.0,
+      "strategy": "main"
     }
   ],
   "equity_curve": [
@@ -1365,6 +1370,30 @@
     {
       "t": "2026-11-28T14:05:21Z",
       "equity": 0.38931
+    },
+    {
+      "t": "2026-11-28T14:05:31Z",
+      "equity": 0.38931
+    },
+    {
+      "t": "2026-11-28T14:05:41Z",
+      "equity": 0.390097
+    },
+    {
+      "t": "2026-11-28T14:05:51Z",
+      "equity": 0.390097
+    },
+    {
+      "t": "2026-11-28T14:06:01Z",
+      "equity": 0.390097
+    },
+    {
+      "t": "2026-11-28T14:06:04Z",
+      "equity": 0.390097
+    },
+    {
+      "t": "2026-11-28T14:06:14Z",
+      "equity": 0.390664
     }
   ],
   "log": [
@@ -1461,8 +1490,12 @@
       "msg": "SELL MoonBoy: stop loss: -18.3% (limit -15.0%). Proceeds 0.0588 SOL vs cost 0.0719 (P&L -0.0131 SOL) at live price 1.027920228e-05 SOL, slippage 1.00% + 1% fee + 0.002 SOL."
     },
     {
-      "t": "2026-11-28T14:05:21Z",
-      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. WLFI: 5m volume pace 1.06x of 1h avg (<1.5); PUMPCHAN: 5m volume pace 0.93x of 1h avg (<1.5); Memeball: 5m volume pace 0.57x of 1h avg (<1.5)). Holding 2 position(s): BITCOINU -8.8%, BRUH -6.9%. Equity 0.3893 SOL, cash 0.2665 SOL."
+      "t": "2026-11-28T14:06:14Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (PUMPCHAN flow weak; FIONA flow weak)."
+    },
+    {
+      "t": "2026-11-28T14:06:14Z",
+      "msg": "No new entry: no entry signal among 8 shortlisted tokens (e.g. WLFI: 5m volume pace 1.01x of 1h avg (<1.5); PUMPCHAN: 5m volume pace 0.82x of 1h avg (<1.5); Memeball: 5m volume pace 0.69x of 1h avg (<1.5)). Holding 2 position(s): BITCOINU -6.7%, BRUH -7.2%. Equity 0.3907 SOL, cash 0.2665 SOL."
     }
   ],
   "milestones_reached": [],
@@ -1470,7 +1503,7 @@
   "strategy": {
     "name": "flow-survivor v1",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T13:48:30Z",
+    "tuned_at": "2026-11-28T14:06:04Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.5x, buys >= 58%, 5m +1..+15% | exit: SL -15%, sell 50% at +35%, trail 15% after +25%, time 45m",
     "params": {
       "age_min_minutes": 120,
@@ -1501,9 +1534,44 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T14:05:21Z",
-    "loop_pid": 43592,
-    "guard_pid": 42736,
+    "t": "2026-11-28T14:06:14Z",
+    "loop_pid": 54267,
+    "guard_pid": 54265,
     "candidates": 8
-  }
+  },
+  "sleeves": {
+    "main": {
+      "trades": 3,
+      "wins": 0,
+      "win_rate": 0.0,
+      "pnl_sol": -0.100113,
+      "expectancy_pct": -44.89,
+      "lcb_pct": -72.45,
+      "today_pnl_sol": -0.100113,
+      "open": 2
+    },
+    "sniper": {
+      "trades": 0,
+      "wins": 0,
+      "win_rate": null,
+      "pnl_sol": 0,
+      "expectancy_pct": null,
+      "lcb_pct": null,
+      "today_pnl_sol": 0,
+      "open": 0
+    },
+    "scalper": {
+      "trades": 0,
+      "wins": 0,
+      "win_rate": null,
+      "pnl_sol": 0,
+      "expectancy_pct": null,
+      "lcb_pct": null,
+      "today_pnl_sol": 0,
+      "open": 0
+    },
+    "cap_sol": 0.078133,
+    "exposure_sol": 0
+  },
+  "sleeve_warnings": {}
 }
