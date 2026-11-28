@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-11-28T18:59:31Z",
+  "updated_at": "2026-11-28T19:00:11Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.393048,
-  "equity": 0.418698,
+  "equity": 0.419949,
   "open_positions": [
     {
       "symbol": "ZK6900",
@@ -11,8 +11,8 @@
       "opened_at": "2026-11-28T18:27:39Z",
       "strategy": "sniper",
       "cost_sol": 0.020074,
-      "value_sol": 0.02565,
-      "pnl_pct": 27.78,
+      "value_sol": 0.026901,
+      "pnl_pct": 34.01,
       "qty": 20592.363620104712,
       "entry_price_sol": 9.079e-07,
       "entry_slippage_pct": 1.0,
@@ -22,11 +22,11 @@
       "tp1_done": true,
       "peak_value_sol": 0.032725,
       "peak_pnl_pct": 63.03,
-      "move_pct": 50.9,
+      "move_pct": 57.73,
       "peak_move_pct": 84.05,
       "exit_plan": "price SL -25.0% | sell half at +60.0% | trail 25% after +40.0% | time stop 30m if within \u00b110.0% | liquidity exits",
-      "last_price_sol": 1.37e-06,
-      "last_liquidity_usd": 21913.93
+      "last_price_sol": 1.432e-06,
+      "last_liquidity_usd": 22463.75
     }
   ],
   "closed_trades": [
@@ -3440,6 +3440,22 @@
     {
       "t": "2026-11-28T18:59:31Z",
       "equity": 0.418698
+    },
+    {
+      "t": "2026-11-28T18:59:41Z",
+      "equity": 0.418779
+    },
+    {
+      "t": "2026-11-28T18:59:51Z",
+      "equity": 0.418779
+    },
+    {
+      "t": "2026-11-28T19:00:01Z",
+      "equity": 0.419949
+    },
+    {
+      "t": "2026-11-28T19:00:11Z",
+      "equity": 0.419949
     }
   ],
   "log": [
@@ -3600,12 +3616,12 @@
       "msg": "PARTIAL SELL [sniper] ZK6900: sniper partial take-profit: price +84.1% >= +60.0%. Proceeds 0.0317 SOL vs cost 0.0201 (P&L +0.0117 SOL). Rest rides with trailing stop."
     },
     {
-      "t": "2026-11-28T18:59:31Z",
+      "t": "2026-11-28T19:00:11Z",
       "msg": "No new entry: sleeves: sniper: 1 position open | scalper: none clears costs (BRUH flow weak; Memeball flow weak)."
     },
     {
-      "t": "2026-11-28T18:59:31Z",
-      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.33x of 1h avg (<1.5); BRUH: only 9 txns in 5m (<25); Memeball: 5m volume pace 0.20x of 1h avg (<1.5)). Holding 1 position(s): ZK6900 +27.8%. Equity 0.4187 SOL, cash 0.3930 SOL."
+      "t": "2026-11-28T19:00:11Z",
+      "msg": "No new entry: no entry signal among 9 shortlisted tokens (e.g. Artcoin: 5m volume pace 0.76x of 1h avg (<1.5); BRUH: only 15 txns in 5m (<25); Memeball: 5m volume pace 0.19x of 1h avg (<1.5)). Holding 1 position(s): ZK6900 +34.0%. Equity 0.4199 SOL, cash 0.3930 SOL."
     }
   ],
   "milestones_reached": [],
@@ -3644,7 +3660,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-28T18:59:31Z",
+    "t": "2026-11-28T19:00:11Z",
     "loop_pid": 108048,
     "guard_pid": 54265,
     "candidates": 9
@@ -3680,7 +3696,7 @@
       "today_pnl_sol": 0,
       "open": 0
     },
-    "cap_sol": 0.08374,
+    "cap_sol": 0.08399,
     "exposure_sol": 0.020074
   },
   "sleeve_warnings": {}
