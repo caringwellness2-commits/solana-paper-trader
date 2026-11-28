@@ -45,9 +45,10 @@
    "time": 90,
    "trail": null
   },
-  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "desc": "mean reversion: 25%+ below 60-min high, not dead (r60 > -60%), two green minutes Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker). RETIRED 2026-11-29: no new entries; records kept.",
   "backtest": "BACKTEST high-win-rate trap: 88% win on the test split but avg win ~+1% vs avg loss ~-25% -> negative average",
-  "apply_avoid_filters": true
+  "apply_avoid_filters": true,
+  "retired": true
  },
  {
   "name": "dip_deep_bounce",
@@ -87,9 +88,10 @@
    "time": 90,
    "trail": null
   },
-  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker).",
+  "desc": "60-min high breakout with +10% in 15m, above VWAP, 1.5x volume Applies the three v4 avoids (top-10 >=65%, prior-rug creator, copycat name/ticker). RETIRED 2026-11-29: no new entries; records kept.",
   "backtest": "BACKTEST high-win-rate trap: 67% win but avg -7.1% (wins +1%, losses -24%)",
-  "apply_avoid_filters": true
+  "apply_avoid_filters": true,
+  "retired": true
  },
  {
   "name": "brk60_strong",
@@ -256,6 +258,38 @@
   "cooldown_s": 7200,
   "desc": "H2H-A: current live sniper as it runs (unfiltered control). Frozen 12%/0.04-0.07 sizing, live-sniper exits. Ledger starts at live equity 0.322 SOL.",
   "backtest": null
+ },
+ {
+  "name": "snipe_liq20",
+  "entry": "snipe_liq20",
+  "kind": "h2h",
+  "control": false,
+  "apply_avoid_filters": false,
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    40,
+    0.25
+   ],
+   "liq_emergency": 5000,
+   "time_band": 10,
+   "partial_tp_frac": 0.5,
+   "style": "sniper_live"
+  },
+  "ledger_start": 0.322,
+  "size_frac": 0.12,
+  "min_pos": 0.04,
+  "max_pos": 0.07,
+  "max_open": 1,
+  "floor_sol": 0.2,
+  "halt_dd": 0.25,
+  "halt_day_sol": 0.05,
+  "cooldown_s": 7200,
+  "desc": "snipe_liq20: identical to the live sniper (H2H-A / h2h_sniper_live) except liq_min $20,000. Unfiltered, same frozen 12%/0.04-0.07 sizing and live-sniper exits, ledger starts at 0.322 SOL. Control: h2h_sniper_live (liq $12,000). Pass after 30+ entries each: fewer liquidity-pull exits and a higher mean net per entry. Pre-registered 2026-11-29.",
+  "backtest": null,
+  "registered_at": "2026-11-29"
  },
  {
   "name": "h2h_sniper_filtered",

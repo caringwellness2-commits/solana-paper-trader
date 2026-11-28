@@ -3,11 +3,13 @@
 an automated 'research' check before the trader may buy. NEVER trades itself; writes
 sniper_signals.json (trader.py executes, sole writer of state.json). PAPER project only.
 
-Sources (all free, no account): pump.fun public frontend API (newest coins + recently traded
-coins, with created_timestamp), GeckoTerminal new_pools (pool_created_at; CDN-cached ~60 s).
-Prices/liquidity/txns come from GeckoTerminal (shared ~24 req/min budget, cached 15 s). Detection latency = first time we saw it - its creation time;
-measured and logged (data/sniper_detections.jsonl). Polling public APIs cannot reliably reach
-< 1 s; the real figures are recorded.
+Sources (all free, no account): PumpDev subscribeNewToken (primary launch feed; optional
+PUMPDEV_API_KEY), PumpPortal subscribeMigration (dedupe), then pump.fun public frontend API
+(newest coins + recently traded, with created_timestamp) and GeckoTerminal new_pools
+(pool_created_at; CDN-cached ~60 s) as poll fallback. Prices for open/pending positions come
+from accountSubscribe reserve updates; GeckoTerminal / Jupiter v3 are backup.
+Detection latency = first time we saw it - its creation time; measured and logged
+(data/sniper_detections.jsonl).
 
 Research (all must pass for a buy signal): GeckoTerminal-priced pool with liquidity >= $12k,
 >= 30 txns in 5m with >= 60% buys, 5m change -5%..+40%, at least one social/website link in the
@@ -54,6 +56,40 @@ def main():
     now = time.time()
     creators = read_json(CREATORS, {}) or {}
     pump_coins = read_json(PUMP_COINS, {}) or {}
+    # Live launch feed (PumpDev new-token, PumpPortal migrations) — detected at receipt, not poll.
+    new_det, errs = [], []
+    launches = read_json(os.path.join(BASE, "data", "feed_launches.json"), {}) or {}
+    for m, ev in (launches or {}).items():
+        receipt = ev.get("receipt_ts") or ev.get("detected") or ev.get("ts")
+        if not m or not receipt or now - receipt > C["max_age_min"] * 60:
+            continue
+        created = ev.get("created_ts")
+        src = ev.get("source") or "pumpdev"
+        if m not in watch:
+            watch[m] = {"symbol": ev.get("symbol") or "?", "created": created, "detected": receipt,
+                        "source": src, "creator": ev.get("creator"), "name": ev.get("name"),
+                        "bonding_curve": ev.get("bondingCurveKey")}
+            new_det.append((m, watch[m]))
+        else:
+            w = watch[m]
+            if created and not w.get("created"):
+                w["created"] = created
+            if receipt < (w.get("detected") or receipt):
+                w["detected"] = receipt
+                if w.get("source") not in ("pumpdev", "pumpportal"):
+                    w["source"] = src
+        if ev.get("bondingCurveKey") or ev.get("creator") or ev.get("complete"):
+            pc = pump_coins.setdefault(m, {})
+            pc.update({k: v for k, v in {
+                "symbol": ev.get("symbol") or pc.get("symbol"),
+                "name": ev.get("name") or pc.get("name"),
+                "creator": ev.get("creator") or pc.get("creator"),
+                "created": created or pc.get("created"),
+                "complete": ev.get("complete") or pc.get("complete"),
+                "bonding_curve": ev.get("bondingCurveKey") or pc.get("bonding_curve"),
+                "pump_swap_pool": ev.get("pool") or pc.get("pump_swap_pool"),
+                "seen": now,
+            }.items() if v is not None})
     urls = {
         "pump_new": f"{PUMP}?offset=0&limit=50&sort=created_timestamp&order=DESC&includeNsfw=false",
         "pump_active": f"{PUMP}?offset=0&limit=50&sort=last_trade_timestamp&order=DESC&includeNsfw=false",
@@ -67,7 +103,6 @@ def main():
         except Exception as e:
             res["gt_new"] = e
     det_t = time.time()
-    new_det, errs = [], []
     for k, v in res.items():
         if isinstance(v, Exception):
             errs.append(f"{k}: {str(v)[:80]}")
@@ -85,6 +120,8 @@ def main():
                     w = watch[m] = {"symbol": c.get("symbol"), "created": ct / 1000, "detected": det_t,
                                     "source": k}
                     new_det.append((m, w))
+                elif not w.get("created"):
+                    w["created"] = ct / 1000
                 w["mcap"] = c.get("usd_market_cap")
                 w["complete"] = c.get("complete")
                 w["metadata_uri"] = c.get("metadata_uri")
@@ -98,6 +135,7 @@ def main():
                 pc = pump_coins.setdefault(m, {})
                 pc.update({"symbol": c.get("symbol"), "name": c.get("name"), "creator": c.get("creator"),
                            "created": ct / 1000, "complete": c.get("complete"),
+                           "bonding_curve": c.get("associated_bonding_curve") or c.get("bonding_curve") or pc.get("bonding_curve"),
                            "pump_swap_pool": c.get("pump_swap_pool") or c.get("pool_address"),
                            "pool_address": c.get("pool_address") or c.get("pump_swap_pool"),
                            "image_uri": c.get("image_uri"), "links": {kk: c.get(kk) for kk in ("twitter", "telegram", "website") if c.get(kk)},
@@ -117,10 +155,14 @@ def main():
     os.makedirs(os.path.dirname(DET), exist_ok=True)
     with open(DET, "a") as f:
         for m, w in new_det:
-            if w.get("created") and w["source"] in ("pump_new", "gt_new"):
+            if w.get("created"):
                 l = round(w["detected"] - w["created"], 2)
                 lat.append((w["source"], l))
-                f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l}) + "\n")
+                f.write(json.dumps({"t": iso(), "mint": m, "source": w["source"], "latency_s": l,
+                                    "detected": w.get("detected"), "created": w.get("created")}) + "\n")
+            else:
+                f.write(json.dumps({"t": iso(), "mint": m, "source": w.get("source"), "latency_s": None,
+                                    "detected": w.get("detected")}) + "\n")
     # prune: keep 30 min after creation (or 30 min after detection if creation unknown)
     watch = {m: w for m, w in watch.items() if now - (w.get("created") or w["detected"]) <= C["max_age_min"] * 60}
     # deeper check only for coins plausibly tradable: graduated / big enough / from DEX lists

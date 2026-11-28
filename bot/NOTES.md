@@ -187,3 +187,24 @@ Buyer-velocity snapshots (GT buyers / unique_traders at m5/m15/m30) and market r
 (launches/hour bucket) are logged from this version; they cannot be back-filled.
 No DexScreener. Promotion still requires 30 live unique-mint trades, Bonferroni over
 non-control sleeves, drop-top-trades mean > 0, and beating main. Controls are never promoted.
+
+## Lab v5 (29 Nov 2026, Asia/Manila) — live feeds, snipe_liq20, retire tight sleeves
+
+Live data (paper only; no wallets, no DexScreener, no all-pump.fun firehose):
+
+- Launches: PumpDev `subscribeNewToken` (anonymous; uses `PUMPDEV_API_KEY` when that secret is set, auth per connection, key never logged). This was the faster and more complete free launch feed in the 29 Nov tests (198 vs 29 PumpPortal keyless launches, ~365 ms earlier).
+- Migrations: PumpPortal `subscribeMigration` as a cross-check/dedupe (one connection; PumpPortal ban rules respected: never a connection per token, ≤200 sub messages/s, ≤5,000 addresses/message).
+- Prices for **open positions and pending fills only**: Solana `accountSubscribe` at `processed` commitment on the mint's bonding-curve account and, after migration, the PumpSwap vault token accounts. Price is decoded from reserves (never invented). `HELIUS_API_KEY` if present, otherwise the public mainnet websocket within its limits. Never `logsSubscribe` the pump program.
+- GeckoTerminal and Jupiter Price v3 are **backup only** (reconnect snapshots and when the account feed is down). Jupiter marks are not used as official 2s fills.
+- PumpDev `subscribeTokenTrade` is **not used** — the anonymous trade feed is 1,000 messages/month per IP (GitHub-hosted runner IPs are shared).
+- One websocket per service, reconnect with 1–30 s exponential backoff and ±25% jitter, honour Retry-After, PumpDev silence watchdog 60 s. On account-feed reconnect, take an HTTP reserve snapshot plus a Jupiter snapshot so stops are not missed during the gap.
+- `feed_go_live_at` is recorded once in `state.json` when the first live event arrives. Every trade is tagged `feed_era` (`poll` before go-live, `live_feed` after) and `data_source` so sleeves can be evaluated on live-feed trades only. Existing history is back-filled as `poll`.
+
+Also in this version (existing ledgers and the main portfolio are not reset):
+
+- New shadow sleeve `snipe_liq20`: identical to the live sniper (`h2h_sniper_live`) except `liq_min` $20,000. Unfiltered, same frozen 12%/0.04–0.07 sizing, ledger 0.322 SOL. Control = `h2h_sniper_live` at $12,000. Pass after 30+ entries each: fewer liquidity-pull exits and a higher mean net per entry. Pre-registered 2026-11-29.
+- `dip_reclaim_tight` and `brk60_tight` are retired: no new entries, records kept, marked retired on the leaderboard.
+- Trade logs include signal time, launch/creation time, decision time, fill time, entry and exit price, stop level, exit reason, fees, plus the fill fields already added (liq, price age, sell result).
+- `actions_run.sh` traps SIGTERM and always publishes+persists; a Save state workflow step also runs before chaining so cancelled runs do not lose data. `run_loop.py` honours `DEADLINE_S` and shuts down the feeds process cleanly.
+
+Promotion and official fees are unchanged. Official fills still wait `FILL_DELAY_S` (2 s) and never use the decision-instant price.

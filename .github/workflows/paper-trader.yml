@@ -23,12 +23,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --quiet requests
+      - run: pip install --quiet requests websockets
       - name: Run bots (~5h45m)
         env:
           GITHUB_TOKEN_PAPER_TRADER: ${{ secrets.GITHUB_TOKEN }}
           DEADLINE_S: "20700"
+          PUMPDEV_API_KEY: ${{ secrets.PUMPDEV_API_KEY }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
         run: bash bot/actions_run.sh
+      - name: Save state
+        if: always()
+        env:
+          GITHUB_TOKEN_PAPER_TRADER: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd bot
+          python3 publisher.py || true
+          python3 persist.py || true
       - name: Chain next run
         if: always()
         env:

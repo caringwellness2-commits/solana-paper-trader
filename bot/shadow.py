@@ -24,7 +24,7 @@ START = 0.5
 SIZE_FRAC, MAX_OPEN, MIN_POS = 0.30, 3, 0.03
 COOLDOWN_S = 15 * 60
 PROMOTE_MIN_TRADES = 30
-LAB_VERSION = 4  # v4: avoid filters, H2H/C/R catalog, official fees, fill delay; ledgers kept
+LAB_VERSION = 5  # v5: live feeds + snipe_liq20 + retire tight twins; ledgers kept
 
 
 SLEEVES = json.load(open(os.path.join(BASE, "lab_sleeves.json")))
@@ -73,7 +73,8 @@ def new_ledger(s):
             "n": 0, "wins": 0, "sum": 0.0, "sumsq": 0.0, "pnl_sol": 0.0, "peak_eq": start, "max_dd_pct": 0.0,
             "started_at": iso(), "last_entry": {}, "backtest": s.get("backtest"),
             "start_sol": start, "day_pnl": {}, "pending": [],
-            "control": bool(s.get("control")), "apply_avoid_filters": F.applies_avoid_filters(s)}
+            "control": bool(s.get("control")), "apply_avoid_filters": F.applies_avoid_filters(s),
+            "retired": bool(s.get("retired"))}
 
 
 def load():
@@ -88,9 +89,9 @@ def load():
         # Keep existing sleeve ledgers. New sleeves start fresh. Main portfolio is untouched.
         lab.setdefault("version_history", []).append({
             "from": lab.get("version"), "to": LAB_VERSION, "at": iso(),
-            "note": ("v4: three avoid-filters on non-control existing sleeves except snipe_loose; "
-                     "H2H-A / H2H-A+ / H2H-B, C-MIG/C-DIP40/C-AGE30/C-RAND, R01–R12 added; "
-                     "official pump.fun fees; 2s fill delay. Existing results kept.")
+            "note": ("v5: PumpDev launches + PumpPortal migrations + accountSubscribe prices; "
+                     "snipe_liq20 added; dip_reclaim_tight and brk60_tight retired; "
+                     "feed_era/data_source on trades. Existing results kept.")
         })
         lab["version"] = LAB_VERSION
         lab["filter_change_at"] = lab.get("filter_change_at") or iso()
@@ -101,10 +102,14 @@ def load():
             sl = lab["sleeves"][s["name"]]
             sl.update({"sizing": new_ledger(s)["sizing"], "desc": s["desc"], "exit": s["exit"],
                        "exit_label": L.exit_label(s["exit"]), "kind": s["kind"], "backtest": s.get("backtest"),
-                       "control": bool(s.get("control")), "apply_avoid_filters": F.applies_avoid_filters(s)})
+                       "control": bool(s.get("control")), "apply_avoid_filters": F.applies_avoid_filters(s),
+                       "retired": bool(s.get("retired"))})
             sl.setdefault("pending", [])
             sl.setdefault("day_pnl", {})
             sl.setdefault("start_sol", float(s.get("ledger_start") or START))
+            for row in sl.get("recent") or []:
+                row.setdefault("feed_era", "poll")
+                row.setdefault("data_source", row.get("fill_source") or "geckoterminal")
     lab["sleeves"] = {k: v for k, v in lab["sleeves"].items() if k in {s["name"] for s in SLEEVES}}
     return lab, st
 
@@ -231,9 +236,14 @@ def record_close(sl, p, proceeds, pct, pnl, why, now, fill_meta=None):
     sl.setdefault("day_pnl", {})
     sl["day_pnl"][day] = sl["day_pnl"].get(day, 0) + pnl
     row = {"t": iso(), "symbol": p["symbol"], "pnl_pct": round(pct, 2), "pnl_sol": round(pnl, 6),
-           "held_min": round((now - p["t_open"]) / 60, 1), "reason": why, "unique_mint": p["mint"]}
+           "held_min": round((now - p["t_open"]) / 60, 1), "reason": why, "unique_mint": p["mint"],
+           "entry_price": p.get("entry_price"), "exit_price": (fill_meta or {}).get("price_sol") or (fill_meta or {}).get("exit_price"),
+           "stop_level": p.get("stop_level"), "signal_time": p.get("signal_time"),
+           "created_at": p.get("created_at"), "decision_time": p.get("decision_time"),
+           "exit_reason": why, "fees": p.get("fee") or (fill_meta or {}).get("fee")}
     if fill_meta:
         row.update(fill_meta)
+    FD.stamp(row, pos=p, fill_ts=(fill_meta or {}).get("fill_ts"), fill_source=(fill_meta or {}).get("fill_source"), now=now)
     sl["recent"] = (sl["recent"] + [row])[-15:]
     if why and ("liquidity" in why.lower() or "emergency" in why.lower() or pnl / max(p["cost"], 1e-9) <= -0.80):
         try:
@@ -259,6 +269,9 @@ def main():
     want = {}
     for s in SLEEVES:
         sl = lab["sleeves"][s["name"]]
+        if s.get("retired"):
+            sl["retired"] = True
+            continue  # no new entries; exits and ledgers still run
         halt = C.halted(sl, s, now)
         if halt:
             sl["halt"] = halt
@@ -373,6 +386,18 @@ def main():
             ps = price_sol_of(p, solu)
             if ps:
                 live[p["pairAddress"]] = (ps, (p.get("liquidity") or {}).get("usd") or 0)
+        # prefer a fresh account-reserve (or Jupiter backup) price for marks/stops
+        for sl in lab["sleeves"].values():
+            for pos in list(sl.get("positions") or []) + list(sl.get("pending") or []):
+                fp = FD.latest_feed_price(pos.get("mint"), pos.get("pair") or pos.get("pair_address"), max_age_s=20)
+                if fp and pos.get("pair"):
+                    liq = live.get(pos.get("pair"), (None, 0))[1]
+                    if fp.get("liq_sol") and solu:
+                        liq = fp["liq_sol"] * solu
+                    live[pos.get("pair")] = (fp["price_sol"], liq or 0)
+                    if pos.get("pair") in raw:
+                        raw[pos.get("pair")]["fetched_at"] = fp["ts"]
+                        raw[pos.get("pair")]["_feed_source"] = fp["source"]
     msgs = []
 
     def resolve_pending(name, sl):
@@ -418,7 +443,12 @@ def main():
                        "why": pend.get("why"), "fee": fee, "fill_delay_s": round(delay_s, 2),
                        "fill_source": source, "delayed": delayed, "price_age_s": FD.price_age_s(pair_obj, now),
                        "decision_price_age_s": pend.get("decision_price_age_s"), "regime": regime,
-                       "entry_fields": fields, "lab_version": LAB_VERSION, "creator": fields.get("creator")}
+                       "entry_fields": fields, "lab_version": LAB_VERSION, "creator": fields.get("creator"),
+                       "signal_time": pend.get("signal_time") or pend.get("queued_at"),
+                       "created_at": pend.get("created_at") or (fields or {}).get("created"),
+                       "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
+                       "stop_level": pend.get("stop_level"),
+                       "feed_era": FD.feed_era(fill_ts), "data_source": FD.data_source_of(source)}
                 sl["positions"].append(pos)
                 sl["last_entry"][pend["mint"]] = now
                 msgs.append(f"{name} BUY {pos['symbol']} {size:.3f} SOL after {delay_s:.1f}s ({pend.get('why')})")
@@ -464,7 +494,8 @@ def main():
                     pct = pnl / p["cost"] * 100 if p["cost"] else 0
                     record_close(sl, p, proceeds, pct, pnl, reason, now,
                                  {"fill_delay_s": round(delay_s, 2), "price_age_s": FD.price_age_s(pair_obj, now),
-                                  "liq_usd": liq, "sell_result": result})
+                                  "liq_usd": liq, "sell_result": result, "fill_source": source,
+                                  "fill_ts": fill_ts, "price_sol": fill_px, "delayed": delayed, "fee": fee})
                     sl["positions"] = [x for x in sl["positions"] if x is not p]
                     msgs.append(f"{name} SELL {p['symbol']} {pct:+.1f}% ({reason})")
                     FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": pair,
@@ -511,7 +542,8 @@ def main():
             if not why:
                 keep.append(p); continue
             t5 = (pair_obj.get("txns") or {}).get("m5") or {}
-            if (t5.get("buys", 0) + t5.get("sells", 0)) == 0 and held < (sl["exit"].get("time") or 0) + 60:
+            if ((t5.get("buys", 0) + t5.get("sells", 0)) == 0 and held < (sl["exit"].get("time") or 0) + 60
+                    and not FD.latest_feed_price(p.get("mint"), p.get("pair"), max_age_s=15, allow_jupiter=False)):
                 p["note"] = "exit due but no trades in the pool for 5 min (not sellable now)"
                 FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": p["pair"],
                              "liq_usd": liq, "price_age_s": p["price_age_s"], "decision_price_age_s": p["price_age_s"],
@@ -576,8 +608,10 @@ def main():
                 "a_dd": sa.get("max_dd_pct"), "b_dd": sb.get("max_dd_pct"),
                 "note": "held-out live only; do not call a winner before 30 unique-mint trades"}
     lab["comparisons"] = [
-        {"title": "dip_reclaim_big vs its tight twin (dip_reclaim_tight) and vs C-DIP40 (unfiltered 40% post-graduation dip control)",
-         "pairs": [_cmp("dip_reclaim_big", "dip_reclaim_tight"), _cmp("dip_reclaim_big", "c_dip40")]}
+        {"title": "dip_reclaim_big vs its tight twin (dip_reclaim_tight, retired) and vs C-DIP40 (unfiltered 40% post-graduation dip control)",
+         "pairs": [_cmp("dip_reclaim_big", "dip_reclaim_tight"), _cmp("dip_reclaim_big", "c_dip40")]},
+        {"title": "snipe_liq20 (liq $20k) vs its control h2h_sniper_live (live sniper, liq $12k). Pass: 30+ entries each, fewer liquidity-pull exits, higher mean net.",
+         "pairs": [_cmp("snipe_liq20", "h2h_sniper_live")]}
     ]
     lab["updated_at"] = iso()
     lab["version"] = LAB_VERSION
@@ -606,10 +640,19 @@ def main():
     lab["sizing"] = (f"Existing sleeves: default {int(SIZE_FRAC*100)}% of equity, max {MAX_OPEN} open, min {MIN_POS} SOL. "
                      "H2H arms: 12% / 0.04–0.07 SOL, max 1, ledger 0.322 SOL (live equity at v4 start). "
                      "C-* and R-* : fixed 0.04 SOL, 0.50 SOL ledger, max 1.")
-    lab["data_source"] = ("GeckoTerminal (shared 10 req/min, >= 5.5 s apart; open positions refreshed together; "
-                          "token info fetched once per mint and cached 30 min; no DexScreener, no PumpPortal). "
-                          "Fills wait 2s and use the first later trade/snapshot with actual pool trades; "
-                          "price_age_s and fill liq_usd are logged. Market regime is a stratifier only.")
+    lab["data_source"] = ("Launches: PumpDev subscribeNewToken. Migrations: PumpPortal subscribeMigration (dedupe). "
+                          "Open/pending prices: Solana accountSubscribe at processed on bonding-curve / PumpSwap vaults "
+                          "(Helius if a key is set, else public mainnet WS). "
+                          "GeckoTerminal (shared 10 req/min) and Jupiter Price v3 are backup only. No DexScreener. "
+                          "No PumpDev trade stream (anonymous quota 1k msgs/month/IP). "
+                          "Fills wait 2s and use the first later account-reserve print (or a snapshot if that mint is not on the live account feed). "
+                          "Each trade is tagged feed_era (poll vs live_feed) and data_source. Market regime is a stratifier only.")
+    try:
+        import feeds as _feeds
+        lab["feeds"] = _feeds.status_for_state()
+        lab["feed_go_live_at"] = (lab["feeds"] or {}).get("go_live_at")
+    except Exception:
+        lab["feeds"] = FD._load_status() if hasattr(FD, "_load_status") else None
     try:
         lab["gt_budget"] = gt.budget_status()
     except Exception:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Paper Trader: FAKE MONEY ONLY. Sole writer of state.json.
-No wallet, no keys, no exchange, no real orders. Live GeckoTerminal prices at decision time;
+No wallet, no keys, no exchange, no real orders. Live account-reserve prices when the feed is up, else GeckoTerminal;
 if they can't be fetched the cycle (or that position) is skipped, never guessed.
 
 Rules: strategy_lib.py ("flow-survivor"), parameters from strategy.json when the tuner has
@@ -91,6 +91,29 @@ def log_trader_fill(row):
     FD.log_fill(row)
 
 
+def _stop_level(entry_px, sl_move):
+    if not entry_px or sl_move is None:
+        return None
+    # sl_move is a percent, typically negative (e.g. -25)
+    return entry_px * (1 + float(sl_move) / 100.0)
+
+
+def _launch_times(mint, pend=None):
+    pend = pend or {}
+    created = pend.get("created_at")
+    signal = pend.get("signal_time")
+    try:
+        launches = read_json(os.path.join(BASE, "data", "feed_launches.json"), {}) or {}
+        ev = launches.get(mint) or {}
+        if ev.get("created_ts") and not created:
+            created = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ev["created_ts"]))
+        if ev.get("receipt_ts") and not signal:
+            signal = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ev["receipt_ts"]))
+    except Exception:
+        pass
+    return created, signal
+
+
 def resolve_trader_pending(st, live, solusd, now, t, L):
     still = []
     for pend in st.get("pending_fills") or []:
@@ -131,6 +154,37 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                         "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
                         "price_age_s": FD.price_age_s(pair_obj, now),
                         "decision_price_age_s": pend.get("decision_price_age_s"), "fee": fee})
+            created, signal = _launch_times(pos.get("mint"), pend)
+            pos["created_at"] = created or pend.get("created_at")
+            pos["signal_time"] = signal or pend.get("signal_time") or pend.get("queued_at")
+            pos["decision_time"] = pend.get("decision_t")
+            pos["fill_time"] = fill_ts
+            pos["entry_price"] = fill_px
+            sl_move = None
+            if pos.get("strategy") in SL.SLEEVES:
+                sl_move = SL.SLEEVES[pos["strategy"]].get("sl_move")
+            elif pos.get("sl_move") is not None:
+                sl_move = pos.get("sl_move")
+            else:
+                try:
+                    sl_move = SL.load_params()[0].get("stop_move")
+                except Exception:
+                    sl_move = None
+            pos["stop_level"] = pend.get("stop_level") or _stop_level(fill_px, sl_move)
+            pos["feed_era"] = FD.feed_era(fill_ts)
+            pos["data_source"] = FD.data_source_of(source)
+            try:
+                import feeds as _feeds
+                det = pos.get("decision_time") or pend.get("decision_t")
+                sig = pend.get("signal_time") or pos.get("signal_time")
+                # prefer first detection if we have a unix
+                ev = (read_json(os.path.join(BASE, "data", "feed_launches.json"), {}) or {}).get(pos.get("mint") or "") or {}
+                det_ts = ev.get("receipt_ts") or ev.get("detected")
+                if det_ts and fill_ts:
+                    _feeds.record_latency("detect_to_fill", float(fill_ts) - float(det_ts),
+                                          source=source, mint=pos.get("mint"))
+            except Exception:
+                pass
             st["open_positions"].append(pos)
             L(f"BUY [{pos.get('strategy')}] {pos.get('symbol')}: landed after {delay_s:.1f}s at {fill_px:.10g} SOL, "
               f"liq ${liq:,.0f}, slippage {sp:.2f}% + {fee*100:.2f}% fee + 0.002 SOL. price_age={pos['price_age_s']}s")
@@ -151,7 +205,7 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                 proceeds, sp2 = SL.sell_value(sell_qty, fill_px, solusd, liq, pair=pair_obj or None)
                 cost_part = pos["cost_sol"] * frac
                 st["cash"] = round(st["cash"] + proceeds, 6)
-                st["closed_trades"].append({
+                tr = {
                     "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"], "closed_at": t,
                     "cost_sol": round(cost_part, 6), "proceeds_sol": round(proceeds, 6),
                     "pnl_sol": round(proceeds - cost_part, 6),
@@ -160,7 +214,13 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                     "exit_price_sol": fill_px, "exit_slippage_pct": round(sp2, 2),
                     "fill_delay_s": round(delay_s, 2), "price_age_s": FD.price_age_s(pair_obj, now),
                     "liq_usd": liq, "sell_result": "partial", "sell_reason": pend.get("why"),
-                    "delayed": delayed, "fee": fee})
+                    "delayed": delayed, "fee": fee, "entry_price": pos.get("entry_price_sol") or pos.get("entry_price"),
+                    "exit_price": fill_px, "stop_level": pos.get("stop_level"),
+                    "signal_time": pos.get("signal_time"), "created_at": pos.get("created_at"),
+                    "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
+                    "exit_reason": pend.get("why"), "fees": fee, "fill_source": source}
+                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now)
+                st["closed_trades"].append(tr)
                 pos["qty"] -= sell_qty
                 pos["cost_sol"] = round(pos["cost_sol"] - cost_part, 6)
                 pos["peak_value_sol"] = round(pos.get("peak_value_sol", 0) * (1 - frac), 6)
@@ -182,7 +242,7 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                     proceeds, result = 0.0, "failed"
                 st["cash"] = round(st["cash"] + proceeds, 6)
                 pnl = proceeds - pos["cost_sol"]
-                st["closed_trades"].append({
+                tr = {
                     "symbol": pos["symbol"], "mint": pos["mint"], "opened_at": pos["opened_at"],
                     "closed_at": t, "cost_sol": pos["cost_sol"], "proceeds_sol": round(proceeds, 6),
                     "pnl_sol": round(pnl, 6), "pnl_pct": round((proceeds / pos["cost_sol"] - 1) * 100, 2) if pos["cost_sol"] else 0,
@@ -190,7 +250,13 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                     "exit_slippage_pct": round(sp, 2), "fill_delay_s": round(delay_s, 2),
                     "price_age_s": FD.price_age_s(pair_obj, now), "liq_usd": liq,
                     "sell_result": result, "sell_reason": pend.get("why") or ("liquidity pulled" if result == "failed" else None),
-                    "delayed": delayed, "fee": fee})
+                    "delayed": delayed, "fee": fee, "entry_price": pos.get("entry_price_sol") or pos.get("entry_price"),
+                    "exit_price": fill_px, "stop_level": pos.get("stop_level"),
+                    "signal_time": pos.get("signal_time"), "created_at": pos.get("created_at"),
+                    "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
+                    "exit_reason": pend.get("why"), "fees": fee, "fill_source": source}
+                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now)
+                st["closed_trades"].append(tr)
                 st["open_positions"] = [x for x in st["open_positions"] if x is not pos]
                 L(f"SELL [{pos['strategy']}] {pos['symbol']}: {pend.get('why')}. Proceeds {proceeds:.4f} SOL vs cost {pos['cost_sol']:.4f} "
                   f"(P&L {pnl:+.4f} SOL) after {delay_s:.1f}s, sell={result}, liq ${liq:,.0f}, price_age={FD.price_age_s(pair_obj, now)}s, "
@@ -238,6 +304,8 @@ def main():
         p_.setdefault("strategy", "main")
     for c_ in st["closed_trades"]:
         c_.setdefault("strategy", "main")
+        c_.setdefault("feed_era", "poll")
+        c_.setdefault("data_source", c_.get("fill_source") or "geckoterminal")
     snip_sigs = [x for x in snip.get("signals") or []
                  if (now - parse_iso(x["signal_at"])).total_seconds() <= SL.SLEEVES["sniper"]["signal_ttl_s"]]
     cool = {p["mint"] for p in st["open_positions"]} | {
@@ -268,17 +336,38 @@ def main():
 
     now_ts = time.time()
     st.setdefault("pending_fills", [])
+    # prefer a fresh account-reserve price for pending fills and marks
+    for row in list(st.get("open_positions") or []) + list(st.get("pending_fills") or []):
+        fp = FD.latest_feed_price(row.get("mint"), row.get("pair_address") or row.get("pair"), max_age_s=20)
+        if not fp:
+            continue
+        addr = row.get("pair_address") or row.get("pair")
+        if not addr:
+            continue
+        pair_obj = live.get(addr) or {"pairAddress": addr, "liquidity": {}}
+        pair_obj["fetched_at"] = fp["ts"]
+        pair_obj["_feed_source"] = fp["source"]
+        if fp.get("liq_sol"):
+            pair_obj.setdefault("liquidity", {})
+            pair_obj["liquidity"]["usd"] = fp["liq_sol"] * solusd
+        # stash a synthetic price so price_sol_of can still work if we also set base/quote later;
+        # resolve() prefers the trade tape anyway.
+        live[addr] = pair_obj
     resolve_trader_pending(st, live, solusd, now_ts, t, L)
 
     # ---- manage open positions
     still_open = []
     for pos in st["open_positions"]:
         pair = live.get(pos["pair_address"])
-        ps = price_sol_of(pair, solusd) if pair else None
-        if not pair or not ps:
+        fp = FD.latest_feed_price(pos.get("mint"), pos.get("pair_address"), max_age_s=20)
+        ps = (fp["price_sol"] if fp else None) or (price_sol_of(pair, solusd) if pair else None)
+        if not ps:
             L(f"Hold {pos['symbol']}: live price unavailable this cycle, no action.")
             still_open.append(pos); continue
-        liq = (pair.get("liquidity") or {}).get("usd") or 0
+        liq = (pair.get("liquidity") or {}).get("usd") or 0 if pair else 0
+        if fp and fp.get("liq_sol"):
+            liq = fp["liq_sol"] * solusd
+        pos["mark_source"] = (fp or {}).get("source") or "geckoterminal"
         val, sp = SL.sell_value(pos["qty"], ps, solusd, liq, pair=pair)
         pos["value_sol"] = round(val, 6)
         pos["pnl_pct"] = round((val / pos["cost_sol"] - 1) * 100, 2)
@@ -305,7 +394,8 @@ def main():
             still_open.append(pos); continue
         if d and d[0] in ("partial", "close"):
             tx = ((pair.get("txns") or {}).get("m5") or {})
-            if (tx.get("buys", 0) + tx.get("sells", 0)) == 0 and d[0] == "close":
+            if ((tx.get("buys", 0) + tx.get("sells", 0)) == 0 and d[0] == "close"
+                    and not FD.latest_feed_price(pos.get("mint"), pos.get("pair_address"), max_age_s=15, allow_jupiter=False)):
                 FD.log_fill({"side": "sell", "sleeve": pos["strategy"], "mint": pos["mint"], "symbol": pos["symbol"],
                              "pair": pos.get("pair_address"), "liq_usd": liq, "price_age_s": FD.price_age_s(pair, now_ts),
                              "decision_price_age_s": FD.price_age_s(pair, now_ts), "fill_delay_s": 0, "fill_source": "none",
@@ -478,7 +568,9 @@ def run_sleeves(st, L, t, now, solusd, live, cands, snip_sigs, cool):
         st.setdefault("pending_fills", []).append(FD.new_pending(
             "buy", pair_addr, now_ts, mint=mint, symbol=c_sym, pair_address=pair_addr,
             reserved=size, strategy=name, pos_template=tmpl,
-            decision_price_age_s=FD.price_age_s(pair, now_ts)))
+            decision_price_age_s=FD.price_age_s(pair, now_ts),
+            created_at=tmpl.get("created_at"), signal_time=tmpl.get("signal_time"),
+            stop_level=tmpl.get("stop_level")))
         cool.add(mint)
         exposure += size
         L(f"QUEUE BUY [{name}] {c_sym}: {why}. {size:.4f} SOL reserved; fill after {FD.FILL_DELAY_S:.0f}s. "
@@ -505,7 +597,9 @@ def run_sleeves(st, L, t, now, solusd, live, cands, snip_sigs, cool):
             why = (f"new pair (age {x['age_minutes']} min, detected {x['detection_latency_s']}s after creation) "
                    f"passed research: {x['research']}")
             open_pos("sniper", x["symbol"], x["mint"], x["pair_address"], pair, ps, size, why,
-                     {"exit_plan": f"price SL {C['sl_move']}% | sell half at +{C['tp1_move']}% | trail {C['trail']:.0%} after +{C['trail_activate_move']}% | time stop {C['time_stop_min']}m if within ±{C['time_band']}% | liquidity exits"})
+                     {"exit_plan": f"price SL {C['sl_move']}% | sell half at +{C['tp1_move']}% | trail {C['trail']:.0%} after +{C['trail_activate_move']}% | time stop {C['time_stop_min']}m if within ±{C['time_band']}% | liquidity exits",
+                      "created_at": x.get("created_at"), "signal_time": x.get("signal_at"),
+                      "stop_level": _stop_level(ps, C.get("sl_move"))})
             took = True
             break
         if not took:
@@ -570,6 +664,13 @@ def finish(st, msgs, save_curve):
     lab = read_json(os.path.join(BASE, "data", "lab_state.json"), None)
     if lab:  # strategy-lab shadow sleeves (separate virtual ledgers), shown on the site
         st["lab"] = lab
+    try:
+        import feeds as _feeds
+        st["feeds"] = _feeds.status_for_state()
+        st["feed_go_live_at"] = (st["feeds"] or {}).get("go_live_at")
+        st["feed_go_live_unix"] = (st["feeds"] or {}).get("go_live_unix")
+    except Exception:
+        st.setdefault("feeds", None)
     st["heartbeat"] = {"t": t, "loop_pid": pid_of("loop.pid"), "guard_pid": pid_of("guard.pid"),
                        "candidates": len(read_json(CANDS, []) or [])}
     if save_curve:

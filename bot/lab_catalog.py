@@ -343,9 +343,17 @@ def h2h_ap(meta):
     return h2h_a(meta)  # avoids applied by shadow
 
 
+def snipe_liq20(meta):
+    """Identical to the live sniper (Rule A) except liq_min=20000. Control: h2h_sniper_live (12k)."""
+    if _liq(meta) < 20000:
+        return False
+    return h2h_a(meta)
+
+
 ENTRIES = {
     "h2h_sniper_live": h2h_a,
     "h2h_sniper_filtered": h2h_ap,
+    "snipe_liq20": snipe_liq20,
     "h2h_skip_fresh": rule_b_universe,
     "c_mig": c_mig,
     "c_dip40": c_dip40,

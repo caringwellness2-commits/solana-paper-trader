@@ -38,7 +38,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
   <h1>Solana Meme Coin Paper Trader</h1>
   <div><span id="badge" class="badge stale">Loading…</span> <button id="theme" title="Toggle light/dark">◐ Theme</button></div>
 </header>
-<div class="banner">PAPER TRADING: simulated portfolio, fake money, live public market data (GeckoTerminal prices/liquidity/volume, RugCheck safety, pump.fun new coins). No real trades. Not financial advice.</div>
+<div class="banner">PAPER TRADING: simulated portfolio, fake money, live public market data (PumpDev launches, PumpPortal migrations, Solana account-reserve prices for open positions; GeckoTerminal and Jupiter Price v3 as backup; RugCheck safety). No real trades. Not financial advice.</div>
 
 <div class="card">
   <div class="mut">Portfolio value</div>
@@ -140,7 +140,7 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
     $('realized').innerHTML='<span class="'+cls(real)+'">'+sg(real)+' SOL</span>';
     $('open').innerHTML=op.length?op.map(function(p){return '<tr><td><b>'+esc(p.symbol)+'</b></td><td>'+tag(p.strategy)+'</td><td>'+esc(tl(p.opened_at))+'</td><td>'+f(p.cost_sol)+'</td><td>'+f(p.value_sol)+'</td><td class="'+cls(p.pnl_pct)+'">'+sg(p.pnl_pct,1)+'%</td><td class="mut" title="'+esc(p.entry_signal)+'" style="white-space:normal;min-width:260px;max-width:420px">'+esc((p.entry_signal||'').slice(0,220))+((p.entry_signal||'').length>220?'…':'')+'</td><td class="mut">'+esc(p.exit_plan)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No open positions</td></tr>';
     var rc=cl.slice(-25).reverse();
-    $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+tag(c.strategy)+(c.partial?' <span class="mut">partial</span>':'')+'</td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No closed trades yet</td></tr>';
+    $('closed').innerHTML=rc.length?rc.map(function(c){return '<tr><td><b>'+esc(c.symbol)+'</b></td><td>'+tag(c.strategy)+(c.partial?' <span class="mut">partial</span>':'')+'</td><td>'+esc(tl(c.closed_at))+'</td><td>'+f(c.cost_sol)+'</td><td>'+f(c.proceeds_sol)+'</td><td class="'+cls(c.pnl_sol)+'">'+sg(c.pnl_sol)+'</td><td class="'+cls(c.pnl_pct)+'">'+sg(c.pnl_pct,1)+'%</td><td class="mut">'+esc(c.reason)+(c.feed_era?' · '+esc(c.feed_era):'')+(c.data_source?' · '+esc(c.data_source):'')+'</td></tr>'}).join(''):'<tr><td colspan="8" class="mut">No closed trades yet</td></tr>';
     var lg=(s.log||[]).slice(-20).reverse();
     $('log').innerHTML=lg.map(function(l){return '<div><span class="mut">'+esc(tl(l.t))+'</span> '+esc(l.msg)+'</div>'}).join('')||'<div class="mut">No log yet</div>';
     var sg2=s.strategy;
@@ -155,9 +155,18 @@ footer{font-size:12px;color:var(--mut);text-align:center;padding:10px}
       rows.sort(function(a,b){var x=a.stats||{},y=b.stats||{};return (y.total_pnl_sol||0)-(x.total_pnl_sol||0)});
       $('lab').innerHTML=rows.map(function(r){var x=r.stats||{};
         var warn=(x.win_rate>=0.6&&x.avg_pnl_pct<0)?' <span class="dn" title="high win rate but negative average: small wins, big losses">⚠</span>':'';
-        var tag=(r.control||/^(control_any|ctrl_|baseline_|c_|h2h_sniper_live$)/.test(r.name))?' <span class="mut">(control)</span>':(r.apply_avoid_filters===false?' <span class="mut">(unfiltered)</span>':'');
+        var tag=r.retired?' <span class="mut">(retired)</span>':(r.control||/^(control_any|ctrl_|baseline_|c_|h2h_sniper_live$)/.test(r.name))?' <span class="mut">(control)</span>':(r.apply_avoid_filters===false?' <span class="mut">(unfiltered)</span>':'');
         return '<tr><td><b>'+esc(r.name)+'</b>'+tag+(x.promotion_eligible?' <span class="up">promotable</span>':'')+'<div class="mut" style="white-space:normal;max-width:320px;font-size:11px">'+esc(r.desc)+'</div></td><td class="mut">'+esc(r.exit_label)+'</td><td>'+(x.trades||0)+'</td><td>'+(x.win_rate==null?'–':Math.round(x.win_rate*100)+'%')+warn+'</td><td class="'+cls(x.avg_pnl_pct)+'">'+(x.avg_pnl_pct==null?'–':sg(x.avg_pnl_pct,1)+'%')+'</td><td class="'+cls(x.total_pnl_sol)+'">'+sg(x.total_pnl_sol)+' SOL</td><td>'+f(x.equity)+'</td><td>'+f(x.max_dd_pct,1)+'%</td><td>'+(x.open||0)+'</td><td class="mut">'+esc(x.confidence)+(x.lcb95_pct!=null?' (95% low '+sg(x.lcb95_pct,1)+'%)':'')+(x.p_mean_gt0!=null?' · p='+x.p_mean_gt0:'')+(x.mean_ex_top10_pct!=null?' · avg w/o top-10 '+sg(x.mean_ex_top10_pct,1)+'%':'')+(r.backtest?'<div style="font-size:11px;white-space:normal;max-width:300px">'+esc(r.backtest)+'</div>':'')+'</td></tr>'}).join('');
-      var gb=lab.gt_budget;$('labnote').innerHTML='Lab v'+(lab.version||'?')+'. '+esc(lab.sizing||'')+'. '+esc(lab.promotion_rule||'')+' Data: '+esc(lab.data_source||'')+(lab.fee_model?' Fee: '+esc(lab.fee_model)+'.':'')+(lab.fill_delay_s!=null?' Fill delay '+lab.fill_delay_s+'s.':'')+(gb?' · GeckoTerminal calls last 60 s: '+gb.calls_last_60s+'/'+gb.budget_per_min+', HTTP 429s: '+(gb.http_429_last_10min!=null?gb.http_429_last_10min:gb.http_429):'')+'. Updated '+esc(tl(lab.updated_at))+'.';
+      var gb=lab.gt_budget; var fd=s.feeds||lab.feeds||{};
+        var lat=fd.latency||{}, ldet=lat.launch_to_detect||{}, lfill=lat.detect_to_fill||{}, lrec=lat.event_to_receipt||{};
+        function latcell(x){return x&&x.n?('n='+x.n+', median '+x.median+'s, p90 '+x.p90+'s'):'–';}
+        var feedline=' Feeds: '+(fd.go_live_at?('go-live '+esc(tl(fd.go_live_at))+' via '+esc(fd.go_live_source||'')):'not live yet')
+          +'; PumpDev '+(fd.pumpdev&&fd.pumpdev.up?'up':'down')
+          +' (launches '+(fd.pumpdev&&fd.pumpdev.launches!=null?fd.pumpdev.launches:'–')+')'
+          +'; Portal '+(fd.portal&&fd.portal.up?'up':'down')
+          +'; accounts '+(fd.accounts&&fd.accounts.up?'up':'down')+' via '+(fd.accounts&&fd.accounts.backend?fd.accounts.backend:'–')
+          +'. Launch→detect '+latcell(ldet)+'; event→receipt '+latcell(lrec)+'; detect→fill '+latcell(lfill)+'.';
+        $('labnote').innerHTML='Lab v'+(lab.version||'?')+'. '+esc(lab.sizing||'')+'. '+esc(lab.promotion_rule||'')+' Data: '+esc(lab.data_source||'')+(lab.fee_model?' Fee: '+esc(lab.fee_model)+'.':'')+(lab.fill_delay_s!=null?' Fill delay '+lab.fill_delay_s+'s.':'')+(gb?' · GeckoTerminal calls last 60 s: '+gb.calls_last_60s+'/'+gb.budget_per_min+', HTTP 429s: '+(gb.http_429_last_10min!=null?gb.http_429_last_10min:gb.http_429):'')+'.'+feedline+' Updated '+esc(tl(lab.updated_at))+'.';
       if(lab.comparisons&&$('labcmp')){
         $('labcmp').innerHTML=lab.comparisons.map(function(c){
           return '<b>'+esc(c.title)+'</b><br>'+(c.pairs||[]).map(function(p){

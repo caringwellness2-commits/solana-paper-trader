@@ -14,7 +14,7 @@ Intervals (tuned from measured runtimes, see NOTES.md):
   scout     every 30 s  (~0.5 s warm, up to ~15 s with fresh RugCheck calls; 4 req/run on the
                           60/min profile/boost endpoints -> 8 req/min)
 """
-import os, subprocess, sys, time, datetime, traceback
+import os, signal, subprocess, sys, time, datetime, traceback
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(BASE, "logs", "loop.log")
@@ -32,6 +32,8 @@ if os.environ.get("GITHUB_ACTIONS") == "true":
     JOBS["persist"] = (1800, 300)  # commit bot/data + strategy to the repo every 30 min
 HEARTBEAT = os.path.join(BASE, "logs", "loop.heartbeat")
 TICK = 0.5
+FEED_PROC = None
+STOP = False
 
 
 def log(m):
@@ -39,17 +41,78 @@ def log(m):
         f.write(f"{datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} {m}\n")
 
 
+def start_feeds():
+    """Long-running PumpDev / PumpPortal / accountSubscribe process (not an interval job)."""
+    global FEED_PROC
+    if FEED_PROC is not None and FEED_PROC.poll() is None:
+        return
+    out = open(os.path.join(BASE, "logs", "feeds.out"), "a")
+    FEED_PROC = subprocess.Popen([PY, os.path.join(BASE, "feeds.py")], cwd=BASE,
+                                 stdout=out, stderr=subprocess.STDOUT)
+    out.close()
+    log(f"feeds started pid={FEED_PROC.pid}")
+
+
+def shutdown(procs):
+    log("loop shutting down: stopping jobs and feeds")
+    if FEED_PROC is not None and FEED_PROC.poll() is None:
+        FEED_PROC.terminate()
+    for name, p in list(procs.items()):
+        if p is not None and p.poll() is None:
+            try:
+                p.terminate()
+            except Exception:
+                pass
+    deadline = time.time() + 12
+    if FEED_PROC is not None and FEED_PROC.poll() is None:
+        try:
+            FEED_PROC.wait(timeout=max(0.1, deadline - time.time()))
+        except Exception:
+            try:
+                FEED_PROC.kill()
+            except Exception:
+                pass
+    for name, p in list(procs.items()):
+        if p is not None and p.poll() is None:
+            try:
+                p.wait(timeout=max(0.1, deadline - time.time()))
+            except Exception:
+                try:
+                    p.kill()
+                except Exception:
+                    pass
+    log("loop stopped")
+
+
 def main():
+    global STOP
+    def _stop(signum, frame):
+        global STOP
+        STOP = True
+        log(f"loop received signal {signum}")
+    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _stop)
+    deadline_s = float(os.environ.get("DEADLINE_S") or 0)
+    # leave ~25 s for publisher+persist after the loop exits
+    deadline_at = time.time() + max(0, deadline_s - 25) if deadline_s else None
     log(f"loop started pid={os.getpid()} token={'yes' if os.environ.get('GITHUB_TOKEN_PAPER_TRADER') else 'no'} "
-        f"intervals={ {k: v[0] for k, v in JOBS.items()} }")
+        f"intervals={ {k: v[0] for k, v in JOBS.items()} } deadline_s={deadline_s or 'none'}")
+    start_feeds()
     procs, started, last = {}, {}, {k: 0.0 for k in JOBS}
     stats = {k: [] for k in JOBS}
     last_stats = time.time()
     if "persist" in JOBS:
         last["persist"] = time.time()  # first persist after 30 min, not at start
-    while True:
+    while not STOP:
         try:
             now = time.time()
+            if deadline_at and now >= deadline_at:
+                log("loop reached DEADLINE_S; shutting down for persist")
+                break
+            if FEED_PROC is None or FEED_PROC.poll() is not None:
+                if FEED_PROC is not None:
+                    log(f"feeds exited rc={FEED_PROC.returncode}; restarting")
+                start_feeds()
             for name, (interval, timeout) in JOBS.items():
                 p = procs.get(name)
                 if p is not None:
@@ -89,6 +152,7 @@ def main():
         except Exception:
             pass
         time.sleep(TICK)
+    shutdown(procs)
 
 
 if __name__ == "__main__":
