@@ -99,6 +99,7 @@ def item_of(t, now, solusd):
         "mint_revoked": au.get("mintAuthorityDisabled"), "freeze_revoked": au.get("freezeAuthorityDisabled"),
         "organic": t.get("organicScore"), "complete": bool(grad), "graduated_pool": grad,
         "grad_age_s": (now - ts_of(t.get("graduatedAt"))) if (grad and ts_of(t.get("graduatedAt"))) else None,
+        "grad_gap_s": (ts_of(t.get("graduatedAt")) - mint_created) if (grad and ts_of(t.get("graduatedAt")) and mint_created) else None,
         "on_curve": on_curve, "curve_pct": curve_pct(mcap_sol) if on_curve else None,
         "socials": sum(1 for k in ("twitter", "website", "telegram") if t.get(k)),
         "updated_ts": upd, "fetched_at": now, "source": "jupiter_tokens_v2",

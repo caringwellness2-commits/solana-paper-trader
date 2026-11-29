@@ -148,7 +148,26 @@ def liq_flow_ok(rows, now):
     return cur >= base * 1.03 and min(x[3] for x in w) >= hi * 0.90
 
 
+def v7_risk_ok(r):
+    """Candle study risk rules: no entry in the first 10 s after launch; skip coins bought out whole at launch
+    (graduated < 10 s after creation)."""
+    if r.get("mint_age") is not None and r["mint_age"] * 60 < 10:
+        return False
+    if r.get("grad_gap_s") is not None and r["grad_gap_s"] < 10:
+        return False
+    return True
+
+
 def sniper_rule(name, r):
+    if name.startswith("v7") and not v7_risk_ok(r):
+        return False
+    if name == "v7_S1_curve70":
+        ms = r.get("mcap_sol")   # 70 real SOL in the curve = vSol 100 = mcap ~311 SOL
+        return (bool(r.get("on_curve")) and ms is not None and 300 <= ms <= 335 and (r.get("age") or 99) <= MAX_COIN_AGE_MIN
+                and (r.get("buys") or 0) + (r.get("sells") or 0) >= 20)
+    if name == "v7_S3_gradpool":
+        return (r.get("dex") == "pumpswap" and r.get("grad_age_s") is not None and 0 <= r["grad_age_s"] <= 60
+                and (r.get("age") or 99) <= MAX_COIN_AGE_MIN and (r.get("liq") or 0) >= 5000)
     if name == "v7_clean300":
         return v7_clean(r)
     if name == "v7_flow300":
@@ -836,7 +855,7 @@ def main():
             if not why:
                 keep.append(p); continue
             t5 = (pair_obj.get("txns") or {}).get("m5") or {}
-            if ((t5.get("buys", 0) + t5.get("sells", 0)) == 0 and held < (sl["exit"].get("time") or 0) + 60
+            if (not exc.get("max_hold_s")) and ((t5.get("buys", 0) + t5.get("sells", 0)) == 0 and held < (sl["exit"].get("time") or 0) + 60
                     and not FD.latest_feed_price(p.get("mint"), p.get("pair"), max_age_s=15, allow_jupiter=False)):
                 p["note"] = "exit due but no trades in the pool for 5 min (not sellable now)"
                 FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": p["pair"],

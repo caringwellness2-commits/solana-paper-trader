@@ -27,7 +27,7 @@
   {
    "version": 7,
    "at_utc": "2026-11-29T04:32:31Z",
-   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept. Added Momentum Lead v7 Rule A (v7A_surge + 0.10/0.20 size arms), controls v7A_rand / v7A_chase, Rule B v7B_curve; staleness cancel (fill > 15 s or > +5%); held_s and gross_pct logged; 11% overlay in verdict. Added Sniper Lead v7_clean300 / v7_flow300 / v7_ctrl300 (E300 exits); all v7 entry filters fail closed on missing dev/top-10/holder/creator fields; coin age also from PumpDev create ts."
+   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept. Added Momentum Lead v7 Rule A (v7A_surge + 0.10/0.20 size arms), controls v7A_rand / v7A_chase, Rule B v7B_curve; staleness cancel (fill > 15 s or > +5%); held_s and gross_pct logged; 11% overlay in verdict. Added Sniper Lead v7_clean300 / v7_flow300 / v7_ctrl300 (E300 exits); all v7 entry filters fail closed on missing dev/top-10/holder/creator fields; coin age also from PumpDev create ts. Added candle-study S1/S3 timing sleeves; v7 risk rules: no entry in first 10 s, skip bought-out-whole launches."
   }
  ],
  "avoid_filters": {
@@ -667,7 +667,7 @@
    "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
   }
  ],
- "file_sha256": "410766e05a3b7b20d47d7023165a33e2e3c6bbaf29b4b3a8746bd67bcb7f6447",
+ "file_sha256": "04280cc63f42e25b32a23f15f2dbc9a9f3d3ac6f07e17e4f872080d2a2ac600d",
  "snipe_liq20": {
   "registered_at": "2026-11-29",
   "control": "h2h_sniper_live",
@@ -1198,6 +1198,46 @@
    "max_open": 3,
    "cost": "real_v7",
    "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+  },
+  "v7_S1_curve70": {
+   "rule": "S1: buy when the curve holds ~70 real SOL (mcap 300-335 SOL), >=20 txns/5m; trail 15% after +15%, stop -25%, exit at migration (first PumpSwap price) or 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
+   "exit": {
+    "tp": 1000,
+    "sl": -25,
+    "time": 5,
+    "trail": [
+     15,
+     0.15
+    ],
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "exit_on_migration": true,
+    "fail_liq_usd": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
+  },
+  "v7_S3_gradpool": {
+   "rule": "S3: buy the PumpSwap pool within 60 s of curve completion (liq >= $5k; coins bought out whole in < 10 s skipped); trail 15% after +15%, stop -25%, 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
+   "exit": {
+    "tp": 1000,
+    "sl": -25,
+    "time": 5,
+    "trail": [
+     15,
+     0.15
+    ],
+    "liq_emergency": 3000,
+    "max_hold_s": 300,
+    "fail_liq_usd": 3000,
+    "liq_peak_drain": 0.2
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
   }
  },
  "v7_rules": {

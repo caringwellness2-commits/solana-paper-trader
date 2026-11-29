@@ -1588,5 +1588,71 @@
   },
   "desc": "Control: snipe_fresh10 entry exactly as it ran (fail-open) with E300 exits. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
   "control": true
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": false,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md",
+  "name": "v7_S1_curve70",
+  "entry": "v7_S1_curve70",
+  "exit": {
+   "tp": 1000,
+   "sl": -25,
+   "time": 5,
+   "trail": [
+    15,
+    0.15
+   ],
+   "liq_emergency": 2000,
+   "max_hold_s": 300,
+   "exit_on_migration": true,
+   "fail_liq_usd": 3000
+  },
+  "desc": "S1: buy when the curve holds ~70 real SOL (mcap 300-335 SOL), >=20 txns/5m; trail 15% after +15%, stop -25%, exit at migration (first PumpSwap price) or 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7."
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": false,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md",
+  "name": "v7_S3_gradpool",
+  "entry": "v7_S3_gradpool",
+  "exit": {
+   "tp": 1000,
+   "sl": -25,
+   "time": 5,
+   "trail": [
+    15,
+    0.15
+   ],
+   "liq_emergency": 3000,
+   "max_hold_s": 300,
+   "fail_liq_usd": 3000,
+   "liq_peak_drain": 0.2
+  },
+  "desc": "S3: buy the PumpSwap pool within 60 s of curve completion (liq >= $5k; coins bought out whole in < 10 s skipped); trail 15% after +15%, stop -25%, 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7."
  }
 ]
