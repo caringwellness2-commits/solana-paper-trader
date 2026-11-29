@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T11:53:58Z",
- "state_updated_at": "2026-11-29T11:53:53Z",
+ "generated_at": "2026-11-29T11:54:43Z",
+ "state_updated_at": "2026-11-29T11:54:43Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -56,19 +56,36 @@
    "tp_price_sol": 0.00040286668546069346,
    "time_stop_at": "2026-11-29T11:03:51Z",
    "exit_signal": true,
-   "exit_reason": "time stop 110 min >= 60 min",
+   "exit_reason": "time stop 111 min >= 60 min",
    "feed_era": "live_feed",
    "pool_type": "other"
   }
  ],
- "pending_entries": [],
+ "pending_entries": [
+  {
+   "mint": "FPrybFZh6gPfaF3rZcEq7wyRsAPvEfxjMnXWEH9ZMNHr",
+   "sleeve": "baseline_age30",
+   "symbol": "USAID",
+   "pair": "6DGhUs3b1YkTqYM3zxyFo1Nhp4KVAP11rDNCKqvfwKg",
+   "signal_time": "2026-11-29T11:54:28Z",
+   "decision_time": "2026-11-29T11:54:23Z",
+   "why": "age 30.1 min, liq $139,351",
+   "params": {
+    "tp_pct": 100000,
+    "sl_pct": -100,
+    "time_stop_min": 60,
+    "trail": null,
+    "liq_emergency_usd": null
+   }
+  }
+ ],
  "exit_signals": [
   {
    "mint": "tWSxF4HNHXse2XsXPgL7DaTLNrMNEJKNgDdXXg1AczQ",
    "sleeve": "baseline_age30",
    "symbol": "Donondo",
-   "reason": "time stop 110 min >= 60 min",
-   "at": "2026-11-29T11:53:58Z"
+   "reason": "time stop 111 min >= 60 min",
+   "at": "2026-11-29T11:54:43Z"
   }
  ],
  "recent_exits": [
