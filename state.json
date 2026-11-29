@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T03:52:17Z",
+  "updated_at": "2026-11-29T03:53:01Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,22 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-29T01:01:51Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T01:02:02Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T01:02:11Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T01:02:21Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-29T01:02:33Z",
       "equity": 0.322237
@@ -4315,6 +4299,22 @@
     {
       "t": "2026-11-29T03:52:17Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T03:52:28Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T03:52:38Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T03:52:48Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T03:53:01Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,11 +4547,11 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T03:52:17Z",
+      "t": "2026-11-29T03:52:58Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-29T03:52:17Z",
+      "t": "2026-11-29T03:52:58Z",
       "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T03:52:17Z",
+    "t": "2026-11-29T03:53:01Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 0
@@ -5243,7 +5243,7 @@
             "fill_delay_s": 35.42,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 4.2,
             "regime": {
               "bucket": "hot",
@@ -5304,7 +5304,7 @@
             "fill_delay_s": 25.33,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 15.1,
             "regime": {
               "bucket": "normal",
@@ -5365,7 +5365,7 @@
             "fill_delay_s": 22.73,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 13.7,
             "regime": {
               "bucket": "hot",
@@ -6301,7 +6301,7 @@
             "fill_delay_s": 10.94,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 18.1,
             "regime": {
               "bucket": "hot",
@@ -6380,7 +6380,7 @@
             "fill_delay_s": 10.94,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 18.1,
             "regime": {
               "bucket": "hot",
@@ -7122,7 +7122,7 @@
             "fill_delay_s": 10.94,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 18.1,
             "regime": {
               "bucket": "hot",
@@ -8530,7 +8530,7 @@
             "fill_delay_s": 11.92,
             "fill_source": "account_http",
             "delayed": true,
-            "price_age_s": -3.9,
+            "price_age_s": 9.5,
             "decision_price_age_s": 37.5,
             "regime": {
               "bucket": "hot",
@@ -10705,7 +10705,7 @@
       }
     },
     "version": 6,
-    "updated_at": "2026-11-29T03:52:01Z",
+    "updated_at": "2026-11-29T03:52:40Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json, v6). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/39 (Bonferroni over 39 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -11881,20 +11881,20 @@
     "gt_budget": {
       "calls_last_60s": 8,
       "budget_per_min": 10,
-      "total_calls": 1074,
-      "http_429": 341,
+      "total_calls": 1078,
+      "http_429": 343,
       "refused_by_priority": {
-        "2": 402,
-        "1": 375
+        "2": 405,
+        "1": 377
       },
       "calls_by_bot": {
         "recorder": 1,
-        "trader": 427,
-        "sniper": 503,
+        "trader": 429,
+        "sniper": 505,
         "shadow": 142,
         "scout": 1
       },
-      "backoff_s": 0,
+      "backoff_s": 3,
       "http_429_last_10min": 21
     },
     "version_history": [
@@ -11990,12 +11990,12 @@
       "go_live_source": "pumpportal",
       "pumpdev": {
         "up": true,
-        "events": 1956,
-        "launches": 1909,
+        "events": 1972,
+        "launches": 1925,
         "reconnects": 156,
         "last_error": "auth status=error reason=connection_limit",
         "connected_at": "2026-11-29T03:17:13Z",
-        "last_event_at": "2026-11-29T03:52:01Z",
+        "last_event_at": "2026-11-29T03:52:39Z",
         "auth": "anonymous",
         "trades": 0,
         "trade_subs": [],
@@ -12091,7 +12091,7 @@
             "to": null
           }
         ],
-        "connected_s": 5323.2,
+        "connected_s": 5362.0,
         "disconnected_s": 12.0,
         "uptime_pct": 99.78
       },
@@ -12356,7 +12356,7 @@
             "to": null
           }
         ],
-        "connected_s": 5319.2,
+        "connected_s": 5360.6,
         "disconnected_s": 14.0,
         "uptime_pct": 99.74
       },
@@ -12378,7 +12378,7 @@
       },
       "latency": {
         "launch_to_detect": {
-          "n": 5534,
+          "n": 5594,
           "median": 0.64,
           "p90": 1.1,
           "min": -0.21,
@@ -12386,7 +12386,7 @@
         }
       },
       "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-      "updated_at": "2026-11-29T03:52:01Z"
+      "updated_at": "2026-11-29T03:52:40Z"
     },
     "feed_go_live_at": "2026-11-28T23:45:26Z"
   },
@@ -12397,12 +12397,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 1962,
-      "launches": 1915,
+      "events": 1979,
+      "launches": 1932,
       "reconnects": 156,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T03:17:13Z",
-      "last_event_at": "2026-11-29T03:52:15Z",
+      "last_event_at": "2026-11-29T03:52:59Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -12498,7 +12498,7 @@
           "to": null
         }
       ],
-      "connected_s": 5337.0,
+      "connected_s": 5381.4,
       "disconnected_s": 12.0,
       "uptime_pct": 99.78
     },
@@ -12763,7 +12763,7 @@
           "to": null
         }
       ],
-      "connected_s": 5335.7,
+      "connected_s": 5377.1,
       "disconnected_s": 14.0,
       "uptime_pct": 99.74
     },
@@ -12785,15 +12785,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 5574,
+        "n": 5634,
         "median": 0.64,
-        "p90": 1.1,
+        "p90": 1.09,
         "min": -0.21,
         "max": 1065.36
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T03:52:15Z"
+    "updated_at": "2026-11-29T03:52:59Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
