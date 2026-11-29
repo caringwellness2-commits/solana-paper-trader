@@ -634,6 +634,18 @@ def main():
                     if pos.get("pair") in raw:
                         raw[pos.get("pair")]["fetched_at"] = fp["ts"]
                         raw[pos.get("pair")]["_feed_source"] = fp["source"]
+        # one liquidity source per coin: Jupiter Tokens v2 total liquidity whenever we track the mint, so
+        # peak/entry drain exits never compare GeckoTerminal reserve against Jupiter or account-feed numbers
+        for sl_ in lab["sleeves"].values():
+            for q in list(sl_.get("positions") or []) + list(sl_.get("pending") or []):
+                ji = jup_items.get(q.get("mint") or "")
+                if ji and ji.get("liq") and q.get("pair") in live:
+                    live[q["pair"]] = (live[q["pair"]][0], ji["liq"])
+        for a in cand_addrs:
+            m = mint_of.get(a)
+            ji = jup_items.get(m or "")
+            if ji and ji.get("liq") and a in live:
+                live[a] = (live[a][0], ji["liq"])
     msgs = []
 
     def resolve_pending(name, sl):
