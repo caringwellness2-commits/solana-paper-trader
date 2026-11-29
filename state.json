@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T01:18:05Z",
+  "updated_at": "2026-11-29T01:19:04Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,30 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T22:19:41Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-28T22:19:51Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-28T22:20:01Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-28T22:20:11Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-28T22:20:21Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-28T22:20:31Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-28T22:20:41Z",
       "equity": 0.322237
@@ -4315,6 +4291,30 @@
     {
       "t": "2026-11-29T01:18:05Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:18:13Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:18:24Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:18:34Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:18:43Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:18:54Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T01:19:04Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T01:17:54Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (MoonBoy flow weak; CEO flow weak)."
+      "t": "2026-11-29T01:19:03Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (CEO flow weak)."
     },
     {
-      "t": "2026-11-29T01:17:54Z",
-      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. nelson: 5m volume pace 0.33x of 1h avg (<1.3); Artcoin: 5m volume pace 0.35x of 1h avg (<1.3); MoonBoy: 5m volume pace 0.34x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-29T01:19:03Z",
+      "msg": "No new entry: no entry signal among 11 shortlisted tokens (e.g. CEO: only 18 txns in 5m (<25)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4560,7 +4560,7 @@
   "strategy": {
     "name": "flow-structure v2",
     "source": "research defaults",
-    "tuned_at": "2026-11-28T23:53:21Z",
+    "tuned_at": "2026-11-29T01:17:54Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.3x, buys >= 55%, 5m -3..+20% | + chart (VWAP, breakout/higher lows, volume) + social checks | exit on price: SL -18%, sell 50% at +40%, trail 20% after +30%, time 40m",
     "params": {
       "age_min_minutes": 20,
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T01:18:05Z",
+    "t": "2026-11-29T01:19:04Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 11
@@ -5162,7 +5162,7 @@
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
         "cash": 0.29167267360046634,
-        "equity": 0.40746867360046635,
+        "equity": 0.29167267360046634,
         "positions": [
           {
             "mint": "8s3QkGmQh9Mt4cFRAwYRb6ZfXPVAbqF2zH4H8t25He7v",
@@ -5181,7 +5181,7 @@
             "fill_delay_s": 35.42,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 14.3,
+            "price_age_s": 20.1,
             "decision_price_age_s": 4.2,
             "regime": {
               "bucket": "hot",
@@ -5222,7 +5222,8 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 0.0
+            "last_move": 0.0,
+            "peak_liq": 1.357533849e-05
           },
           {
             "mint": "Mt5HhJH5DHPvk7yV8JZB47XYjniTH7bZfLnix4Rqep7",
@@ -5234,14 +5235,14 @@
             "entry_liq": 77349.629,
             "qty": 1960509.8868222828,
             "cost": 0.12500257440019982,
-            "peak": 1.0641404702299573,
-            "value": 0.115796,
+            "peak": 15.326043086631703,
+            "value": 0.0,
             "why": "age 1.7m, liq $76,677, 5m 95b/53s, 5m +15.7%",
             "fee": 0.012,
             "fill_delay_s": 25.33,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 14.3,
+            "price_age_s": 20.1,
             "decision_price_age_s": 15.1,
             "regime": {
               "bucket": "normal",
@@ -5282,7 +5283,9 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 0.09
+            "last_move": 15.33,
+            "peak_liq": 0.007,
+            "note": "exit due but no trades in the pool for 5 min (not sellable now)"
           }
         ],
         "recent": [
@@ -5451,7 +5454,7 @@
         "sumsq": 31818.789916935086,
         "pnl_sol": 0.06651499034026669,
         "peak_eq": 0.6825016892761187,
-        "max_dd_pct": 50.02455654240057,
+        "max_dd_pct": 57.264182904833106,
         "started_at": "2026-11-28T22:46:55Z",
         "last_entry": {
           "7ANMUA6V6US9UnJguguGJfnAiTCJQcwLaJNJP58Upump": 1795906035.0567079,
@@ -5478,9 +5481,9 @@
           "avg_pnl_pct": 4.92,
           "lcb95_pct": -31.79,
           "total_pnl_sol": 0.066515,
-          "equity": 0.407469,
-          "return_pct": -18.5,
-          "max_dd_pct": 50.0,
+          "equity": 0.291673,
+          "return_pct": -41.7,
+          "max_dd_pct": 57.3,
           "open": 2,
           "confidence": "low (<30 trades)",
           "promotion_eligible": false
@@ -5499,7 +5502,21 @@
         ],
         "control": false,
         "apply_avoid_filters": false,
-        "pending": [],
+        "pending": [
+          {
+            "side": "sell",
+            "pair": "DFz5Q8yNdQnSEhy7sZo9kBGHpp98J7s5oP85MhZmErfG",
+            "decision_t": 1795915093.9341655,
+            "delay_s": 2.0,
+            "queued_at": "2026-11-29T01:18:13Z",
+            "mint": "8s3QkGmQh9Mt4cFRAwYRb6ZfXPVAbqF2zH4H8t25He7v",
+            "symbol": "Fortnite2",
+            "why": "time stop 99m (move +0.0%)",
+            "frac": 1.0,
+            "fail": false,
+            "decision_price_age_s": 13.9
+          }
+        ],
         "day_pnl": {
           "2026-11-28": -0.11598669893585191
         },
@@ -6140,8 +6157,7 @@
           -42.63293783617242,
           -100.0
         ],
-        "retired": false,
-        "halt": "halt: UTC day realized <= -0.05 SOL"
+        "retired": false
       },
       "c_dip40": {
         "name": "c_dip40",
@@ -6258,78 +6274,74 @@
         },
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
-        "cash": 0.46,
-        "equity": 0.48943600000000004,
-        "positions": [
+        "cash": 0.48599885763036854,
+        "equity": 0.48599885763036854,
+        "positions": [],
+        "recent": [
           {
-            "mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
-            "pair": "BEkAQKhTwmozKZcswjDmpq7eg1Gk4hm3nfoH6XgPHAPb",
+            "t": "2026-11-29T01:18:34Z",
             "symbol": "CEO",
-            "t_open": 1795907925.652231,
-            "opened_at": "2026-11-28T23:18:45Z",
+            "pnl_pct": -35.0,
+            "pnl_sol": -0.014001,
+            "held_min": 119.8,
+            "reason": "time stop 119m (move -23.0%)",
+            "unique_mint": "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat",
             "entry_price": 4.3215316798589e-06,
-            "entry_liq": 95600.278,
-            "qty": 8597.290983586572,
-            "cost": 0.04,
-            "peak": 0.09003306764967522,
-            "value": 0.029436,
-            "why": "control: random liquid token",
-            "fee": 0.0125,
-            "fill_delay_s": 20.63,
+            "exit_price": 3.3312435634597e-06,
+            "stop_level": null,
+            "signal_time": null,
+            "created_at": null,
+            "decision_time": null,
+            "exit_reason": "time stop 119m (move -23.0%)",
+            "fees": 0.0125,
+            "fill_delay_s": 20.15,
+            "price_age_s": -0.1,
+            "liq_usd": 83163.1015,
+            "sell_result": "full",
             "fill_source": "snapshot_after_delay",
+            "fill_ts": 1795915114.0848205,
+            "price_sol": 3.3312435634597e-06,
             "delayed": true,
-            "price_age_s": 14.3,
-            "decision_price_age_s": 9.9,
-            "regime": {
-              "bucket": "normal",
-              "launches_1h": 219,
-              "graduates_1h": 13,
-              "sol_usd": null,
-              "utc_hour": 23
+            "fee": 0.0125,
+            "solusd": 70.39015645195215,
+            "fill_time": "2026-11-29T01:18:34Z",
+            "feed_era": "live_feed",
+            "data_source": "geckoterminal",
+            "market_cap_sol": 3327.5065,
+            "fee_rate": 0.0125,
+            "pool_type": "other",
+            "feeds_up": {
+              "pumpdev": true,
+              "portal": true,
+              "accounts": true,
+              "jupiter": true,
+              "at": "2026-11-29T01:18:34Z"
             },
-            "entry_fields": {
-              "holder_count": null,
-              "top10_gt": null,
-              "top10_rc": null,
-              "top10_source": null,
-              "single_holder_pct": null,
-              "dev_holding_pct": null,
-              "is_honeypot": null,
-              "rc_rugged": null,
-              "rc_danger": null,
-              "rc_risks": null,
-              "insiders": null,
-              "insider_networks_n": null,
-              "creator": null,
-              "prior_rug": null,
-              "prior_rug_evidence": null,
-              "created_at": null,
-              "migrated_at": null,
-              "grad_gap_s": null,
-              "complete": null,
-              "dex": "raydium",
-              "token_info_ok": false
-            },
-            "lab_version": 4,
-            "creator": null,
-            "last_move": -13.45
+            "feeds_up_exit": {
+              "pumpdev": true,
+              "portal": true,
+              "accounts": true,
+              "jupiter": true,
+              "at": "2026-11-29T01:18:34Z"
+            }
           }
         ],
-        "recent": [],
-        "n": 0,
+        "n": 1,
         "wins": 0,
-        "sum": 0.0,
-        "sumsq": 0.0,
-        "pnl_sol": 0.0,
+        "sum": -35.00285592407875,
+        "sumsq": 1225.199922841815,
+        "pnl_sol": -0.0140011423696315,
         "peak_eq": 0.5,
-        "max_dd_pct": 2.5183999999999984,
+        "max_dd_pct": 2.8038000000000007,
         "started_at": "2026-11-28T23:13:45Z",
         "last_entry": {
           "FfpFYBVWHHHmAvh67A1xrQxZNGvURSvMzUjyFNPfLoat": 1795907925.652231
         },
         "backtest": "CONTROL.",
         "start_sol": 0.5,
-        "day_pnl": {},
+        "day_pnl": {
+          "2026-11-29": -0.0140011423696315
+        },
         "pending": [],
         "control": true,
         "apply_avoid_filters": false,
@@ -6337,20 +6349,23 @@
           "mean_ex_top10_pct": null,
           "mean_ex_topN_pct": null,
           "p_mean_gt0": null,
-          "trades": 0,
+          "trades": 1,
           "wins": 0,
-          "win_rate": null,
-          "avg_pnl_pct": null,
+          "win_rate": 0.0,
+          "avg_pnl_pct": -35.0,
           "lcb95_pct": null,
-          "total_pnl_sol": 0.0,
-          "equity": 0.489436,
-          "return_pct": -2.1,
-          "max_dd_pct": 2.5,
-          "open": 1,
-          "confidence": "none yet",
+          "total_pnl_sol": -0.014001,
+          "equity": 0.485999,
+          "return_pct": -2.8,
+          "max_dd_pct": 2.8,
+          "open": 0,
+          "confidence": "very low (<10 trades)",
           "promotion_eligible": false
         },
-        "retired": false
+        "retired": false,
+        "top10": [
+          -35.00285592407875
+        ]
       },
       "r01": {
         "name": "r01",
@@ -7236,17 +7251,653 @@
         "top10": [
           -9.486454564032742
         ]
+      },
+      "act_surge": {
+        "name": "act_surge",
+        "desc": "activity surge (Reddit 'volume surfing' / LatencyZero activity metrics): >=40 txns/5m, >=60% buys, 0..+15% in 5m, liq >= $8k, pool 10 min..6 h old. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 100,
+          "sl": -30,
+          "time": 60,
+          "trail": [
+            40,
+            0.2
+          ],
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +100% / SL -30% / 60m / trail 20% after +40%",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see lab/backtest_results.json REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "brk_flow": {
+        "name": "brk_flow",
+        "desc": "30-min breakout on 3x volume with >=55% buys and >=30 txns/5m, liq >= $10k. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 100,
+          "sl": -30,
+          "time": 90,
+          "trail": [
+            50,
+            0.2
+          ],
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +100% / SL -30% / 90m / trail 20% after +50%",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see lab/backtest_results.json REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "young_mom_safe": {
+        "name": "young_mom_safe",
+        "desc": "young momentum (DexSnipe-style safety via avoid filters): pool 5-60 min, liq >= $10k, +5% in 5m on 2x volume, >=55% buys. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 80,
+          "sl": -25,
+          "time": 30,
+          "trail": [
+            25,
+            0.2
+          ],
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +80% / SL -25% / 30m / trail 20% after +25%",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see lab/backtest_results.json REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "trend_pb_flow": {
+        "name": "trend_pb_flow",
+        "desc": "uptrend pullback with healthy flow: +30% in 60m, 10-25% off the high, >=55% buys, >=30 txns/5m. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 40,
+          "sl": -20,
+          "time": 45,
+          "trail": null,
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +40% / SL -20% / 45m",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see lab/backtest_results.json REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "mature_scalp": {
+        "name": "mature_scalp",
+        "desc": "older deep pool scalp (clusterz 'older token'): pool >= 6 h, liq >= $40k, 2x volume, 0..+8% in 5m, >=60% buys. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 20,
+          "sl": -12,
+          "time": 30,
+          "trail": null,
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +20% / SL -12% / 30m",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see lab/backtest_results.json REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "curve_ride_70": {
+        "name": "curve_ride_70",
+        "desc": "NEAR-BONDING: coin still on the pump.fun curve at 70-95% progress (from SOL mcap; sniper focus list only sees mcap >= $20k, ~78%+), >=20 txns/5m, >=55% buyers, 5m change >= 0, creator <=1 launch/24h, RugCheck not danger. Exit at the FIRST PumpSwap price >=2 s after migration (92% of graduates trade below grad price at 1h), else TP +40 / SL -20 / 20 min. Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 40,
+          "sl": -20,
+          "time": 20,
+          "trail": null,
+          "liq_emergency": 3000,
+          "exit_on_migration": true
+        },
+        "exit_label": "TP +40% / SL -20% / 20m",
+        "kind": "sniper",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "curve_ride_85": {
+        "name": "curve_ride_85",
+        "desc": "NEAR-BONDING (late): same as curve_ride_70 but 85-98% progress (higher P(graduate), smaller upside). Exit at first PumpSwap price after migration, else TP +40 / SL -20 / 20 min. Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 40,
+          "sl": -20,
+          "time": 20,
+          "trail": null,
+          "liq_emergency": 3000,
+          "exit_on_migration": true
+        },
+        "exit_label": "TP +40% / SL -20% / 20m",
+        "kind": "sniper",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "snipe_fresh10": {
+        "name": "snipe_fresh10",
+        "desc": "FRESH PAIR <=10 min: liq >= $8k, >=20 txns/5m, >=60% buyers, 5m -5..+40%, creator <=1 launch/24h (no serial deployer), top-10 < 35% if known, RugCheck not danger. Exit TP +60 / SL -25 / trail 20% after +25% / 10-min time stop. Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 60,
+          "sl": -25,
+          "time": 10,
+          "trail": [
+            25,
+            0.2
+          ],
+          "liq_emergency": 3000
+        },
+        "exit_label": "TP +60% / SL -25% / 10m / trail 20% after +25%",
+        "kind": "sniper",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "snipe_fresh30": {
+        "name": "snipe_fresh30",
+        "desc": "FRESH PAIR: identical entry to snipe_fresh10; 30-min time stop (paired comparison vs 10 min). Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 60,
+          "sl": -25,
+          "time": 30,
+          "trail": [
+            25,
+            0.2
+          ],
+          "liq_emergency": 3000
+        },
+        "exit_label": "TP +60% / SL -25% / 30m / trail 20% after +25%",
+        "kind": "sniper",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "snipe_fresh_pkdrain": {
+        "name": "snipe_fresh_pkdrain",
+        "desc": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain). Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 60,
+          "sl": -25,
+          "time": 10,
+          "trail": [
+            25,
+            0.2
+          ],
+          "liq_emergency": 3000,
+          "liq_peak_drain": 0.2
+        },
+        "exit_label": "TP +60% / SL -25% / 10m / trail 20% after +25%",
+        "kind": "sniper",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "surv_brk": {
+        "name": "surv_brk",
+        "desc": "M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, 5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied). Exit -12% stop, 15% trail armed after +20%, 60 min. Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 1000,
+          "sl": -12,
+          "time": 60,
+          "trail": [
+            20,
+            0.15
+          ],
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +1000% / SL -12% / 60m / trail 15% after +20%",
+        "kind": "series",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "see REAL_COST block",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": true,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
+      },
+      "grad_liq15": {
+        "name": "grad_liq15",
+        "desc": "M2 GRAD-LIQ15: C-MIG (buy at migration) + creator <=1 launch/24h + liq >= $15k; dev-buy filter unavailable. Hard stop -25%, 36-min time stop. A/B vs c_mig control. Real Phantom cost model.",
+        "sizing": "fixed 0.05 SOL x max 2",
+        "exit": {
+          "tp": 100000,
+          "sl": -25,
+          "time": 36,
+          "trail": null,
+          "liq_emergency": 5000
+        },
+        "exit_label": "TP +100000% / SL -25% / 36m",
+        "kind": "catalog",
+        "cash": 0.52,
+        "equity": 0.52,
+        "positions": [],
+        "recent": [],
+        "n": 0,
+        "wins": 0,
+        "sum": 0.0,
+        "sumsq": 0.0,
+        "pnl_sol": 0.0,
+        "peak_eq": 0.52,
+        "max_dd_pct": 0.0,
+        "started_at": "2026-11-29T01:18:13Z",
+        "last_entry": {},
+        "backtest": "live-only; fill-real v2 anchor about -4% net",
+        "start_sol": 0.52,
+        "day_pnl": {},
+        "pending": [],
+        "control": false,
+        "apply_avoid_filters": false,
+        "retired": false,
+        "stats": {
+          "mean_ex_top10_pct": null,
+          "mean_ex_topN_pct": null,
+          "p_mean_gt0": null,
+          "trades": 0,
+          "wins": 0,
+          "win_rate": null,
+          "avg_pnl_pct": null,
+          "lcb95_pct": null,
+          "total_pnl_sol": 0.0,
+          "equity": 0.52,
+          "return_pct": 0.0,
+          "max_dd_pct": 0.0,
+          "open": 0,
+          "confidence": "none yet",
+          "promotion_eligible": false
+        }
       }
     },
-    "version": 5,
-    "updated_at": "2026-11-28T23:55:41Z",
-    "promotion_rule": "Pre-registered (lab/preregistration.json, v5). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/27 (Bonferroni over 27 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
+    "version": 6,
+    "updated_at": "2026-11-29T01:18:54Z",
+    "promotion_rule": "Pre-registered (lab/preregistration.json, v6). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/39 (Bonferroni over 39 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
     "ledger_start_sol": 0.5,
     "backtest": {
       "survivor_bias_note": "OHLCV includes pools taken from GeckoTerminal trending / top-24h-volume lists at fetch time; those pools survived by construction, so their past looks better than a live entry would have been. OHLCV_REC and SNAP use only pools our bot picked in real time.",
       "label": "BACKTEST on real recorded data (not live results)",
-      "generated_utc": "2026-11-28T22:43:54Z",
-      "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; 0.15 SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
+      "generated_utc": "2026-11-29T01:16:33Z",
+      "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; official pump.fun fee (1.25% bonding curve; canonical PumpSwap tiers by SOL mcap; 1.25% if mcap unknown or non-canonical pool) + 0.002 SOL/side; 0.15 SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
       "series": {
         "SNAP": 187,
         "OHLCV": 306,
@@ -7261,21 +7912,21 @@
           "test": {
             "n": 15,
             "win_rate": 0.133,
-            "mean_pct": -4.29,
-            "median_pct": -6.44
+            "mean_pct": -4.65,
+            "median_pct": -6.9
           },
           "wf": {
             "n": 37,
             "win_rate": 0.108,
-            "mean_pct": -5.22,
-            "lcb95_mean_pct": -6.51,
-            "max_dd_ledger_pct": 57.9
+            "mean_pct": -5.39,
+            "lcb95_mean_pct": -6.7,
+            "max_dd_ledger_pct": 59.9
           },
           "ho": {
             "n": 13,
             "win_rate": 0.0,
-            "mean_pct": -8.46,
-            "mean_ex_top10_pct": -15.15,
+            "mean_pct": -8.74,
+            "mean_ex_top10_pct": -15.3,
             "p_mean_gt0": 1.0
           },
           "sig": false,
@@ -7283,9 +7934,9 @@
           "hiwin_test": {
             "n": 15,
             "win_rate": 0.4,
-            "mean_pct": -4.79,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -8.67
+            "mean_pct": -5.14,
+            "avg_win_pct": 0.72,
+            "avg_loss_pct": -9.04
           }
         },
         {
@@ -7296,31 +7947,31 @@
           "test": {
             "n": 10,
             "win_rate": 0.2,
-            "mean_pct": -4.81,
-            "median_pct": -6.48
+            "mean_pct": -4.99,
+            "median_pct": -6.86
           },
           "wf": {
             "n": 24,
             "win_rate": 0.167,
-            "mean_pct": -6.99,
-            "lcb95_mean_pct": -10.38,
-            "max_dd_ledger_pct": 52.9
+            "mean_pct": -7.04,
+            "lcb95_mean_pct": -10.43,
+            "max_dd_ledger_pct": 53.0
           },
           "ho": {
             "n": 8,
             "win_rate": 0.0,
-            "mean_pct": -18.27,
+            "mean_pct": -18.54,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.9389
+            "p_mean_gt0": 0.9422
           },
           "sig": false,
           "hiwin_exit": "TP +12% / SL -40% / 90m",
           "hiwin_test": {
             "n": 10,
-            "win_rate": 0.4,
-            "mean_pct": -12.67,
-            "avg_win_pct": 4.83,
-            "avg_loss_pct": -24.33
+            "win_rate": 0.3,
+            "mean_pct": -15.41,
+            "avg_win_pct": 4.38,
+            "avg_loss_pct": -23.9
           }
         },
         {
@@ -7331,31 +7982,31 @@
           "test": {
             "n": 5,
             "win_rate": 0.4,
-            "mean_pct": -5.81,
-            "median_pct": -3.66
+            "mean_pct": -6.16,
+            "median_pct": -4.05
           },
           "wf": {
             "n": 12,
             "win_rate": 0.25,
-            "mean_pct": -7.06,
-            "lcb95_mean_pct": -10.5,
-            "max_dd_ledger_pct": 25.7
+            "mean_pct": -7.34,
+            "lcb95_mean_pct": -10.77,
+            "max_dd_ledger_pct": 26.4
           },
           "ho": {
             "n": 5,
             "win_rate": 0.4,
-            "mean_pct": -2.66,
+            "mean_pct": -2.91,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.9684
+            "p_mean_gt0": 0.9765
           },
           "sig": false,
           "hiwin_exit": "TP +20% / SL -40% / 90m",
           "hiwin_test": {
             "n": 5,
             "win_rate": 0.2,
-            "mean_pct": -21.4,
-            "avg_win_pct": 12.41,
-            "avg_loss_pct": -29.85
+            "mean_pct": -21.67,
+            "avg_win_pct": 12.24,
+            "avg_loss_pct": -30.15
           }
         },
         {
@@ -7366,21 +8017,21 @@
           "test": {
             "n": 17,
             "win_rate": 0.118,
-            "mean_pct": -7.07,
-            "median_pct": -5.21
+            "mean_pct": -7.33,
+            "median_pct": -5.58
           },
           "wf": {
             "n": 41,
             "win_rate": 0.122,
-            "mean_pct": -5.56,
-            "lcb95_mean_pct": -7.91,
-            "max_dd_ledger_pct": 68.3
+            "mean_pct": -5.84,
+            "lcb95_mean_pct": -8.19,
+            "max_dd_ledger_pct": 71.8
           },
           "ho": {
             "n": 14,
             "win_rate": 0.0,
-            "mean_pct": -7.98,
-            "mean_ex_top10_pct": -13.94,
+            "mean_pct": -8.26,
+            "mean_ex_top10_pct": -14.29,
             "p_mean_gt0": 1.0
           },
           "sig": false,
@@ -7388,9 +8039,9 @@
           "hiwin_test": {
             "n": 17,
             "win_rate": 0.118,
-            "mean_pct": -7.05,
-            "avg_win_pct": 6.71,
-            "avg_loss_pct": -8.88
+            "mean_pct": -7.31,
+            "avg_win_pct": 6.32,
+            "avg_loss_pct": -9.13
           }
         },
         {
@@ -7401,20 +8052,20 @@
           "test": {
             "n": 14,
             "win_rate": 0.286,
-            "mean_pct": -2.82,
-            "median_pct": -5.2
+            "mean_pct": -3.16,
+            "median_pct": -5.49
           },
           "wf": {
             "n": 33,
             "win_rate": 0.182,
-            "mean_pct": -5.33,
-            "lcb95_mean_pct": -7.51,
-            "max_dd_ledger_pct": 52.8
+            "mean_pct": -5.69,
+            "lcb95_mean_pct": -7.86,
+            "max_dd_ledger_pct": 56.3
           },
           "ho": {
             "n": 11,
             "win_rate": 0.0,
-            "mean_pct": -9.08,
+            "mean_pct": -9.41,
             "mean_ex_top10_pct": null,
             "p_mean_gt0": 1.0
           },
@@ -7423,9 +8074,9 @@
           "hiwin_test": {
             "n": 14,
             "win_rate": 0.357,
-            "mean_pct": -5.03,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -8.41
+            "mean_pct": -5.36,
+            "avg_win_pct": 0.71,
+            "avg_loss_pct": -8.73
           }
         },
         {
@@ -7436,21 +8087,21 @@
           "test": {
             "n": 17,
             "win_rate": 0.059,
-            "mean_pct": -11.65,
-            "median_pct": -6.55
+            "mean_pct": -11.81,
+            "median_pct": -7.02
           },
           "wf": {
             "n": 40,
             "win_rate": 0.075,
-            "mean_pct": -8.11,
-            "lcb95_mean_pct": -12.86,
-            "max_dd_ledger_pct": 97.3
+            "mean_pct": -8.23,
+            "lcb95_mean_pct": -12.98,
+            "max_dd_ledger_pct": 98.8
           },
           "ho": {
             "n": 14,
             "win_rate": 0.0,
-            "mean_pct": -7.09,
-            "mean_ex_top10_pct": -12.67,
+            "mean_pct": -7.2,
+            "mean_ex_top10_pct": -12.93,
             "p_mean_gt0": 1.0
           },
           "sig": false,
@@ -7458,9 +8109,79 @@
           "hiwin_test": {
             "n": 17,
             "win_rate": 0.412,
-            "mean_pct": -17.06,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -29.72
+            "mean_pct": -17.21,
+            "avg_win_pct": 0.84,
+            "avg_loss_pct": -29.84
+          }
+        },
+        {
+          "dataset": "SNAP",
+          "rule": "act_surge",
+          "signals": 24,
+          "exit": "TP +100% / SL -30% / 60m / trail 20% after +40%",
+          "test": {
+            "n": 6,
+            "win_rate": 0.0,
+            "mean_pct": -45.14,
+            "median_pct": -29.35
+          },
+          "wf": {
+            "n": 14,
+            "win_rate": 0.0,
+            "mean_pct": -56.35,
+            "lcb95_mean_pct": -77.94,
+            "max_dd_ledger_pct": 236.7
+          },
+          "ho": {
+            "n": 5,
+            "win_rate": 0.0,
+            "mean_pct": -8.07,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +100% / SL -30% / 60m / trail 20% after +40%",
+          "hiwin_test": {
+            "n": 6,
+            "win_rate": 0.0,
+            "mean_pct": -45.14,
+            "avg_win_pct": null,
+            "avg_loss_pct": -45.14
+          }
+        },
+        {
+          "dataset": "SNAP",
+          "rule": "mature_scalp",
+          "signals": 25,
+          "exit": "TP +20% / SL -12% / 30m",
+          "test": {
+            "n": 6,
+            "win_rate": 0.167,
+            "mean_pct": -2.33,
+            "median_pct": -4.72
+          },
+          "wf": {
+            "n": 15,
+            "win_rate": 0.067,
+            "mean_pct": -5.79,
+            "lcb95_mean_pct": -9.68,
+            "max_dd_ledger_pct": 26.1
+          },
+          "ho": {
+            "n": 5,
+            "win_rate": 0.0,
+            "mean_pct": -5.87,
+            "mean_ex_top10_pct": null,
+            "p_mean_gt0": 1.0
+          },
+          "sig": false,
+          "hiwin_exit": "TP +20% / SL -12% / 30m",
+          "hiwin_test": {
+            "n": 6,
+            "win_rate": 0.167,
+            "mean_pct": -2.33,
+            "avg_win_pct": 11.62,
+            "avg_loss_pct": -5.12
           }
         },
         {
@@ -7471,21 +8192,21 @@
           "test": {
             "n": 28,
             "win_rate": 0.036,
-            "mean_pct": -9.36,
-            "median_pct": -6.55
+            "mean_pct": -8.82,
+            "median_pct": -7.04
           },
           "wf": {
             "n": 69,
             "win_rate": 0.043,
-            "mean_pct": -8.56,
-            "lcb95_mean_pct": -10.34,
-            "max_dd_ledger_pct": 177.1
+            "mean_pct": -8.49,
+            "lcb95_mean_pct": -10.09,
+            "max_dd_ledger_pct": 175.7
           },
           "ho": {
             "n": 23,
             "win_rate": 0.087,
-            "mean_pct": -6.13,
-            "mean_ex_top10_pct": -9.72,
+            "mean_pct": -6.8,
+            "mean_ex_top10_pct": -10.99,
             "p_mean_gt0": 1.0
           },
           "sig": false,
@@ -7493,9 +8214,9 @@
           "hiwin_test": {
             "n": 28,
             "win_rate": 0.107,
-            "mean_pct": -14.58,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -16.46
+            "mean_pct": -14.29,
+            "avg_win_pct": 0.64,
+            "avg_loss_pct": -16.08
           }
         },
         {
@@ -7506,31 +8227,31 @@
           "test": {
             "n": 31,
             "win_rate": 0.29,
-            "mean_pct": -5.21,
-            "median_pct": -6.55
+            "mean_pct": -4.62,
+            "median_pct": -7.02
           },
           "wf": {
             "n": 75,
-            "win_rate": 0.307,
-            "mean_pct": -6.18,
-            "lcb95_mean_pct": -10.86,
-            "max_dd_ledger_pct": 139.0
+            "win_rate": 0.293,
+            "mean_pct": -5.91,
+            "lcb95_mean_pct": -10.48,
+            "max_dd_ledger_pct": 141.4
           },
           "ho": {
             "n": 26,
             "win_rate": 0.308,
-            "mean_pct": -8.65,
-            "mean_ex_top10_pct": -18.28,
-            "p_mean_gt0": 0.995
+            "mean_pct": -10.88,
+            "mean_ex_top10_pct": -21.34,
+            "p_mean_gt0": 0.999
           },
           "sig": false,
           "hiwin_exit": "TP +30% / SL -30% / 90m",
           "hiwin_test": {
             "n": 31,
             "win_rate": 0.29,
-            "mean_pct": -5.21,
-            "avg_win_pct": 17.05,
-            "avg_loss_pct": -14.31
+            "mean_pct": -4.62,
+            "avg_win_pct": 16.48,
+            "avg_loss_pct": -13.25
           }
         },
         {
@@ -7541,20 +8262,20 @@
           "test": {
             "n": 12,
             "win_rate": 0.0,
-            "mean_pct": -84.3,
+            "mean_pct": -84.23,
             "median_pct": -99.8
           },
           "wf": {
             "n": 29,
             "win_rate": 0.069,
-            "mean_pct": -65.22,
-            "lcb95_mean_pct": -81.32,
-            "max_dd_ledger_pct": 567.5
+            "mean_pct": -65.32,
+            "lcb95_mean_pct": -81.38,
+            "max_dd_ledger_pct": 568.3
           },
           "ho": {
             "n": 10,
             "win_rate": 0.1,
-            "mean_pct": -71.87,
+            "mean_pct": -71.99,
             "mean_ex_top10_pct": null,
             "p_mean_gt0": 1.0
           },
@@ -7563,9 +8284,9 @@
           "hiwin_test": {
             "n": 12,
             "win_rate": 0.0,
-            "mean_pct": -84.3,
+            "mean_pct": -84.23,
             "avg_win_pct": null,
-            "avg_loss_pct": -84.3
+            "avg_loss_pct": -84.23
           }
         },
         {
@@ -7575,32 +8296,32 @@
           "exit": "TP +35% / SL -40% / 90m",
           "test": {
             "n": 578,
-            "win_rate": 0.112,
-            "mean_pct": -6.49,
-            "median_pct": -6.89
+            "win_rate": 0.109,
+            "mean_pct": -6.65,
+            "median_pct": -7.36
           },
           "wf": {
             "n": 1444,
-            "win_rate": 0.09,
-            "mean_pct": -6.34,
-            "lcb95_mean_pct": -6.71,
-            "max_dd_ledger_pct": 2747.8
+            "win_rate": 0.086,
+            "mean_pct": -6.58,
+            "lcb95_mean_pct": -6.95,
+            "max_dd_ledger_pct": 2851.0
           },
           "ho": {
             "n": 482,
             "win_rate": 0.127,
-            "mean_pct": -6.16,
-            "mean_ex_top10_pct": -6.86,
+            "mean_pct": -6.32,
+            "mean_ex_top10_pct": -7.05,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 578,
-            "win_rate": 0.171,
-            "mean_pct": -7.08,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -8.76
+            "win_rate": 0.164,
+            "mean_pct": -7.23,
+            "avg_win_pct": 1.53,
+            "avg_loss_pct": -8.95
           }
         },
         {
@@ -7610,32 +8331,32 @@
           "exit": "TP +100% / SL -40% / 90m / trail 35% after +15%",
           "test": {
             "n": 68,
-            "win_rate": 0.338,
-            "mean_pct": -2.19,
-            "median_pct": -8.76
+            "win_rate": 0.353,
+            "mean_pct": -1.49,
+            "median_pct": -8.15
           },
           "wf": {
             "n": 168,
-            "win_rate": 0.345,
-            "mean_pct": -4.31,
-            "lcb95_mean_pct": -7.8,
-            "max_dd_ledger_pct": 245.9
+            "win_rate": 0.411,
+            "mean_pct": -3.74,
+            "lcb95_mean_pct": -6.61,
+            "max_dd_ledger_pct": 222.2
           },
           "ho": {
             "n": 57,
             "win_rate": 0.281,
-            "mean_pct": -8.6,
-            "mean_ex_top10_pct": -16.1,
-            "p_mean_gt0": 0.9975
+            "mean_pct": -8.18,
+            "mean_ex_top10_pct": -15.84,
+            "p_mean_gt0": 0.9961
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 68,
-            "win_rate": 0.691,
-            "mean_pct": -5.96,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -21.61
+            "win_rate": 0.706,
+            "mean_pct": -5.27,
+            "avg_win_pct": 1.72,
+            "avg_loss_pct": -22.06
           }
         },
         {
@@ -7646,31 +8367,31 @@
           "test": {
             "n": 61,
             "win_rate": 0.311,
-            "mean_pct": 0.41,
-            "median_pct": -15.62
+            "mean_pct": 1.31,
+            "median_pct": -14.41
           },
           "wf": {
             "n": 151,
-            "win_rate": 0.377,
-            "mean_pct": 1.9,
-            "lcb95_mean_pct": -4.79,
-            "max_dd_ledger_pct": 124.9
+            "win_rate": 0.384,
+            "mean_pct": 2.67,
+            "lcb95_mean_pct": -4.04,
+            "max_dd_ledger_pct": 113.0
           },
           "ho": {
             "n": 51,
             "win_rate": 0.353,
-            "mean_pct": -2.59,
-            "mean_ex_top10_pct": -17.04,
-            "p_mean_gt0": 0.6925
+            "mean_pct": -2.3,
+            "mean_ex_top10_pct": -16.77,
+            "p_mean_gt0": 0.672
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 61,
-            "win_rate": 0.639,
-            "mean_pct": -10.94,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -32.17
+            "win_rate": 0.656,
+            "mean_pct": -9.71,
+            "avg_win_pct": 1.75,
+            "avg_loss_pct": -31.54
           }
         },
         {
@@ -7681,31 +8402,31 @@
           "test": {
             "n": 26,
             "win_rate": 0.462,
-            "mean_pct": 5.11,
-            "median_pct": -1.37
+            "mean_pct": 5.9,
+            "median_pct": -1.06
           },
           "wf": {
             "n": 64,
-            "win_rate": 0.562,
-            "mean_pct": 7.61,
-            "lcb95_mean_pct": -0.74,
-            "max_dd_ledger_pct": 60.1
+            "win_rate": 0.547,
+            "mean_pct": 8.53,
+            "lcb95_mean_pct": 0.1,
+            "max_dd_ledger_pct": 59.0
           },
           "ho": {
             "n": 22,
             "win_rate": 0.318,
-            "mean_pct": -6.21,
-            "mean_ex_top10_pct": -31.92,
-            "p_mean_gt0": 0.7713
+            "mean_pct": -5.5,
+            "mean_ex_top10_pct": -31.49,
+            "p_mean_gt0": 0.7419
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 26,
             "win_rate": 0.692,
-            "mean_pct": -8.34,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -29.45
+            "mean_pct": -7.64,
+            "avg_win_pct": 1.78,
+            "avg_loss_pct": -28.85
           }
         },
         {
@@ -7716,31 +8437,31 @@
           "test": {
             "n": 8,
             "win_rate": 0.125,
-            "mean_pct": -14.06,
-            "median_pct": -30.35
+            "mean_pct": -13.2,
+            "median_pct": -29.7
           },
           "wf": {
             "n": 18,
             "win_rate": 0.333,
-            "mean_pct": -7.96,
-            "lcb95_mean_pct": -20.73,
-            "max_dd_ledger_pct": 46.6
+            "mean_pct": -7.25,
+            "lcb95_mean_pct": -20.21,
+            "max_dd_ledger_pct": 44.1
           },
           "ho": {
             "n": 7,
             "win_rate": 0.571,
-            "mean_pct": 4.14,
+            "mean_pct": 5.54,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.3118
+            "p_mean_gt0": 0.2582
           },
           "sig": false,
           "hiwin_exit": "TP +12% / SL -40% / 90m",
           "hiwin_test": {
             "n": 8,
             "win_rate": 0.625,
-            "mean_pct": -13.59,
-            "avg_win_pct": 4.83,
-            "avg_loss_pct": -44.28
+            "mean_pct": -12.79,
+            "avg_win_pct": 5.84,
+            "avg_loss_pct": -43.85
           }
         },
         {
@@ -7750,32 +8471,32 @@
           "exit": "TP +35% / SL -40% / 90m",
           "test": {
             "n": 671,
-            "win_rate": 0.094,
-            "mean_pct": -6.26,
-            "median_pct": -6.8
+            "win_rate": 0.091,
+            "mean_pct": -6.49,
+            "median_pct": -7.24
           },
           "wf": {
             "n": 1676,
-            "win_rate": 0.068,
-            "mean_pct": -6.34,
-            "lcb95_mean_pct": -6.59,
-            "max_dd_ledger_pct": 3197.6
+            "win_rate": 0.065,
+            "mean_pct": -6.62,
+            "lcb95_mean_pct": -6.87,
+            "max_dd_ledger_pct": 3335.5
           },
           "ho": {
             "n": 559,
-            "win_rate": 0.1,
-            "mean_pct": -6.11,
-            "mean_ex_top10_pct": -6.7,
+            "win_rate": 0.107,
+            "mean_pct": -6.35,
+            "mean_ex_top10_pct": -6.97,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 671,
-            "win_rate": 0.13,
-            "mean_pct": -6.72,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -7.87
+            "win_rate": 0.127,
+            "mean_pct": -6.94,
+            "avg_win_pct": 1.49,
+            "avg_loss_pct": -8.17
           }
         },
         {
@@ -7786,31 +8507,31 @@
           "test": {
             "n": 29,
             "win_rate": 0.241,
-            "mean_pct": -3.5,
-            "median_pct": -21.32
+            "mean_pct": -2.83,
+            "median_pct": -20.49
           },
           "wf": {
             "n": 70,
             "win_rate": 0.329,
-            "mean_pct": -3.12,
-            "lcb95_mean_pct": -10.76,
-            "max_dd_ledger_pct": 142.9
+            "mean_pct": -2.38,
+            "lcb95_mean_pct": -10.02,
+            "max_dd_ledger_pct": 139.0
           },
           "ho": {
             "n": 24,
             "win_rate": 0.25,
-            "mean_pct": -8.04,
-            "mean_ex_top10_pct": -32.45,
-            "p_mean_gt0": 0.8302
+            "mean_pct": -7.47,
+            "mean_ex_top10_pct": -31.97,
+            "p_mean_gt0": 0.8088
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 29,
             "win_rate": 0.655,
-            "mean_pct": -7.57,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -23.92
+            "mean_pct": -6.88,
+            "avg_win_pct": 1.64,
+            "avg_loss_pct": -23.06
           }
         },
         {
@@ -7821,31 +8542,31 @@
           "test": {
             "n": 542,
             "win_rate": 0.089,
-            "mean_pct": -6.33,
-            "median_pct": -6.89
+            "mean_pct": -6.55,
+            "median_pct": -7.35
           },
           "wf": {
             "n": 1354,
-            "win_rate": 0.078,
-            "mean_pct": -6.21,
-            "lcb95_mean_pct": -6.54,
-            "max_dd_ledger_pct": 2527.9
+            "win_rate": 0.073,
+            "mean_pct": -6.49,
+            "lcb95_mean_pct": -6.82,
+            "max_dd_ledger_pct": 2639.6
           },
           "ho": {
             "n": 452,
-            "win_rate": 0.102,
-            "mean_pct": -5.31,
-            "mean_ex_top10_pct": -6.82,
+            "win_rate": 0.1,
+            "mean_pct": -5.58,
+            "mean_ex_top10_pct": -7.1,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 542,
-            "win_rate": 0.12,
-            "mean_pct": -6.81,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -7.87
+            "win_rate": 0.116,
+            "mean_pct": -7.03,
+            "avg_win_pct": 1.37,
+            "avg_loss_pct": -8.13
           }
         },
         {
@@ -7855,32 +8576,32 @@
           "exit": "TP +100% / SL -25% / 90m",
           "test": {
             "n": 1914,
-            "win_rate": 0.134,
-            "mean_pct": -5.51,
-            "median_pct": -6.65
+            "win_rate": 0.138,
+            "mean_pct": -5.59,
+            "median_pct": -7.08
           },
           "wf": {
             "n": 4784,
-            "win_rate": 0.093,
-            "mean_pct": -6.16,
-            "lcb95_mean_pct": -6.42,
-            "max_dd_ledger_pct": 8913.9
+            "win_rate": 0.094,
+            "mean_pct": -6.37,
+            "lcb95_mean_pct": -6.63,
+            "max_dd_ledger_pct": 9214.2
           },
           "ho": {
             "n": 1595,
-            "win_rate": 0.137,
-            "mean_pct": -5.52,
-            "mean_ex_top10_pct": -6.11,
+            "win_rate": 0.143,
+            "mean_pct": -5.54,
+            "mean_ex_top10_pct": -6.15,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 1914,
-            "win_rate": 0.205,
-            "mean_pct": -6.69,
-            "avg_win_pct": 1.03,
-            "avg_loss_pct": -8.69
+            "win_rate": 0.204,
+            "mean_pct": -6.77,
+            "avg_win_pct": 1.65,
+            "avg_loss_pct": -8.92
           }
         },
         {
@@ -7890,32 +8611,32 @@
           "exit": "TP +30% / SL -30% / 90m",
           "test": {
             "n": 85,
-            "win_rate": 0.329,
-            "mean_pct": -11.63,
-            "median_pct": -7.46
+            "win_rate": 0.341,
+            "mean_pct": -11.53,
+            "median_pct": -7.84
           },
           "wf": {
             "n": 211,
-            "win_rate": 0.365,
-            "mean_pct": -11.44,
-            "lcb95_mean_pct": -15.26,
-            "max_dd_ledger_pct": 762.2
+            "win_rate": 0.37,
+            "mean_pct": -11.28,
+            "lcb95_mean_pct": -15.11,
+            "max_dd_ledger_pct": 753.7
           },
           "ho": {
             "n": 71,
-            "win_rate": 0.31,
-            "mean_pct": -9.79,
-            "mean_ex_top10_pct": -14.99,
-            "p_mean_gt0": 0.9996
+            "win_rate": 0.324,
+            "mean_pct": -9.54,
+            "mean_ex_top10_pct": -14.88,
+            "p_mean_gt0": 0.9994
           },
           "sig": false,
           "hiwin_exit": "TP +30% / SL -30% / 90m",
           "hiwin_test": {
             "n": 85,
-            "win_rate": 0.329,
-            "mean_pct": -11.63,
-            "avg_win_pct": 21.03,
-            "avg_loss_pct": -27.67
+            "win_rate": 0.341,
+            "mean_pct": -11.53,
+            "avg_win_pct": 20.44,
+            "avg_loss_pct": -28.09
           }
         },
         {
@@ -7926,31 +8647,31 @@
           "test": {
             "n": 15,
             "win_rate": 0.667,
-            "mean_pct": 8.35,
-            "median_pct": 16.84
+            "mean_pct": 8.58,
+            "median_pct": 16.24
           },
           "wf": {
             "n": 35,
             "win_rate": 0.743,
-            "mean_pct": 7.9,
-            "lcb95_mean_pct": -8.0,
-            "max_dd_ledger_pct": 38.9
+            "mean_pct": 8.42,
+            "lcb95_mean_pct": -7.59,
+            "max_dd_ledger_pct": 38.4
           },
           "ho": {
             "n": 12,
             "win_rate": 0.75,
-            "mean_pct": 23.26,
+            "mean_pct": 23.17,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.0367
+            "p_mean_gt0": 0.0382
           },
           "sig": false,
           "hiwin_exit": "TP +100000% / SL -100% / 60m",
           "hiwin_test": {
             "n": 15,
             "win_rate": 0.667,
-            "mean_pct": 8.35,
-            "avg_win_pct": 32.57,
-            "avg_loss_pct": -40.1
+            "mean_pct": 8.58,
+            "avg_win_pct": 32.87,
+            "avg_loss_pct": -39.99
           }
         },
         {
@@ -7961,31 +8682,31 @@
           "test": {
             "n": 222,
             "win_rate": 0.257,
-            "mean_pct": -5.53,
-            "median_pct": -6.35
+            "mean_pct": -5.07,
+            "median_pct": -6.12
           },
           "wf": {
             "n": 553,
             "win_rate": 0.159,
-            "mean_pct": -5.28,
-            "lcb95_mean_pct": -6.03,
-            "max_dd_ledger_pct": 876.2
+            "mean_pct": -5.08,
+            "lcb95_mean_pct": -5.82,
+            "max_dd_ledger_pct": 842.7
           },
           "ho": {
             "n": 185,
-            "win_rate": 0.238,
-            "mean_pct": -6.47,
-            "mean_ex_top10_pct": -8.36,
+            "win_rate": 0.243,
+            "mean_pct": -5.98,
+            "mean_ex_top10_pct": -7.93,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 222,
-            "win_rate": 0.333,
-            "mean_pct": -6.73,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -10.6
+            "win_rate": 0.324,
+            "mean_pct": -6.28,
+            "avg_win_pct": 1.74,
+            "avg_loss_pct": -10.13
           }
         },
         {
@@ -7996,31 +8717,31 @@
           "test": {
             "n": 52,
             "win_rate": 0.423,
-            "mean_pct": -2.93,
-            "median_pct": -4.27
+            "mean_pct": -1.93,
+            "median_pct": -2.89
           },
           "wf": {
             "n": 128,
-            "win_rate": 0.398,
-            "mean_pct": -5.56,
-            "lcb95_mean_pct": -8.6,
-            "max_dd_ledger_pct": 230.9
+            "win_rate": 0.43,
+            "mean_pct": -4.64,
+            "lcb95_mean_pct": -7.73,
+            "max_dd_ledger_pct": 204.8
           },
           "ho": {
             "n": 43,
             "win_rate": 0.279,
-            "mean_pct": -10.2,
-            "mean_ex_top10_pct": -21.36,
-            "p_mean_gt0": 0.997
+            "mean_pct": -9.51,
+            "mean_ex_top10_pct": -20.81,
+            "p_mean_gt0": 0.9945
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 52,
-            "win_rate": 0.673,
-            "mean_pct": -6.15,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -20.96
+            "win_rate": 0.692,
+            "mean_pct": -5.19,
+            "avg_win_pct": 2.05,
+            "avg_loss_pct": -21.47
           }
         },
         {
@@ -8031,31 +8752,31 @@
           "test": {
             "n": 46,
             "win_rate": 0.283,
-            "mean_pct": -3.58,
-            "median_pct": -16.4
+            "mean_pct": -2.6,
+            "median_pct": -15.2
           },
           "wf": {
             "n": 114,
-            "win_rate": 0.342,
-            "mean_pct": -3.58,
-            "lcb95_mean_pct": -11.13,
-            "max_dd_ledger_pct": 158.8
+            "win_rate": 0.351,
+            "mean_pct": -2.51,
+            "lcb95_mean_pct": -10.13,
+            "max_dd_ledger_pct": 141.2
           },
           "ho": {
             "n": 39,
             "win_rate": 0.231,
-            "mean_pct": -9.07,
-            "mean_ex_top10_pct": -25.72,
-            "p_mean_gt0": 0.9434
+            "mean_pct": -8.43,
+            "mean_ex_top10_pct": -25.25,
+            "p_mean_gt0": 0.9279
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 46,
             "win_rate": 0.652,
-            "mean_pct": -10.98,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -33.52
+            "mean_pct": -10.02,
+            "avg_win_pct": 2.1,
+            "avg_loss_pct": -32.75
           }
         },
         {
@@ -8066,31 +8787,31 @@
           "test": {
             "n": 22,
             "win_rate": 0.409,
-            "mean_pct": -0.85,
-            "median_pct": -6.62
+            "mean_pct": 0.66,
+            "median_pct": -5.79
           },
           "wf": {
             "n": 54,
             "win_rate": 0.5,
-            "mean_pct": 3.38,
-            "lcb95_mean_pct": -5.76,
-            "max_dd_ledger_pct": 57.3
+            "mean_pct": 4.75,
+            "lcb95_mean_pct": -4.47,
+            "max_dd_ledger_pct": 56.0
           },
           "ho": {
             "n": 18,
             "win_rate": 0.333,
-            "mean_pct": -4.28,
-            "mean_ex_top10_pct": -33.11,
-            "p_mean_gt0": 0.6763
+            "mean_pct": -4.22,
+            "mean_ex_top10_pct": -34.31,
+            "p_mean_gt0": 0.6698
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 22,
             "win_rate": 0.773,
-            "mean_pct": -6.14,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -30.56
+            "mean_pct": -5.22,
+            "avg_win_pct": 1.97,
+            "avg_loss_pct": -29.64
           }
         },
         {
@@ -8101,31 +8822,31 @@
           "test": {
             "n": 6,
             "win_rate": 0.833,
-            "mean_pct": -2.44,
-            "median_pct": 1.04
+            "mean_pct": -1.11,
+            "median_pct": 2.46
           },
           "wf": {
             "n": 12,
             "win_rate": 0.583,
-            "mean_pct": -8.1,
-            "lcb95_mean_pct": -14.74,
-            "max_dd_ledger_pct": 29.2
+            "mean_pct": -6.99,
+            "lcb95_mean_pct": -13.81,
+            "max_dd_ledger_pct": 25.2
           },
           "ho": {
             "n": 5,
             "win_rate": 0.4,
-            "mean_pct": 1.63,
+            "mean_pct": 2.93,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.3743
+            "p_mean_gt0": 0.285
           },
           "sig": false,
           "hiwin_exit": "TP +12% / SL -15% / 90m",
           "hiwin_test": {
             "n": 6,
             "win_rate": 0.833,
-            "mean_pct": -0.01,
-            "avg_win_pct": 4.83,
-            "avg_loss_pct": -24.23
+            "mean_pct": 1.35,
+            "avg_win_pct": 6.25,
+            "avg_loss_pct": -23.14
           }
         },
         {
@@ -8136,31 +8857,31 @@
           "test": {
             "n": 227,
             "win_rate": 0.247,
-            "mean_pct": -4.83,
-            "median_pct": -6.13
+            "mean_pct": -4.5,
+            "median_pct": -5.87
           },
           "wf": {
             "n": 567,
             "win_rate": 0.139,
-            "mean_pct": -5.67,
-            "lcb95_mean_pct": -6.23,
-            "max_dd_ledger_pct": 965.0
+            "mean_pct": -5.45,
+            "lcb95_mean_pct": -6.02,
+            "max_dd_ledger_pct": 929.2
           },
           "ho": {
             "n": 190,
-            "win_rate": 0.232,
-            "mean_pct": -5.25,
-            "mean_ex_top10_pct": -7.02,
+            "win_rate": 0.253,
+            "mean_pct": -4.83,
+            "mean_ex_top10_pct": -6.63,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 227,
-            "win_rate": 0.335,
-            "mean_pct": -5.74,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -9.13
+            "win_rate": 0.326,
+            "mean_pct": -5.41,
+            "avg_win_pct": 1.59,
+            "avg_loss_pct": -8.79
           }
         },
         {
@@ -8171,31 +8892,31 @@
           "test": {
             "n": 23,
             "win_rate": 0.435,
-            "mean_pct": -0.48,
-            "median_pct": -8.52
+            "mean_pct": 0.41,
+            "median_pct": -8.23
           },
           "wf": {
             "n": 55,
             "win_rate": 0.436,
-            "mean_pct": -4.73,
-            "lcb95_mean_pct": -11.9,
-            "max_dd_ledger_pct": 94.1
+            "mean_pct": -3.74,
+            "lcb95_mean_pct": -10.95,
+            "max_dd_ledger_pct": 89.4
           },
           "ho": {
             "n": 19,
             "win_rate": 0.368,
-            "mean_pct": -8.42,
-            "mean_ex_top10_pct": -34.82,
-            "p_mean_gt0": 0.8895
+            "mean_pct": -7.54,
+            "mean_ex_top10_pct": -34.17,
+            "p_mean_gt0": 0.8601
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -40% / 90m",
           "hiwin_test": {
             "n": 23,
             "win_rate": 0.652,
-            "mean_pct": -6.62,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -20.97
+            "mean_pct": -5.79,
+            "avg_win_pct": 1.8,
+            "avg_loss_pct": -20.01
           }
         },
         {
@@ -8205,32 +8926,32 @@
           "exit": "TP +60% / SL -25% / 90m",
           "test": {
             "n": 193,
-            "win_rate": 0.249,
-            "mean_pct": -3.99,
-            "median_pct": -5.88
+            "win_rate": 0.238,
+            "mean_pct": -3.76,
+            "median_pct": -5.37
           },
           "wf": {
             "n": 481,
-            "win_rate": 0.139,
-            "mean_pct": -5.32,
-            "lcb95_mean_pct": -5.96,
-            "max_dd_ledger_pct": 768.1
+            "win_rate": 0.137,
+            "mean_pct": -5.17,
+            "lcb95_mean_pct": -5.81,
+            "max_dd_ledger_pct": 747.3
           },
           "ho": {
             "n": 161,
-            "win_rate": 0.211,
-            "mean_pct": -4.75,
-            "mean_ex_top10_pct": -6.7,
+            "win_rate": 0.224,
+            "mean_pct": -4.37,
+            "mean_ex_top10_pct": -6.34,
             "p_mean_gt0": 1.0
           },
           "sig": false,
           "hiwin_exit": "TP +8% / SL -25% / 90m",
           "hiwin_test": {
             "n": 193,
-            "win_rate": 0.326,
-            "mean_pct": -5.31,
-            "avg_win_pct": 1.01,
-            "avg_loss_pct": -8.38
+            "win_rate": 0.316,
+            "mean_pct": -5.08,
+            "avg_win_pct": 1.38,
+            "avg_loss_pct": -8.07
           }
         },
         {
@@ -8240,22 +8961,22 @@
           "exit": "TP +35% / SL -25% / 90m",
           "test": {
             "n": 707,
-            "win_rate": 0.26,
-            "mean_pct": -4.87,
-            "median_pct": -6.59
+            "win_rate": 0.277,
+            "mean_pct": -4.16,
+            "median_pct": -6.34
           },
           "wf": {
             "n": 1765,
-            "win_rate": 0.18,
-            "mean_pct": -5.36,
-            "lcb95_mean_pct": -5.94,
-            "max_dd_ledger_pct": 2843.5
+            "win_rate": 0.189,
+            "mean_pct": -5.0,
+            "lcb95_mean_pct": -5.58,
+            "max_dd_ledger_pct": 2664.9
           },
           "ho": {
             "n": 589,
-            "win_rate": 0.233,
-            "mean_pct": -5.31,
-            "mean_ex_top10_pct": -6.92,
+            "win_rate": 0.255,
+            "mean_pct": -4.64,
+            "mean_ex_top10_pct": -6.29,
             "p_mean_gt0": 1.0
           },
           "sig": false,
@@ -8263,9 +8984,9 @@
           "hiwin_test": {
             "n": 707,
             "win_rate": 0.412,
-            "mean_pct": -6.57,
-            "avg_win_pct": 1.04,
-            "avg_loss_pct": -11.88
+            "mean_pct": -5.93,
+            "avg_win_pct": 2.07,
+            "avg_loss_pct": -11.52
           }
         },
         {
@@ -8276,31 +8997,31 @@
           "test": {
             "n": 66,
             "win_rate": 0.303,
-            "mean_pct": -10.32,
-            "median_pct": -7.44
+            "mean_pct": -10.31,
+            "median_pct": -7.82
           },
           "wf": {
             "n": 163,
-            "win_rate": 0.313,
-            "mean_pct": -13.38,
-            "lcb95_mean_pct": -17.67,
-            "max_dd_ledger_pct": 694.3
+            "win_rate": 0.319,
+            "mean_pct": -13.26,
+            "lcb95_mean_pct": -17.55,
+            "max_dd_ledger_pct": 686.9
           },
           "ho": {
             "n": 55,
-            "win_rate": 0.273,
-            "mean_pct": -11.7,
-            "mean_ex_top10_pct": -19.16,
-            "p_mean_gt0": 0.9997
+            "win_rate": 0.291,
+            "mean_pct": -11.36,
+            "mean_ex_top10_pct": -18.93,
+            "p_mean_gt0": 0.9995
           },
           "sig": false,
           "hiwin_exit": "TP +30% / SL -30% / 90m",
           "hiwin_test": {
             "n": 66,
             "win_rate": 0.303,
-            "mean_pct": -10.32,
-            "avg_win_pct": 21.89,
-            "avg_loss_pct": -24.32
+            "mean_pct": -10.31,
+            "avg_win_pct": 22.03,
+            "avg_loss_pct": -24.38
           }
         },
         {
@@ -8311,31 +9032,31 @@
           "test": {
             "n": 9,
             "win_rate": 0.667,
-            "mean_pct": 4.72,
-            "median_pct": 1.54
+            "mean_pct": 5.49,
+            "median_pct": 2.12
           },
           "wf": {
             "n": 21,
             "win_rate": 0.762,
-            "mean_pct": 6.92,
-            "lcb95_mean_pct": -16.57,
-            "max_dd_ledger_pct": 34.4
+            "mean_pct": 7.93,
+            "lcb95_mean_pct": -15.8,
+            "max_dd_ledger_pct": 32.9
           },
           "ho": {
             "n": 8,
             "win_rate": 0.75,
-            "mean_pct": 34.31,
+            "mean_pct": 34.44,
             "mean_ex_top10_pct": null,
-            "p_mean_gt0": 0.0319
+            "p_mean_gt0": 0.032
           },
           "sig": false,
           "hiwin_exit": "TP +100000% / SL -100% / 60m",
           "hiwin_test": {
             "n": 9,
             "win_rate": 0.667,
-            "mean_pct": 4.72,
-            "avg_win_pct": 29.34,
-            "avg_loss_pct": -44.54
+            "mean_pct": 5.49,
+            "avg_win_pct": 30.31,
+            "avg_loss_pct": -44.14
           }
         }
       ]
@@ -8343,22 +9064,21 @@
     "sizing": "Existing sleeves: default 30% of equity, max 3 open, min 0.03 SOL. H2H arms: 12% / 0.04\u20130.07 SOL, max 1, ledger 0.322 SOL (live equity at v4 start). C-* and R-* : fixed 0.04 SOL, 0.50 SOL ledger, max 1.",
     "data_source": "Launches: PumpDev subscribeNewToken. Migrations: PumpPortal subscribeMigration (dedupe). Open/pending prices: Solana accountSubscribe at processed on bonding-curve / PumpSwap vaults (Helius if a key is set, else public mainnet WS). GeckoTerminal (shared 10 req/min) and Jupiter Price v3 are backup only. No DexScreener. No PumpDev trade stream (anonymous quota 1k msgs/month/IP). Fills wait 2s and use the first later account-reserve print (or a snapshot if that mint is not on the live account feed). Each trade is tagged feed_era (poll vs live_feed) and data_source. Market regime is a stratifier only.",
     "gt_budget": {
-      "calls_last_60s": 8,
+      "calls_last_60s": 7,
       "budget_per_min": 10,
-      "total_calls": 19,
-      "http_429": 5,
+      "total_calls": 8,
+      "http_429": 1,
       "refused_by_priority": {
-        "1": 9,
-        "2": 8
+        "2": 2,
+        "1": 1
       },
       "calls_by_bot": {
-        "scout": 1,
-        "shadow": 4,
-        "sniper": 6,
-        "trader": 8
+        "recorder": 1,
+        "trader": 3,
+        "sniper": 4
       },
       "backoff_s": 0,
-      "http_429_last_10min": 5
+      "http_429_last_10min": 1
     },
     "version_history": [
       {
@@ -8371,6 +9091,12 @@
         "from": 4,
         "to": 5,
         "at": "2026-11-28T23:34:44Z",
+        "note": "v5: PumpDev launches + PumpPortal migrations + accountSubscribe prices; snipe_liq20 added; dip_reclaim_tight and brk60_tight retired; feed_era/data_source on trades. Existing results kept."
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "at": "2026-11-29T01:18:13Z",
         "note": "v5: PumpDev launches + PumpPortal migrations + accountSubscribe prices; snipe_liq20 added; dip_reclaim_tight and brk60_tight retired; feed_era/data_source on trades. Existing results kept."
       }
     ],
@@ -8435,11 +9161,11 @@
     "fill_delay_s": 2.0,
     "fee_model": "pump.fun official (16 Nov 2026): 1.25%/side on the bonding curve and on PumpSwap below 420 SOL mcap; stepwise down by SOL mcap (1.00% from 4420 SOL); 1.25% if mcap unknown; + 0.002 SOL/side + max(1%, AMM impact)",
     "regime": {
-      "bucket": "hot",
-      "launches_1h": 324,
-      "graduates_1h": 15,
+      "bucket": "cold",
+      "launches_1h": 93,
+      "graduates_1h": 2,
       "sol_usd": null,
-      "utc_hour": 23
+      "utc_hour": 1
     },
     "feeds": {
       "go_live_at": "2026-11-28T23:45:26Z",
@@ -8447,12 +9173,12 @@
       "go_live_source": "pumpportal",
       "pumpdev": {
         "up": true,
-        "events": 68,
-        "launches": 66,
+        "events": 93,
+        "launches": 91,
         "reconnects": 150,
         "last_error": "auth status=error reason=connection_limit",
-        "connected_at": "2026-11-28T23:53:22Z",
-        "last_event_at": "2026-11-28T23:55:39Z",
+        "connected_at": "2026-11-29T01:17:55Z",
+        "last_event_at": "2026-11-29T01:18:51Z",
         "auth": "anonymous",
         "trades": 0,
         "trade_subs": [],
@@ -8462,7 +9188,17 @@
         "usage_month": "2026-11",
         "trade_budget_stopped": false,
         "auth_status": "error",
-        "auth_reason": "connection_limit"
+        "auth_reason": "connection_limit",
+        "windows": [
+          {
+            "state": "connected",
+            "from": "2026-11-29T01:17:55Z",
+            "to": null
+          }
+        ],
+        "connected_s": 56.7,
+        "disconnected_s": 0.0,
+        "uptime_pct": 100.0
       },
       "portal": {
         "up": true,
@@ -8470,37 +9206,67 @@
         "migrations": 5,
         "reconnects": 0,
         "last_error": null,
-        "connected_at": "2026-11-28T23:53:22Z",
-        "last_event_at": "2026-11-28T23:54:41Z"
+        "connected_at": "2026-11-29T01:17:54Z",
+        "last_event_at": "2026-11-28T23:54:41Z",
+        "windows": [
+          {
+            "state": "connected",
+            "from": "2026-11-29T01:17:54Z",
+            "to": null
+          }
+        ],
+        "connected_s": 0.7,
+        "disconnected_s": 0.0,
+        "uptime_pct": 100.0
       },
       "accounts": {
         "up": true,
         "events": 1316,
         "reconnects": 0,
         "last_error": null,
-        "connected_at": "2026-11-28T23:53:22Z",
+        "connected_at": "2026-11-29T01:17:54Z",
         "last_event_at": "2026-11-28T23:54:44Z",
         "backend": "helius",
         "subscribed": [],
-        "watched_mints": []
+        "watched_mints": [],
+        "windows": [
+          {
+            "state": "connected",
+            "from": "2026-11-29T01:17:54Z",
+            "to": null
+          }
+        ],
+        "connected_s": 57.1,
+        "disconnected_s": 0.0,
+        "uptime_pct": 100.0
       },
       "jupiter": {
         "ok": true,
         "last_error": null,
-        "last_at": "2026-11-28T23:53:22Z",
-        "calls": 2
+        "last_at": "2026-11-29T01:17:54Z",
+        "calls": 3,
+        "connected_s": 0.9,
+        "disconnected_s": 0.0,
+        "uptime_pct": 100.0,
+        "windows": [
+          {
+            "state": "connected",
+            "from": "2026-11-29T01:17:54Z",
+            "to": null
+          }
+        ]
       },
       "latency": {
         "launch_to_detect": {
-          "n": 240,
-          "median": 0.45,
-          "p90": 0.91,
+          "n": 328,
+          "median": 0.48,
+          "p90": 0.95,
           "min": -0.01,
-          "max": 1.1
+          "max": 181.98
         }
       },
       "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-      "updated_at": "2026-11-28T23:55:40Z"
+      "updated_at": "2026-11-29T01:18:51Z"
     },
     "feed_go_live_at": "2026-11-28T23:45:26Z"
   },
@@ -8511,12 +9277,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 73,
-      "launches": 71,
+      "events": 94,
+      "launches": 92,
       "reconnects": 150,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T01:17:55Z",
-      "last_event_at": "2026-11-29T01:17:57Z",
+      "last_event_at": "2026-11-29T01:18:57Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -8534,7 +9300,7 @@
           "to": null
         }
       ],
-      "connected_s": 2.2,
+      "connected_s": 62.2,
       "disconnected_s": 0.0,
       "uptime_pct": 100.0
     },
@@ -8574,7 +9340,7 @@
           "to": null
         }
       ],
-      "connected_s": 9.0,
+      "connected_s": 65.1,
       "disconnected_s": 0.0,
       "uptime_pct": 100.0
     },
@@ -8596,15 +9362,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 256,
+        "n": 338,
         "median": 0.48,
-        "p90": 0.93,
+        "p90": 0.95,
         "min": -0.01,
-        "max": 1.1
+        "max": 181.98
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T01:18:02Z"
+    "updated_at": "2026-11-29T01:18:59Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
