@@ -1,1257 +1,1279 @@
 {
- "registered_at_utc": "2026-11-28T22:45:12Z",
- "version": 7,
- "updated_at_utc": "2026-11-29T04:32:31Z",
- "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration. v4 does NOT silently reset existing sleeve ledgers.",
- "changelog": [
-  {
-   "version": 3,
-   "at": "2026-11-28T22:45:12Z",
-   "changes": "Initial pre-registration of 15 sleeves (research exclusions, controls, depth cap, sellability)."
-  },
-  {
-   "version": 4,
-   "at": "2026-11-28T23:10:57Z",
-   "changes": "Avoid filters (top-10 non-pool >=65%, prior-rug creator, copycat rank>=2) on existing non-control sleeves except snipe_loose (unfiltered comparison). snipe_safe_quick is filtered. Added locked test-rules.md arms: H2H-A (h2h_sniper_live, unfiltered as-live), H2H-A+ (h2h_sniper_filtered), H2H-B (h2h_skip_fresh, universe cut only), unfiltered controls C-MIG/C-DIP40/C-AGE30/C-RAND, and R01\u2013R12 with frozen thresholds (no tuning). Official pump.fun fee schedule (16 Nov 2026) on main and all sleeves. 2s fill delay; fills log liq_usd, price_age_s, and sell full/partial/failed. Existing v3 ledgers kept; new sleeves start fresh. Main portfolio not reset. PumpPortal not added."
-  },
-  {
-   "version": 5,
-   "at": "2026-11-28T23:30:50Z",
-   "changes": "Live feeds: PumpDev subscribeNewToken for launches (optional PUMPDEV_API_KEY); PumpPortal subscribeMigration as cross-check/dedupe; accountSubscribe at processed commitment on bonding-curve / PumpSwap vault accounts for open positions and pending fills (HELIUS_API_KEY if present, else public mainnet WS). GeckoTerminal and Jupiter Price v3 are backup only. PumpDev trade stream is not used. Every trade tagged feed_era ('poll' before go-live, 'live_feed' after) and data_source; feed_go_live_at recorded in state.json. Added snipe_liq20 (liq_min $20k, control h2h_sniper_live at $12k; pass: 30+ entries each, fewer liquidity-pull exits, higher mean net). Pre-registered 2026-11-29. Retired dip_reclaim_tight and brk60_tight (no new entries, records kept). Richer trade logs (signal/launch/decision/fill times, prices, stop, exit reason, fees, fill fields). SIGTERM and pre-chain persist so cancelled runs do not lose data. Existing sleeve ledgers kept; main portfolio not reset."
-  },
-  {
-   "version": 6,
-   "at_utc": "2026-11-29T01:11:49Z",
-   "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u. Added surv_brk (M1) and grad_liq15 (M2) from Momentum Lead."
-  },
-  {
-   "version": 7,
-   "at_utc": "2026-11-29T04:32:31Z",
-   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept. Added Momentum Lead v7 Rule A (v7A_surge + 0.10/0.20 size arms), controls v7A_rand / v7A_chase, Rule B v7B_curve; staleness cancel (fill > 15 s or > +5%); held_s and gross_pct logged; 11% overlay in verdict. Added Sniper Lead v7_clean300 / v7_flow300 / v7_ctrl300 (E300 exits); all v7 entry filters fail closed on missing dev/top-10/holder/creator fields; coin age also from PumpDev create ts. Added candle-study S1/S3 timing sleeves; v7 risk rules: no entry in first 10 s, skip bought-out-whole launches."
-  }
- ],
- "avoid_filters": {
-  "apply_to": "existing non-control sleeves except snipe_loose; h2h_sniper_filtered; r11. Unknown data does not skip.",
-  "do_not_apply_to": [
-   "snipe_loose",
-   "h2h_sniper_live",
-   "h2h_skip_fresh",
-   "control_any",
-   "ctrl_postmig_dip",
-   "baseline_age30",
-   "c_mig",
-   "c_dip40",
-   "c_age30",
-   "c_rand",
-   "r01",
-   "r03",
-   "r04",
-   "r05",
-   "r06",
-   "r07",
-   "r08",
-   "r09",
-   "r10",
-   "r12"
+  "registered_at_utc": "2026-11-28T22:45:12Z",
+  "version": 7,
+  "updated_at_utc": "2026-11-29T04:56:27Z",
+  "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration. v4 does NOT silently reset existing sleeve ledgers.",
+  "changelog": [
+    {
+      "version": 3,
+      "at": "2026-11-28T22:45:12Z",
+      "changes": "Initial pre-registration of 15 sleeves (research exclusions, controls, depth cap, sellability)."
+    },
+    {
+      "version": 4,
+      "at": "2026-11-28T23:10:57Z",
+      "changes": "Avoid filters (top-10 non-pool >=65%, prior-rug creator, copycat rank>=2) on existing non-control sleeves except snipe_loose (unfiltered comparison). snipe_safe_quick is filtered. Added locked test-rules.md arms: H2H-A (h2h_sniper_live, unfiltered as-live), H2H-A+ (h2h_sniper_filtered), H2H-B (h2h_skip_fresh, universe cut only), unfiltered controls C-MIG/C-DIP40/C-AGE30/C-RAND, and R01\u2013R12 with frozen thresholds (no tuning). Official pump.fun fee schedule (16 Nov 2026) on main and all sleeves. 2s fill delay; fills log liq_usd, price_age_s, and sell full/partial/failed. Existing v3 ledgers kept; new sleeves start fresh. Main portfolio not reset. PumpPortal not added."
+    },
+    {
+      "version": 5,
+      "at": "2026-11-28T23:30:50Z",
+      "changes": "Live feeds: PumpDev subscribeNewToken for launches (optional PUMPDEV_API_KEY); PumpPortal subscribeMigration as cross-check/dedupe; accountSubscribe at processed commitment on bonding-curve / PumpSwap vault accounts for open positions and pending fills (HELIUS_API_KEY if present, else public mainnet WS). GeckoTerminal and Jupiter Price v3 are backup only. PumpDev trade stream is not used. Every trade tagged feed_era ('poll' before go-live, 'live_feed' after) and data_source; feed_go_live_at recorded in state.json. Added snipe_liq20 (liq_min $20k, control h2h_sniper_live at $12k; pass: 30+ entries each, fewer liquidity-pull exits, higher mean net). Pre-registered 2026-11-29. Retired dip_reclaim_tight and brk60_tight (no new entries, records kept). Richer trade logs (signal/launch/decision/fill times, prices, stop, exit reason, fees, fill fields). SIGTERM and pre-chain persist so cancelled runs do not lose data. Existing sleeve ledgers kept; main portfolio not reset."
+    },
+    {
+      "version": 6,
+      "at_utc": "2026-11-29T01:11:49Z",
+      "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u. Added surv_brk (M1) and grad_liq15 (M2) from Momentum Lead."
+    },
+    {
+      "version": 7,
+      "at_utc": "2026-11-29T04:32:31Z",
+      "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept. Added Momentum Lead v7 Rule A (v7A_surge + 0.10/0.20 size arms), controls v7A_rand / v7A_chase, Rule B v7B_curve; staleness cancel (fill > 15 s or > +5%); held_s and gross_pct logged; 11% overlay in verdict. Added Sniper Lead v7_clean300 / v7_flow300 / v7_ctrl300 (E300 exits); all v7 entry filters fail closed on missing dev/top-10/holder/creator fields; coin age also from PumpDev create ts. Added candle-study S1/S3 timing sleeves; v7 risk rules: no entry in first 10 s, skip bought-out-whole launches."
+    },
+    {
+      "t": "2026-11-29T04:56:27Z",
+      "note": "v7 frozen 2026-11-29T04:56:27Z at bad21c7: fail-closed filters, pkdrain retired, verdict_v7.py; no code changes after this point"
+    }
   ],
-  "top10_nonpool_pct": 65.0,
-  "prior_rug": "RugCheck creatorTokens rugged flag or our own rug log / emergency exits; else log null (no extra calls)",
-  "copycat": "normalized name or symbol, rank 1 = earliest (allowed), rank >= 2 = avoid",
-  "source": "/workspace/research/why-memecoins-run.md and locked test-rules.md"
- },
- "h2h": {
-  "A": "h2h_sniper_live",
-  "A_plus": "h2h_sniper_filtered",
-  "B": "h2h_skip_fresh",
-  "ledger_start_sol": 0.322,
-  "sizing": "12% of equity, floor 0.04, cap 0.07, max 1",
-  "exits": "live sniper (SL -25, 50% at +60, 25% trail after +40, time 30m if within \u00b110, emergency liq <$5k or 40% drain)",
-  "halts": "25% off start, or UTC day -0.05 SOL, or equity below 0.20 SOL"
- },
- "evaluation": {
-  "held_out": "All new live trades from this registration are held-out. Historical backtests keep the last 20\u201330% as held-out.",
-  "min_trades": "30 closed unique-mint trades before an edge or promotion call (partial+final on one mint = one trade). Underpowered if <10 unique-mint trades in 14 UTC days.",
-  "bonferroni": "p < 0.05/K with K = number of non-control sleeves tested for a positive edge",
-  "drop_top": "mean without best 3 if n<50, without best 10 if n>=50",
-  "sellability": "honeypot / unsellable residual scored as a failed exit at 0, not a win",
-  "depth_cap": "skip if order > 2% of reserve_in_usd",
-  "promotion": "n>=30, 95% LCB of avg P&L > 0 after official costs, avg P&L and win rate >= main, not a control, drop-top mean > 0"
- },
- "costs": "official pump.fun/PumpSwap fee (1.25%/side on bonding curve and PumpSwap mcap < 420 SOL; stepwise by SOL mcap, 1.00% from 4420 SOL; 1.25% if unknown); 0.002 SOL/side; slippage max(1,100*usd/liq) cap 100; position <= 2% of pool liquidity; 2s fill delay, never the decision-instant price",
- "data": "PumpDev subscribeNewToken (launches), PumpPortal subscribeMigration (dedupe), Solana accountSubscribe on open/pending bonding-curve and PumpSwap vaults (Helius if HELIUS_API_KEY is set, else public mainnet WS); GeckoTerminal + Jupiter Price v3 backup only; pump.fun + RugCheck. No DexScreener. No PumpDev subscribeTokenTrade (anonymous quota is 1k msgs/month/IP).",
- "sleeves": [
-  {
-   "name": "dip_reclaim_big",
-   "entry": "dip_reclaim",
-   "kind": "series",
-   "exit": {
-    "tp": 100,
-    "sl": -40,
-    "time": 90,
-    "trail": [
-     15,
-     0.35
-    ]
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "dip_reclaim_big_xl",
-   "entry": "dip_reclaim",
-   "kind": "series",
-   "exit": {
-    "tp": 100,
-    "sl": -40,
-    "time": 90,
-    "trail": [
-     15,
-     0.35
-    ]
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "90% x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "dip_reclaim_tight",
-   "entry": "dip_reclaim",
-   "kind": "series",
-   "exit": {
-    "tp": 8,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5,
-   "retired": true
-  },
-  {
-   "name": "dip_deep_bounce",
-   "entry": "dip_deep_bounce",
-   "kind": "series",
-   "exit": {
-    "tp": 100,
-    "sl": -15,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "mom15_hl",
-   "entry": "mom15_hl",
-   "kind": "series",
-   "exit": {
-    "tp": 100,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "brk60_tight",
-   "entry": "brk60_strong",
-   "kind": "series",
-   "exit": {
-    "tp": 8,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5,
-   "retired": true
-  },
-  {
-   "name": "brk60_strong",
-   "entry": "brk60_strong",
-   "kind": "series",
-   "exit": {
-    "tp": 100,
-    "sl": -40,
-    "time": 90,
-    "trail": [
-     15,
-     0.35
-    ]
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "trend_pullback",
-   "entry": "trend_pullback",
-   "kind": "series",
-   "exit": {
-    "tp": 35,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "vol_spike",
-   "entry": "vol_spike",
-   "kind": "series",
-   "exit": {
-    "tp": 35,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "flow_buyers",
-   "entry": "flow_buyers",
-   "kind": "series",
-   "exit": {
-    "tp": 35,
-    "sl": -15,
-    "time": 10,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "snipe_loose",
-   "entry": "snipe_loose",
-   "kind": "sniper",
-   "exit": {
-    "tp": 40,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     15,
-     0.35
-    ]
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "snipe_safe_quick",
-   "entry": "snipe_safe_quick",
-   "kind": "sniper",
-   "exit": {
-    "tp": 25,
-    "sl": -20,
-    "time": 15,
-    "trail": null
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "control_any",
-   "entry": "control_any",
-   "kind": "series",
-   "exit": {
-    "tp": 60,
-    "sl": -40,
-    "time": 90,
-    "trail": null
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "ctrl_postmig_dip",
-   "entry": "ctrl_postmig_dip",
-   "kind": "series",
-   "exit": {
-    "tp": 30,
-    "sl": -30,
-    "time": 90,
-    "trail": null
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "baseline_age30",
-   "entry": "baseline_age30",
-   "kind": "baseline",
-   "exit": {
-    "tp": 100000,
-    "sl": -100,
-    "time": 60,
-    "trail": null
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "30% x max 3",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "h2h_sniper_live",
-   "entry": "h2h_sniper_live",
-   "kind": "h2h",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     40,
-     0.25
+  "avoid_filters": {
+    "apply_to": "existing non-control sleeves except snipe_loose; h2h_sniper_filtered; r11. Unknown data does not skip.",
+    "do_not_apply_to": [
+      "snipe_loose",
+      "h2h_sniper_live",
+      "h2h_skip_fresh",
+      "control_any",
+      "ctrl_postmig_dip",
+      "baseline_age30",
+      "c_mig",
+      "c_dip40",
+      "c_age30",
+      "c_rand",
+      "r01",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r12"
     ],
-    "liq_emergency": 5000,
-    "time_band": 10,
-    "partial_tp_frac": 0.5,
-    "style": "sniper_live"
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "12% x max 1",
-   "ledger_start": 0.322
+    "top10_nonpool_pct": 65.0,
+    "prior_rug": "RugCheck creatorTokens rugged flag or our own rug log / emergency exits; else log null (no extra calls)",
+    "copycat": "normalized name or symbol, rank 1 = earliest (allowed), rank >= 2 = avoid",
+    "source": "/workspace/research/why-memecoins-run.md and locked test-rules.md"
   },
-  {
-   "name": "h2h_sniper_filtered",
-   "entry": "h2h_sniper_filtered",
-   "kind": "h2h",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     40,
-     0.25
-    ],
-    "liq_emergency": 5000,
-    "time_band": 10,
-    "partial_tp_frac": 0.5,
-    "style": "sniper_live"
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "12% x max 1",
-   "ledger_start": 0.322
+  "h2h": {
+    "A": "h2h_sniper_live",
+    "A_plus": "h2h_sniper_filtered",
+    "B": "h2h_skip_fresh",
+    "ledger_start_sol": 0.322,
+    "sizing": "12% of equity, floor 0.04, cap 0.07, max 1",
+    "exits": "live sniper (SL -25, 50% at +60, 25% trail after +40, time 30m if within \u00b110, emergency liq <$5k or 40% drain)",
+    "halts": "25% off start, or UTC day -0.05 SOL, or equity below 0.20 SOL"
   },
-  {
-   "name": "h2h_skip_fresh",
-   "entry": "h2h_skip_fresh",
-   "kind": "h2h",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     40,
-     0.25
-    ],
-    "liq_emergency": 5000,
-    "time_band": 10,
-    "partial_tp_frac": 0.5,
-    "style": "sniper_live"
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "12% x max 1",
-   "ledger_start": 0.322
+  "evaluation": {
+    "held_out": "All new live trades from this registration are held-out. Historical backtests keep the last 20\u201330% as held-out.",
+    "min_trades": "30 closed unique-mint trades before an edge or promotion call (partial+final on one mint = one trade). Underpowered if <10 unique-mint trades in 14 UTC days.",
+    "bonferroni": "p < 0.05/K with K = number of non-control sleeves tested for a positive edge",
+    "drop_top": "mean without best 3 if n<50, without best 10 if n>=50",
+    "sellability": "honeypot / unsellable residual scored as a failed exit at 0, not a win",
+    "depth_cap": "skip if order > 2% of reserve_in_usd",
+    "promotion": "n>=30, 95% LCB of avg P&L > 0 after official costs, avg P&L and win rate >= main, not a control, drop-top mean > 0"
   },
-  {
-   "name": "c_mig",
-   "entry": "c_mig",
-   "kind": "catalog",
-   "exit": {
-    "tp": 100000,
-    "sl": -100,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
+  "costs": "official pump.fun/PumpSwap fee (1.25%/side on bonding curve and PumpSwap mcap < 420 SOL; stepwise by SOL mcap, 1.00% from 4420 SOL; 1.25% if unknown); 0.002 SOL/side; slippage max(1,100*usd/liq) cap 100; position <= 2% of pool liquidity; 2s fill delay, never the decision-instant price",
+  "data": "PumpDev subscribeNewToken (launches), PumpPortal subscribeMigration (dedupe), Solana accountSubscribe on open/pending bonding-curve and PumpSwap vaults (Helius if HELIUS_API_KEY is set, else public mainnet WS); GeckoTerminal + Jupiter Price v3 backup only; pump.fun + RugCheck. No DexScreener. No PumpDev subscribeTokenTrade (anonymous quota is 1k msgs/month/IP).",
+  "sleeves": [
+    {
+      "name": "dip_reclaim_big",
+      "entry": "dip_reclaim",
+      "kind": "series",
+      "exit": {
+        "tp": 100,
+        "sl": -40,
+        "time": 90,
+        "trail": [
+          15,
+          0.35
+        ]
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "dip_reclaim_big_xl",
+      "entry": "dip_reclaim",
+      "kind": "series",
+      "exit": {
+        "tp": 100,
+        "sl": -40,
+        "time": 90,
+        "trail": [
+          15,
+          0.35
+        ]
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "90% x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "dip_reclaim_tight",
+      "entry": "dip_reclaim",
+      "kind": "series",
+      "exit": {
+        "tp": 8,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5,
+      "retired": true
+    },
+    {
+      "name": "dip_deep_bounce",
+      "entry": "dip_deep_bounce",
+      "kind": "series",
+      "exit": {
+        "tp": 100,
+        "sl": -15,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "mom15_hl",
+      "entry": "mom15_hl",
+      "kind": "series",
+      "exit": {
+        "tp": 100,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "brk60_tight",
+      "entry": "brk60_strong",
+      "kind": "series",
+      "exit": {
+        "tp": 8,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5,
+      "retired": true
+    },
+    {
+      "name": "brk60_strong",
+      "entry": "brk60_strong",
+      "kind": "series",
+      "exit": {
+        "tp": 100,
+        "sl": -40,
+        "time": 90,
+        "trail": [
+          15,
+          0.35
+        ]
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "trend_pullback",
+      "entry": "trend_pullback",
+      "kind": "series",
+      "exit": {
+        "tp": 35,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "vol_spike",
+      "entry": "vol_spike",
+      "kind": "series",
+      "exit": {
+        "tp": 35,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "flow_buyers",
+      "entry": "flow_buyers",
+      "kind": "series",
+      "exit": {
+        "tp": 35,
+        "sl": -15,
+        "time": 10,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "snipe_loose",
+      "entry": "snipe_loose",
+      "kind": "sniper",
+      "exit": {
+        "tp": 40,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          15,
+          0.35
+        ]
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "snipe_safe_quick",
+      "entry": "snipe_safe_quick",
+      "kind": "sniper",
+      "exit": {
+        "tp": 25,
+        "sl": -20,
+        "time": 15,
+        "trail": null
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "control_any",
+      "entry": "control_any",
+      "kind": "series",
+      "exit": {
+        "tp": 60,
+        "sl": -40,
+        "time": 90,
+        "trail": null
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "ctrl_postmig_dip",
+      "entry": "ctrl_postmig_dip",
+      "kind": "series",
+      "exit": {
+        "tp": 30,
+        "sl": -30,
+        "time": 90,
+        "trail": null
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "baseline_age30",
+      "entry": "baseline_age30",
+      "kind": "baseline",
+      "exit": {
+        "tp": 100000,
+        "sl": -100,
+        "time": 60,
+        "trail": null
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "30% x max 3",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "h2h_sniper_live",
+      "entry": "h2h_sniper_live",
+      "kind": "h2h",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          40,
+          0.25
+        ],
+        "liq_emergency": 5000,
+        "time_band": 10,
+        "partial_tp_frac": 0.5,
+        "style": "sniper_live"
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "12% x max 1",
+      "ledger_start": 0.322
+    },
+    {
+      "name": "h2h_sniper_filtered",
+      "entry": "h2h_sniper_filtered",
+      "kind": "h2h",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          40,
+          0.25
+        ],
+        "liq_emergency": 5000,
+        "time_band": 10,
+        "partial_tp_frac": 0.5,
+        "style": "sniper_live"
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "12% x max 1",
+      "ledger_start": 0.322
+    },
+    {
+      "name": "h2h_skip_fresh",
+      "entry": "h2h_skip_fresh",
+      "kind": "h2h",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          40,
+          0.25
+        ],
+        "liq_emergency": 5000,
+        "time_band": 10,
+        "partial_tp_frac": 0.5,
+        "style": "sniper_live"
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "12% x max 1",
+      "ledger_start": 0.322
+    },
+    {
+      "name": "c_mig",
+      "entry": "c_mig",
+      "kind": "catalog",
+      "exit": {
+        "tp": 100000,
+        "sl": -100,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "c_dip40",
+      "entry": "c_dip40",
+      "kind": "catalog",
+      "exit": {
+        "tp": 30,
+        "sl": -30,
+        "time": 1440,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "c_age30",
+      "entry": "c_age30",
+      "kind": "catalog",
+      "exit": {
+        "tp": 100000,
+        "sl": -100,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "c_rand",
+      "entry": "c_rand",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": true,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r01",
+      "entry": "r01",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r02",
+      "entry": "r02",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r03",
+      "entry": "r03",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r04",
+      "entry": "r04",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r05",
+      "entry": "r05",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r06",
+      "entry": "r06",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r07",
+      "entry": "r07",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r08",
+      "entry": "r08",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r09",
+      "entry": "r09",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r10",
+      "entry": "r10",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r11",
+      "entry": "r11",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": true,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "r12",
+      "entry": "r12",
+      "kind": "catalog",
+      "exit": {
+        "tp": 35,
+        "sl": -25,
+        "time": 60,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "fixed 0.04 SOL x max 1",
+      "ledger_start": 0.5
+    },
+    {
+      "name": "snipe_liq20",
+      "entry": "snipe_liq20",
+      "kind": "h2h",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          40,
+          0.25
+        ],
+        "liq_emergency": 5000,
+        "time_band": 10,
+        "partial_tp_frac": 0.5,
+        "style": "sniper_live"
+      },
+      "control": false,
+      "apply_avoid_filters": false,
+      "size": "12% / 0.04-0.07 SOL x max 1",
+      "ledger_start": 0.322,
+      "registered_at": "2026-11-29",
+      "pass_rule": "30+ entries each vs h2h_sniper_live (liq 12k control): fewer liquidity-pull exits and higher mean net per entry",
+      "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
+    }
+  ],
+  "file_sha256": "92d02975988115645e4eee54c5c8f68123d3055227edbfe941251ae9af976c63",
+  "snipe_liq20": {
+    "registered_at": "2026-11-29",
+    "control": "h2h_sniper_live",
+    "liq_min_usd": 20000,
+    "control_liq_min_usd": 12000,
+    "pass": "30+ entries each; fewer liquidity-pull exits; higher mean net per entry"
   },
-  {
-   "name": "c_dip40",
-   "entry": "c_dip40",
-   "kind": "catalog",
-   "exit": {
-    "tp": 30,
-    "sl": -30,
-    "time": 1440,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
+  "v6_sleeves": {
+    "act_surge": {
+      "entry_rule": "activity surge (Reddit 'volume surfing' / LatencyZero activity metrics): >=40 txns/5m, >=60% buys, 0..+15% in 5m, liq >= $8k, pool 10 min..6 h old",
+      "exit": {
+        "tp": 100,
+        "sl": -30,
+        "time": 60,
+        "trail": [
+          40,
+          0.2
+        ],
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "Reddit r/SolanaMemeCoins 'volume surfing' (30+ buys/10m, rugcheck, staged exits + 20% trail) and LatencyZero Phase-1 report (activity metrics most predictive; -30% hard SL, trail 20-25% after +40%)"
+    },
+    "brk_flow": {
+      "entry_rule": "30-min breakout on 3x volume with >=55% buys and >=30 txns/5m, liq >= $10k",
+      "exit": {
+        "tp": 100,
+        "sl": -30,
+        "time": 90,
+        "trail": [
+          50,
+          0.2
+        ],
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "breakout + flow confirmation; LatencyZero tier-4 exit (TP +100%, trail 20% after +50%, -30% SL)"
+    },
+    "young_mom_safe": {
+      "entry_rule": "young momentum (DexSnipe-style safety via avoid filters): pool 5-60 min, liq >= $10k, +5% in 5m on 2x volume, >=55% buys",
+      "exit": {
+        "tp": 80,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          25,
+          0.2
+        ],
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "DexSnipe 807-coin filter study (dev cap, bundle skip, top-10 25-35% cap) via our avoid filters; DexSnipe fresh-launch exits (+25%..+80%, timer)"
+    },
+    "trend_pb_flow": {
+      "entry_rule": "uptrend pullback with healthy flow: +30% in 60m, 10-25% off the high, >=55% buys, >=30 txns/5m",
+      "exit": {
+        "tp": 40,
+        "sl": -20,
+        "time": 45,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "pullback-in-trend with flow; LatencyZero tier-3 exit (TP +40%, -20..-30% SL, 45-60 min)"
+    },
+    "mature_scalp": {
+      "entry_rule": "older deep pool scalp (clusterz 'older token'): pool >= 6 h, liq >= $40k, 2x volume, 0..+8% in 5m, >=60% buys",
+      "exit": {
+        "tp": 20,
+        "sl": -12,
+        "time": 30,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "clusterz settings for older deep-pool tokens (tighter fills); small TP/SL scalp"
+    },
+    "curve_ride_70": {
+      "entry_rule": "NEAR-BONDING: coin still on the pump.fun curve at 70-95% progress (from SOL mcap; sniper focus list only sees mcap >= $20k, ~78%+), >=20 txns/5m, >=55% buyers, 5m change >= 0, creator <=1 launch/24h, RugCheck not danger. Exit at the FIRST PumpSwap price >=2 s after migration (92% of graduates trade below grad price at 1h), else TP +40 / SL -20 / 20 min.",
+      "exit": {
+        "tp": 40,
+        "sl": -20,
+        "time": 20,
+        "trail": null,
+        "liq_emergency": 3000,
+        "exit_on_migration": true
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "user tip t64u; Sniper Lead rule #2 (curve-state gate, exit at migration); arXiv 2602.14860; GetBlock 30-day graduate data"
+    },
+    "curve_ride_85": {
+      "entry_rule": "NEAR-BONDING (late): same as curve_ride_70 but 85-98% progress (higher P(graduate), smaller upside). Exit at first PumpSwap price after migration, else TP +40 / SL -20 / 20 min.",
+      "exit": {
+        "tp": 40,
+        "sl": -20,
+        "time": 20,
+        "trail": null,
+        "liq_emergency": 3000,
+        "exit_on_migration": true
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "user tip t64u; Sniper Lead #2 break-even P(grad) > (v/115)^2/0.975"
+    },
+    "snipe_fresh10": {
+      "entry_rule": "FRESH PAIR <=10 min: liq >= $8k, >=20 txns/5m, >=60% buyers, 5m -5..+40%, creator <=1 launch/24h (no serial deployer), top-10 < 35% if known, RugCheck not danger. Exit TP +60 / SL -25 / trail 20% after +25% / 10-min time stop.",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 10,
+        "trail": [
+          25,
+          0.2
+        ],
+        "liq_emergency": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "DexSnipe 807-coin study; LatencyZero activity metrics; Sniper Lead #4 (10-min time stop)"
+    },
+    "snipe_fresh30": {
+      "entry_rule": "FRESH PAIR: identical entry to snipe_fresh10; 30-min time stop (paired comparison vs 10 min).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 30,
+        "trail": [
+          25,
+          0.2
+        ],
+        "liq_emergency": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "Sniper Lead #4 paired control"
+    },
+    "snipe_fresh_pkdrain": {
+      "entry_rule": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 10,
+        "trail": [
+          25,
+          0.2
+        ],
+        "liq_emergency": 3000,
+        "liq_peak_drain": 0.2
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "Sniper Lead #3 (stops gap badly on rugs)"
+    },
+    "surv_brk": {
+      "entry_rule": "M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, 5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied). Exit -12% stop, 15% trail armed after +20%, 60 min. Real Phantom cost model.",
+      "exit": {
+        "tp": 1000,
+        "sl": -12,
+        "time": 60,
+        "trail": [
+          20,
+          0.15
+        ],
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": true,
+      "source": "Momentum Lead M1 (Parasol whale_watch, Arrow Algo H3)"
+    },
+    "grad_liq15": {
+      "entry_rule": "M2 GRAD-LIQ15: C-MIG (buy at migration) + creator <=1 launch/24h + liq >= $15k; dev-buy filter unavailable. Hard stop -25%, 36-min time stop. A/B vs c_mig control. Real Phantom cost model.",
+      "exit": {
+        "tp": 100000,
+        "sl": -25,
+        "time": 36,
+        "trail": null,
+        "liq_emergency": 5000
+      },
+      "size_sol": 0.05,
+      "max_open": 2,
+      "ledger_start_sol": 0.52,
+      "avoid_filters": false,
+      "source": "Momentum Lead M2 (fill-real v2, Zenodo 10.5281/zenodo.21830479)"
+    }
   },
-  {
-   "name": "c_age30",
-   "entry": "c_age30",
-   "kind": "catalog",
-   "exit": {
-    "tp": 100000,
-    "sl": -100,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
+  "v6_cost_model": "real Phantom: official pump.fun/PumpSwap venue fee + 0.85%/side Phantom + 102,500 lamports/side (~205k per round trip, measured 29 Nov 2026) + impact max(1%, 100*trade_usd/liq)",
+  "v6_success_bar": {
+    "min_unique_mint_trades": 30,
+    "mean_per_trade_pct_after_real_costs": "> 5",
+    "mean_after_dropping_top3": "> 0",
+    "wallet_floor": "0.52 SOL wallet never below 0.30 SOL at 0.05 SOL per trade",
+    "practice_window_end": "2026-11-29T04:10Z (12:10 PM Manila)"
   },
-  {
-   "name": "c_rand",
-   "entry": "c_rand",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": true,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
+  "v7_sleeves": {
+    "v7_fresh_core": {
+      "rule": "age 1-10 min; anti-rug core: mint+freeze revoked, liq >= $5k, >=20 txns/5m with >=1 sell and >=55% buys, buy volume > sell volume, >=15 unique traders/5m, >=20 holders, top-10 holders <= 30% (must be known), dev holding <= 5% (if known), creator < 100 launches, 5m change -5..+60%. Exit: sell 50% at +25%, rest TP +60% / SL -25%; forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          25,
+          0.5
+        ]
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)"
+    },
+    "v7_fresh_age5": {
+      "rule": "age 5-15 min (Buildrr: waiting 5 min doubled profit/trade and halved drawdown); same core and exits. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          25,
+          0.5
+        ]
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Buildrr 1,238 paper trades"
+    },
+    "v7_fresh_strict": {
+      "rule": "age 2-15 min; strict core: dev holding <= 0.3% (must be known), top-10 <= 25%, >=25 unique traders, >=40 holders. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          25,
+          0.5
+        ]
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)"
+    },
+    "v7_creator_grad": {
+      "rule": "age 1-30 min; core + creator has >= 1 earlier graduated coin (Jupiter devMigrations) and < 100 launches. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 60,
+        "sl": -25,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          25,
+          0.5
+        ]
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Sniper Lead rule #1"
+    },
+    "v7_nostop": {
+      "rule": "same entry as v7_fresh_core; no tight stop (catastrophic -60% only), ladder + 300 s exit (Buildrr: -15% stops made results worse because rugs gap). Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 60,
+        "sl": -60,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          25,
+          0.5
+        ]
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Buildrr stop-loss test"
+    },
+    "v7_curve_late": {
+      "rule": "still on the pump.fun curve at 70-97% progress, age <= 60 min, >=20 unique traders/5m, >=55% buys, top-10 <= 35%, creator < 100 launches. Exit at first PumpSwap price after migration, sell 50% at +15%, TP +30% / SL -20%, forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+      "exit": {
+        "tp": 30,
+        "sl": -20,
+        "time": 5,
+        "trail": null,
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "ladder": [
+          15,
+          0.5
+        ],
+        "exit_on_migration": true
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3"
+    },
+    "v7A_surge": {
+      "rule": "V7-A surge scalp: age 5-30 min, liq >= $15k, >=30 txns/5m, buy share >= 0.60, acc = 12*vol5m/vol1h >= 2, 5m change 0..+15%; filters dev <= 5% if known, top-10 < 35% and holders >= 100 (token info required), creator < 100 launches, authorities revoked. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7A_surge_s010": {
+      "rule": "Size arm 0.10 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300
+      },
+      "size_sol": 0.1,
+      "max_open": 2,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7A_surge_s020": {
+      "rule": "Size arm 0.20 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300
+      },
+      "size_sol": 0.2,
+      "max_open": 2,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7A_rand": {
+      "rule": "Negative control A-0: one random coin from the v7A universe (age 5-30, liq >= $15k, same filters) every 10 min, no trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7A_chase": {
+      "rule": "Control A-chase: v7A universe with 5m change >= +10% (chasing), no other trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7B_curve": {
+      "rule": "V7-B curve run-up: on the pump.fun curve, age 5-45 min, mcap 90-280 SOL (vSol 54-95), liq >= $8k, >=40 txns/5m, buy share >= 0.65, acc >= 2.5, 5m +3..+20%, holders >= 60, same filters. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Migration guard: exit at mcap >= 330 SOL or migration (first PumpSwap price). Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+      "exit": {
+        "tp": 25,
+        "sl": -10,
+        "time": 5,
+        "trail": [
+          15,
+          0.07
+        ],
+        "liq_emergency": 3000,
+        "liq_entry_keep": 0.7,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300,
+        "exit_on_migration": true,
+        "guard_mcap_sol": 330
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+    },
+    "v7_clean300": {
+      "rule": "V7-CLEAN (fail closed): coin <= 60 min, canonical PumpSwap pool 45-240 s after migration, liq >= $12k, >=30 buys and >=60% buy share, holders >= 60, dev < 20%, top-10 <= 65%, creator <= 5 lifetime launches, authorities revoked; any missing field = skip. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+      "exit": {
+        "tp": 50,
+        "sl": -20,
+        "time": 5,
+        "trail": [
+          20,
+          0.12
+        ],
+        "ladder": [
+          25,
+          0.5
+        ],
+        "liq_emergency": 3000,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300,
+        "fail_liq_usd": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+    },
+    "v7_flow300": {
+      "rule": "V7-FLOW: V7-CLEAN + liquidity up >= 3% over the last 60 s with < 10% drawdown, >= 20 unique traders/5m. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+      "exit": {
+        "tp": 50,
+        "sl": -20,
+        "time": 5,
+        "trail": [
+          20,
+          0.12
+        ],
+        "ladder": [
+          25,
+          0.5
+        ],
+        "liq_emergency": 3000,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300,
+        "fail_liq_usd": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+    },
+    "v7_ctrl300": {
+      "rule": "Control: snipe_fresh10 entry exactly as it ran (fail-open) with E300 exits. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+      "exit": {
+        "tp": 50,
+        "sl": -20,
+        "time": 5,
+        "trail": [
+          20,
+          0.12
+        ],
+        "ladder": [
+          25,
+          0.5
+        ],
+        "liq_emergency": 3000,
+        "liq_peak_drain": 0.2,
+        "max_hold_s": 300,
+        "fail_liq_usd": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+    },
+    "v7_S1_curve70": {
+      "rule": "S1: buy when the curve holds ~70 real SOL (mcap 300-335 SOL), >=20 txns/5m; trail 15% after +15%, stop -25%, exit at migration (first PumpSwap price) or 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
+      "exit": {
+        "tp": 1000,
+        "sl": -25,
+        "time": 5,
+        "trail": [
+          15,
+          0.15
+        ],
+        "liq_emergency": 2000,
+        "max_hold_s": 300,
+        "exit_on_migration": true,
+        "fail_liq_usd": 3000
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
+    },
+    "v7_S3_gradpool": {
+      "rule": "S3: buy the PumpSwap pool within 60 s of curve completion (liq >= $5k; coins bought out whole in < 10 s skipped); trail 15% after +15%, stop -25%, 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
+      "exit": {
+        "tp": 1000,
+        "sl": -25,
+        "time": 5,
+        "trail": [
+          15,
+          0.15
+        ],
+        "liq_emergency": 3000,
+        "max_hold_s": 300,
+        "fail_liq_usd": 3000,
+        "liq_peak_drain": 0.2
+      },
+      "size_sol": 0.05,
+      "max_open": 3,
+      "cost": "real_v7",
+      "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
+    }
   },
-  {
-   "name": "r01",
-   "entry": "r01",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
+  "v7_rules": {
+    "max_coin_age_min": 60,
+    "max_hold_s_v7": 300,
+    "retired": {
+      "mature_scalp": "pool >= 6 h",
+      "trend_pb_flow": "needs r60 (60+ min of bars)",
+      "surv_brk": "pool >= 12 h",
+      "trend_pullback": "needs r60",
+      "dip_reclaim_big": "needs r60",
+      "dip_reclaim_big_xl": "needs r60",
+      "r09": "age window 60-90 min"
+    },
+    "success_bar": "live-paper: >=30 unique-mint trades, mean > 5% after real_v7 costs, > 0 after dropping top 3, 0.52 SOL wallet never below 0.30 at 0.05 SOL/trade"
   },
-  {
-   "name": "r02",
-   "entry": "r02",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r03",
-   "entry": "r03",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r04",
-   "entry": "r04",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r05",
-   "entry": "r05",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r06",
-   "entry": "r06",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r07",
-   "entry": "r07",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r08",
-   "entry": "r08",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r09",
-   "entry": "r09",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r10",
-   "entry": "r10",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r11",
-   "entry": "r11",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": true,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "r12",
-   "entry": "r12",
-   "kind": "catalog",
-   "exit": {
-    "tp": 35,
-    "sl": -25,
-    "time": 60,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "fixed 0.04 SOL x max 1",
-   "ledger_start": 0.5
-  },
-  {
-   "name": "snipe_liq20",
-   "entry": "snipe_liq20",
-   "kind": "h2h",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     40,
-     0.25
-    ],
-    "liq_emergency": 5000,
-    "time_band": 10,
-    "partial_tp_frac": 0.5,
-    "style": "sniper_live"
-   },
-   "control": false,
-   "apply_avoid_filters": false,
-   "size": "12% / 0.04-0.07 SOL x max 1",
-   "ledger_start": 0.322,
-   "registered_at": "2026-11-29",
-   "pass_rule": "30+ entries each vs h2h_sniper_live (liq 12k control): fewer liquidity-pull exits and higher mean net per entry",
-   "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
+  "frozen": {
+    "frozen_at_utc": "2026-11-29T04:56:27Z",
+    "frozen_at_manila": "2026-11-29 12:56:27 PM (UTC+8)",
+    "code_commit": "bad21c737bf5f2fa7815e5965d1c12a286cc53b3",
+    "actions_run": 46226955860,
+    "lab_version": 7,
+    "file_sha256": {
+      "bot/shadow.py": "d66d81b125d986d4a400ec42fca0f44c14b8dde229694e3040cbbbad2ffc085e",
+      "bot/lab_sleeves.json": "92d02975988115645e4eee54c5c8f68123d3055227edbfe941251ae9af976c63",
+      "bot/strategy_lib.py": "fe059d307b21c66f84460d68b74f493f1775e99f1db365246da1a924465a3665",
+      "bot/jupfresh.py": "a158caff641d6e3d3dd0bbe28726020f018088fcf4729b2c53deea3907536b44",
+      "bot/fill_delay.py": "24e91d6e34408f8bcb3baad6a13b8d03b9422064db590565b520b5daf83749e4",
+      "bot/trader.py": "a04d6e95fdba29e315f83fb4b9afaac3b34288a39e650a18ba837231f362952b",
+      "bot/lab/verdict_v7.py": "3238a6490abed8c5a35299f0ba642e559971206f662c052b4a2c52d012f07de2"
+    },
+    "count_from": "trades with t_open >= frozen_at_utc, unique mints, retired sleeves excluded; also reported excluding snapshot-path fills and with -10pt stop-overshoot stress",
+    "pass_test": ">=30 unique-mint trades, mean pnl >5%, mean >0 after dropping top 3, min modelled wallet (0.52 SOL start, 0.05/trade) >0.30 SOL; also shown at 11% gross-cost overlay"
   }
- ],
- "file_sha256": "04280cc63f42e25b32a23f15f2dbc9a9f3d3ac6f07e17e4f872080d2a2ac600d",
- "snipe_liq20": {
-  "registered_at": "2026-11-29",
-  "control": "h2h_sniper_live",
-  "liq_min_usd": 20000,
-  "control_liq_min_usd": 12000,
-  "pass": "30+ entries each; fewer liquidity-pull exits; higher mean net per entry"
- },
- "v6_sleeves": {
-  "act_surge": {
-   "entry_rule": "activity surge (Reddit 'volume surfing' / LatencyZero activity metrics): >=40 txns/5m, >=60% buys, 0..+15% in 5m, liq >= $8k, pool 10 min..6 h old",
-   "exit": {
-    "tp": 100,
-    "sl": -30,
-    "time": 60,
-    "trail": [
-     40,
-     0.2
-    ],
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "Reddit r/SolanaMemeCoins 'volume surfing' (30+ buys/10m, rugcheck, staged exits + 20% trail) and LatencyZero Phase-1 report (activity metrics most predictive; -30% hard SL, trail 20-25% after +40%)"
-  },
-  "brk_flow": {
-   "entry_rule": "30-min breakout on 3x volume with >=55% buys and >=30 txns/5m, liq >= $10k",
-   "exit": {
-    "tp": 100,
-    "sl": -30,
-    "time": 90,
-    "trail": [
-     50,
-     0.2
-    ],
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "breakout + flow confirmation; LatencyZero tier-4 exit (TP +100%, trail 20% after +50%, -30% SL)"
-  },
-  "young_mom_safe": {
-   "entry_rule": "young momentum (DexSnipe-style safety via avoid filters): pool 5-60 min, liq >= $10k, +5% in 5m on 2x volume, >=55% buys",
-   "exit": {
-    "tp": 80,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     25,
-     0.2
-    ],
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "DexSnipe 807-coin filter study (dev cap, bundle skip, top-10 25-35% cap) via our avoid filters; DexSnipe fresh-launch exits (+25%..+80%, timer)"
-  },
-  "trend_pb_flow": {
-   "entry_rule": "uptrend pullback with healthy flow: +30% in 60m, 10-25% off the high, >=55% buys, >=30 txns/5m",
-   "exit": {
-    "tp": 40,
-    "sl": -20,
-    "time": 45,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "pullback-in-trend with flow; LatencyZero tier-3 exit (TP +40%, -20..-30% SL, 45-60 min)"
-  },
-  "mature_scalp": {
-   "entry_rule": "older deep pool scalp (clusterz 'older token'): pool >= 6 h, liq >= $40k, 2x volume, 0..+8% in 5m, >=60% buys",
-   "exit": {
-    "tp": 20,
-    "sl": -12,
-    "time": 30,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "clusterz settings for older deep-pool tokens (tighter fills); small TP/SL scalp"
-  },
-  "curve_ride_70": {
-   "entry_rule": "NEAR-BONDING: coin still on the pump.fun curve at 70-95% progress (from SOL mcap; sniper focus list only sees mcap >= $20k, ~78%+), >=20 txns/5m, >=55% buyers, 5m change >= 0, creator <=1 launch/24h, RugCheck not danger. Exit at the FIRST PumpSwap price >=2 s after migration (92% of graduates trade below grad price at 1h), else TP +40 / SL -20 / 20 min.",
-   "exit": {
-    "tp": 40,
-    "sl": -20,
-    "time": 20,
-    "trail": null,
-    "liq_emergency": 3000,
-    "exit_on_migration": true
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "user tip t64u; Sniper Lead rule #2 (curve-state gate, exit at migration); arXiv 2602.14860; GetBlock 30-day graduate data"
-  },
-  "curve_ride_85": {
-   "entry_rule": "NEAR-BONDING (late): same as curve_ride_70 but 85-98% progress (higher P(graduate), smaller upside). Exit at first PumpSwap price after migration, else TP +40 / SL -20 / 20 min.",
-   "exit": {
-    "tp": 40,
-    "sl": -20,
-    "time": 20,
-    "trail": null,
-    "liq_emergency": 3000,
-    "exit_on_migration": true
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "user tip t64u; Sniper Lead #2 break-even P(grad) > (v/115)^2/0.975"
-  },
-  "snipe_fresh10": {
-   "entry_rule": "FRESH PAIR <=10 min: liq >= $8k, >=20 txns/5m, >=60% buyers, 5m -5..+40%, creator <=1 launch/24h (no serial deployer), top-10 < 35% if known, RugCheck not danger. Exit TP +60 / SL -25 / trail 20% after +25% / 10-min time stop.",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 10,
-    "trail": [
-     25,
-     0.2
-    ],
-    "liq_emergency": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "DexSnipe 807-coin study; LatencyZero activity metrics; Sniper Lead #4 (10-min time stop)"
-  },
-  "snipe_fresh30": {
-   "entry_rule": "FRESH PAIR: identical entry to snipe_fresh10; 30-min time stop (paired comparison vs 10 min).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 30,
-    "trail": [
-     25,
-     0.2
-    ],
-    "liq_emergency": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "Sniper Lead #4 paired control"
-  },
-  "snipe_fresh_pkdrain": {
-   "entry_rule": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 10,
-    "trail": [
-     25,
-     0.2
-    ],
-    "liq_emergency": 3000,
-    "liq_peak_drain": 0.2
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "Sniper Lead #3 (stops gap badly on rugs)"
-  },
-  "surv_brk": {
-   "entry_rule": "M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, 5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied). Exit -12% stop, 15% trail armed after +20%, 60 min. Real Phantom cost model.",
-   "exit": {
-    "tp": 1000,
-    "sl": -12,
-    "time": 60,
-    "trail": [
-     20,
-     0.15
-    ],
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": true,
-   "source": "Momentum Lead M1 (Parasol whale_watch, Arrow Algo H3)"
-  },
-  "grad_liq15": {
-   "entry_rule": "M2 GRAD-LIQ15: C-MIG (buy at migration) + creator <=1 launch/24h + liq >= $15k; dev-buy filter unavailable. Hard stop -25%, 36-min time stop. A/B vs c_mig control. Real Phantom cost model.",
-   "exit": {
-    "tp": 100000,
-    "sl": -25,
-    "time": 36,
-    "trail": null,
-    "liq_emergency": 5000
-   },
-   "size_sol": 0.05,
-   "max_open": 2,
-   "ledger_start_sol": 0.52,
-   "avoid_filters": false,
-   "source": "Momentum Lead M2 (fill-real v2, Zenodo 10.5281/zenodo.21830479)"
-  }
- },
- "v6_cost_model": "real Phantom: official pump.fun/PumpSwap venue fee + 0.85%/side Phantom + 102,500 lamports/side (~205k per round trip, measured 29 Nov 2026) + impact max(1%, 100*trade_usd/liq)",
- "v6_success_bar": {
-  "min_unique_mint_trades": 30,
-  "mean_per_trade_pct_after_real_costs": "> 5",
-  "mean_after_dropping_top3": "> 0",
-  "wallet_floor": "0.52 SOL wallet never below 0.30 SOL at 0.05 SOL per trade",
-  "practice_window_end": "2026-11-29T04:10Z (12:10 PM Manila)"
- },
- "v7_sleeves": {
-  "v7_fresh_core": {
-   "rule": "age 1-10 min; anti-rug core: mint+freeze revoked, liq >= $5k, >=20 txns/5m with >=1 sell and >=55% buys, buy volume > sell volume, >=15 unique traders/5m, >=20 holders, top-10 holders <= 30% (must be known), dev holding <= 5% (if known), creator < 100 launches, 5m change -5..+60%. Exit: sell 50% at +25%, rest TP +60% / SL -25%; forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     25,
-     0.5
-    ]
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)"
-  },
-  "v7_fresh_age5": {
-   "rule": "age 5-15 min (Buildrr: waiting 5 min doubled profit/trade and halved drawdown); same core and exits. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     25,
-     0.5
-    ]
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Buildrr 1,238 paper trades"
-  },
-  "v7_fresh_strict": {
-   "rule": "age 2-15 min; strict core: dev holding <= 0.3% (must be known), top-10 <= 25%, >=25 unique traders, >=40 holders. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     25,
-     0.5
-    ]
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)"
-  },
-  "v7_creator_grad": {
-   "rule": "age 1-30 min; core + creator has >= 1 earlier graduated coin (Jupiter devMigrations) and < 100 launches. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 60,
-    "sl": -25,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     25,
-     0.5
-    ]
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Sniper Lead rule #1"
-  },
-  "v7_nostop": {
-   "rule": "same entry as v7_fresh_core; no tight stop (catastrophic -60% only), ladder + 300 s exit (Buildrr: -15% stops made results worse because rugs gap). Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 60,
-    "sl": -60,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     25,
-     0.5
-    ]
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Buildrr stop-loss test"
-  },
-  "v7_curve_late": {
-   "rule": "still on the pump.fun curve at 70-97% progress, age <= 60 min, >=20 unique traders/5m, >=55% buys, top-10 <= 35%, creator < 100 launches. Exit at first PumpSwap price after migration, sell 50% at +15%, TP +30% / SL -20%, forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-   "exit": {
-    "tp": 30,
-    "sl": -20,
-    "time": 5,
-    "trail": null,
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "ladder": [
-     15,
-     0.5
-    ],
-    "exit_on_migration": true
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3"
-  },
-  "v7A_surge": {
-   "rule": "V7-A surge scalp: age 5-30 min, liq >= $15k, >=30 txns/5m, buy share >= 0.60, acc = 12*vol5m/vol1h >= 2, 5m change 0..+15%; filters dev <= 5% if known, top-10 < 35% and holders >= 100 (token info required), creator < 100 launches, authorities revoked. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7A_surge_s010": {
-   "rule": "Size arm 0.10 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300
-   },
-   "size_sol": 0.1,
-   "max_open": 2,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7A_surge_s020": {
-   "rule": "Size arm 0.20 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300
-   },
-   "size_sol": 0.2,
-   "max_open": 2,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7A_rand": {
-   "rule": "Negative control A-0: one random coin from the v7A universe (age 5-30, liq >= $15k, same filters) every 10 min, no trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7A_chase": {
-   "rule": "Control A-chase: v7A universe with 5m change >= +10% (chasing), no other trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7B_curve": {
-   "rule": "V7-B curve run-up: on the pump.fun curve, age 5-45 min, mcap 90-280 SOL (vSol 54-95), liq >= $8k, >=40 txns/5m, buy share >= 0.65, acc >= 2.5, 5m +3..+20%, holders >= 60, same filters. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Migration guard: exit at mcap >= 330 SOL or migration (first PumpSwap price). Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
-   "exit": {
-    "tp": 25,
-    "sl": -10,
-    "time": 5,
-    "trail": [
-     15,
-     0.07
-    ],
-    "liq_emergency": 3000,
-    "liq_entry_keep": 0.7,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300,
-    "exit_on_migration": true,
-    "guard_mcap_sol": 330
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
-  },
-  "v7_clean300": {
-   "rule": "V7-CLEAN (fail closed): coin <= 60 min, canonical PumpSwap pool 45-240 s after migration, liq >= $12k, >=30 buys and >=60% buy share, holders >= 60, dev < 20%, top-10 <= 65%, creator <= 5 lifetime launches, authorities revoked; any missing field = skip. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
-   "exit": {
-    "tp": 50,
-    "sl": -20,
-    "time": 5,
-    "trail": [
-     20,
-     0.12
-    ],
-    "ladder": [
-     25,
-     0.5
-    ],
-    "liq_emergency": 3000,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300,
-    "fail_liq_usd": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
-  },
-  "v7_flow300": {
-   "rule": "V7-FLOW: V7-CLEAN + liquidity up >= 3% over the last 60 s with < 10% drawdown, >= 20 unique traders/5m. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
-   "exit": {
-    "tp": 50,
-    "sl": -20,
-    "time": 5,
-    "trail": [
-     20,
-     0.12
-    ],
-    "ladder": [
-     25,
-     0.5
-    ],
-    "liq_emergency": 3000,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300,
-    "fail_liq_usd": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
-  },
-  "v7_ctrl300": {
-   "rule": "Control: snipe_fresh10 entry exactly as it ran (fail-open) with E300 exits. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
-   "exit": {
-    "tp": 50,
-    "sl": -20,
-    "time": 5,
-    "trail": [
-     20,
-     0.12
-    ],
-    "ladder": [
-     25,
-     0.5
-    ],
-    "liq_emergency": 3000,
-    "liq_peak_drain": 0.2,
-    "max_hold_s": 300,
-    "fail_liq_usd": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
-  },
-  "v7_S1_curve70": {
-   "rule": "S1: buy when the curve holds ~70 real SOL (mcap 300-335 SOL), >=20 txns/5m; trail 15% after +15%, stop -25%, exit at migration (first PumpSwap price) or 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
-   "exit": {
-    "tp": 1000,
-    "sl": -25,
-    "time": 5,
-    "trail": [
-     15,
-     0.15
-    ],
-    "liq_emergency": 2000,
-    "max_hold_s": 300,
-    "exit_on_migration": true,
-    "fail_liq_usd": 3000
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
-  },
-  "v7_S3_gradpool": {
-   "rule": "S3: buy the PumpSwap pool within 60 s of curve completion (liq >= $5k; coins bought out whole in < 10 s skipped); trail 15% after +15%, stop -25%, 300 s. Not fail-closed (pure timing study). Upper-wick exit and S2 (15 s candles) not implemented: no sub-minute candles. Cost real_v7.",
-   "exit": {
-    "tp": 1000,
-    "sl": -25,
-    "time": 5,
-    "trail": [
-     15,
-     0.15
-    ],
-    "liq_emergency": 3000,
-    "max_hold_s": 300,
-    "fail_liq_usd": 3000,
-    "liq_peak_drain": 0.2
-   },
-   "size_sol": 0.05,
-   "max_open": 3,
-   "cost": "real_v7",
-   "source": "Researcher candle study /workspace/research/candle-timing-first-hour.md"
-  }
- },
- "v7_rules": {
-  "max_coin_age_min": 60,
-  "max_hold_s_v7": 300,
-  "retired": {
-   "mature_scalp": "pool >= 6 h",
-   "trend_pb_flow": "needs r60 (60+ min of bars)",
-   "surv_brk": "pool >= 12 h",
-   "trend_pullback": "needs r60",
-   "dip_reclaim_big": "needs r60",
-   "dip_reclaim_big_xl": "needs r60",
-   "r09": "age window 60-90 min"
-  },
-  "success_bar": "live-paper: >=30 unique-mint trades, mean > 5% after real_v7 costs, > 0 after dropping top 3, 0.52 SOL wallet never below 0.30 at 0.05 SOL/trade"
- }
 }
