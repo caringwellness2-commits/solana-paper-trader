@@ -26,6 +26,18 @@ _gt_budget = [1]   # GeckoTerminal OHLCV calls per trader run (fallback only; sh
 soc_budget = [1]   # social network checks per trader run (cached 30 min per token)
 
 
+
+MAX_COIN_AGE_MIN = 60  # hard rule (owner, 29 Nov 2026): never enter a coin older than 1 hour
+
+
+def too_old(pair, now=None):
+    """True if the pool's age is unknown or over MAX_COIN_AGE_MIN minutes."""
+    now = now or time.time()
+    pc = (pair or {}).get("pairCreatedAt")
+    if not pc:
+        return True
+    return (now - pc / 1000) / 60 > MAX_COIN_AGE_MIN
+
 def EXIT_PLAN(P):
     return (f"price SL {P['stop_move']:.0f}% | sell {P['tp1_frac']:.0%} at +{P['tp1_move']:.0f}% | "
             f"trail {P['trail']:.0%} after +{P['trail_activate_move']:.0f}% | time stop {P['time_stop_min']}m "
@@ -482,6 +494,9 @@ def main():
         for rank, c, pair, ps, s, why, ch_f, soc_s in signals:
             if sum(1 for x in st["open_positions"] if x["strategy"] == "main") >= P["max_open"]:
                 break
+            if too_old(pair):
+                L(f"Skip {c['symbol']}: pair/mint older than {MAX_COIN_AGE_MIN} min or age unknown (hard rule).")
+                continue
             size = min(P["size_pct"] * equity, P["max_token_pct"] * equity, st["cash"])
             if size < P["min_position_sol"]:
                 L(f"Skip {c['symbol']}: position would be {size:.4f} SOL (< {P['min_position_sol']} SOL minimum; fixed costs too large).")
@@ -572,6 +587,9 @@ def run_sleeves(st, L, t, now, solusd, live, cands, snip_sigs, cool):
 
     def open_pos(name, c_sym, mint, pair_addr, pair, ps, size, why, extra):
         nonlocal exposure
+        if too_old(pair):
+            L(f"Skip [{name}] {c_sym}: pair/mint older than {MAX_COIN_AGE_MIN} min or age unknown (hard rule).")
+            return
         liq = (pair.get("liquidity") or {}).get("usd") or 0
         tmpl = {"symbol": c_sym, "mint": mint, "strategy": name, "pair_address": pair_addr,
                 "entry_signal": why, "tp1_done": False, "move_pct": 0.0, "peak_move_pct": 0.0}

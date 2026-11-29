@@ -24,7 +24,7 @@ START = 0.5
 SIZE_FRAC, MAX_OPEN, MIN_POS = 0.30, 3, 0.03
 COOLDOWN_S = 15 * 60
 PROMOTE_MIN_TRADES = 30
-LAB_VERSION = 6  # v6: 5 web-research sleeves on the real Phantom cost model; ledgers kept
+LAB_VERSION = 7  # v7: Jupiter data feed, 60-min coin-age rule, v7 snipe sleeves; ledgers kept
 
 
 SLEEVES = json.load(open(os.path.join(BASE, "lab_sleeves.json")))
@@ -45,6 +45,8 @@ def research_exclusions(r):
     return None
 
 
+JUP_FRESH = os.path.join(BASE, "data", "jup_fresh.json")
+MAX_COIN_AGE_MIN = 60  # hard rule (owner, 29 Nov 2026): never enter a coin whose pair or mint is older than 1 hour
 CURVE_K = 30 * 1.073e9  # pump.fun virtual reserves: 30 SOL x 1.073B tokens; completes at 115 virtual SOL
 
 
@@ -57,7 +59,59 @@ def curve_pct_from_mcap_sol(mcap_sol):
     return max(0.0, min(100.0, 100.0 * sold / 7.931e8))
 
 
+def jup_pair(it, addr):
+    """GeckoTerminal-shaped pair dict built from a live Jupiter Tokens v2 item."""
+    return {"pairAddress": addr, "baseToken": {"address": it["mint"], "symbol": it.get("symbol"), "name": it.get("name")},
+            "dexId": it.get("dex"), "priceUsd": it.get("price_usd"), "priceNative": it.get("price_sol"),
+            "liquidity": {"usd": it.get("liq") or 0}, "marketCap": it.get("mcap"), "fdv": it.get("fdv"),
+            "txns": {"m5": {"buys": it.get("buys") or 0, "sells": it.get("sells") or 0}},
+            "volume": {"m5": it.get("vol_m5") or 0}, "priceChange": {"m5": it.get("chg5") or 0},
+            "pairCreatedAt": (it["fetched_at"] - (it.get("pair_age") or it.get("age") or 0) * 60) * 1000,
+            "fetched_at": it.get("fetched_at"), "_source": "jupiter_tokens_v2"}
+
+
+def v7_core(r, age_lo, age_hi, traders=15, holders=20, top10=30.0, dev=5.0, bs_min=0.55):
+    """Anti-rug core for v7 snipes (Buildrr, DexSnipe, TerminalReview, SniperBotSolana; see preregistration).
+    Unknown top-10 share fails (must be visible); unknown dev share passes (Jupiter omits it often)."""
+    if r.get("age") is None or not (age_lo <= r["age"] <= age_hi):
+        return False
+    if r.get("mint_revoked") is False or r.get("freeze_revoked") is False:
+        return False
+    if (r.get("liq") or 0) < 5000:
+        return False
+    nb, ns = r.get("buys") or 0, r.get("sells") or 0
+    if nb + ns < 20 or ns < 1 or nb / (nb + ns) < bs_min:   # real two-way flow, buyers dominate
+        return False
+    if (r.get("unique_traders") or 0) < traders or (r.get("holders") or 0) < holders:
+        return False
+    if r.get("top10") is None or r["top10"] > top10:
+        return False
+    if r.get("dev_pct") is not None and r["dev_pct"] > dev:
+        return False
+    if (r.get("dev_mints") or 0) >= 100:   # serial launcher
+        return False
+    if r.get("buy_vol5") is not None and r.get("sell_vol5") is not None and r["buy_vol5"] <= r["sell_vol5"]:
+        return False
+    return -5 <= (r.get("chg5") or 0) <= 60
+
+
 def sniper_rule(name, r):
+    if name == "v7_fresh_core":
+        return v7_core(r, 1, 10)
+    if name == "v7_fresh_age5":
+        return v7_core(r, 5, 15)
+    if name == "v7_fresh_strict":
+        return v7_core(r, 2, 15, traders=25, holders=40, top10=25.0, dev=0.3) and r.get("dev_pct") is not None
+    if name == "v7_creator_grad":
+        return v7_core(r, 1, 30) and (r.get("dev_migrations") or 0) >= 1
+    if name == "v7_nostop":
+        return v7_core(r, 1, 10)
+    if name == "v7_curve_late":
+        return (bool(r.get("on_curve")) and r.get("curve_pct") is not None and 70 <= r["curve_pct"] <= 97
+                and (r.get("age") or 99) <= MAX_COIN_AGE_MIN and (r.get("unique_traders") or 0) >= 20
+                and (r.get("buys") or 0) / max(1, (r.get("buys") or 0) + (r.get("sells") or 0)) >= 0.55
+                and r.get("top10") is not None and r["top10"] <= 35 and (r.get("dev_mints") or 0) < 100
+                and r.get("mint_revoked") is not False)
     if research_exclusions(r):
         return False
     ub, us = r.get("buyers"), r.get("sellers")
@@ -288,6 +342,21 @@ def main():
     feats = series_feats(ser, latest, now)
     chk = read_json(CHECKED, {}) or {}
     fresh_chk = (chk.get("items") or []) if now - (chk.get("t") or 0) < 30 else []
+    # Jupiter Tokens v2 young-token items (jupfresh.py): fills the gaps GeckoTerminal's rate limit leaves
+    jup = read_json(JUP_FRESH, {}) or {}
+    jup_items = {m: it for m, it in (jup.get("items") or {}).items() if now - (it.get("fetched_at") or 0) < 30}
+    have = {r["mint"] for r in fresh_chk}
+    fresh_chk = fresh_chk + [dict(it) for m, it in jup_items.items() if m not in have and it.get("age") is not None and it["age"] <= MAX_COIN_AGE_MIN]
+    for r in fresh_chk:  # enrich sniper rows with Jupiter holder / creator fields where missing
+        ji = jup_items.get(r["mint"])
+        if ji:
+            for k in ("holders", "dev_pct", "dev_mints", "dev_migrations", "top10", "unique_traders", "net_buyers",
+                      "buy_vol5", "sell_vol5", "mint_revoked", "freeze_revoked", "on_curve", "curve_pct", "mint_age",
+                      "graduated_pool", "liq"):
+                if r.get(k) is None and ji.get(k) is not None:
+                    r[k] = ji[k]
+            if r.get("on_curve") is None:
+                r["on_curve"] = ji.get("on_curve")
     rec_by = {r["mint"]: r for r in fresh_chk}
     cfg_by = {s["name"]: s for s in SLEEVES}
     regime = F.current_regime()
@@ -315,6 +384,8 @@ def main():
                     _su = None
                 for r in fresh_chk:
                     r["_curve_done"] = True
+                    if r.get("source") == "jupiter_tokens_v2":
+                        continue
                     r["on_curve"] = str(r.get("dex") or "").lower() in ("pump-fun", "pumpfun", "pump.fun")
                     m_usd = r.get("mcap") or r.get("fdv")
                     r["curve_pct"] = curve_pct_from_mcap_sol(m_usd / _su) if (m_usd and _su and r["on_curve"]) else None
@@ -389,6 +460,11 @@ def main():
         for mint, pair, why in cands:
             if now - sl["last_entry"].get(mint, 0) < (s.get("cooldown_s") or COOLDOWN_S):
                 continue
+            ages = [x.get("age") for x in (rec_by.get(mint), jup_items.get(mint), latest.get(mint)) if x and x.get("age") is not None]
+            ages += [jup_items[mint].get("mint_age")] if mint in jup_items and jup_items[mint].get("mint_age") is not None else []
+            if not ages or max(ages) > MAX_COIN_AGE_MIN:
+                F.log_skip(s["name"], mint, f"coin age {max(ages) if ages else 'unknown'} min > {MAX_COIN_AGE_MIN} (hard rule)", ["age"])
+                continue
             if F.applies_avoid_filters(s):
                 meta = enrich(mint, rec_by.get(mint), latest.get(mint), (feats.get(mint) or (None, None))[0])
                 reason, tags = F.avoid_reasons(mint, meta)
@@ -418,6 +494,21 @@ def main():
                 raw.update(pairs_by_addresses(cand_addrs, max_age=60, prio=1, max_calls=1))
             except Exception as e:
                 log(f"entries skipped: candidate prices unavailable ({str(e)[:120]})")
+        jby_pair = {it["pair"]: it for it in jup_items.values()}
+        mint_of = {}
+        for sl_ in lab["sleeves"].values():
+            for q in list(sl_.get("positions") or []) + list(sl_.get("pending") or []):
+                if q.get("pair") and q.get("mint"):
+                    mint_of[q["pair"]] = q["mint"]
+        for cs in want.values():
+            for c in cs:
+                mint_of.setdefault(c[1], c[0])
+        for a in list(pos_addrs) + list(cand_addrs):
+            if a in raw:
+                continue
+            it = jby_pair.get(a) or jup_items.get(mint_of.get(a, ""))
+            if it:
+                raw[a] = jup_pair(it, a)
         for p in raw.values():
             ps = price_sol_of(p, solu)
             if ps:
@@ -580,7 +671,10 @@ def main():
             exc = sl.get("exit") or {}
             p["peak_liq"] = max(p.get("peak_liq") or 0, liq or 0)
             if exc.get("exit_on_migration") and not p.get("migrated_at"):
-                pc = F.pump_coin(p["mint"]) or {}
+                pc = dict(F.pump_coin(p["mint"]) or {})
+                ji = jup_items.get(p["mint"]) or {}
+                if ji.get("graduated_pool"):
+                    pc["complete"], pc["pump_swap_pool"] = True, ji["graduated_pool"]
                 pool = pc.get("pump_swap_pool") or pc.get("pool_address")
                 if pc.get("complete") and pool and pool != p["pair"]:
                     # curve completed: re-point the position at the PumpSwap pool and exit on its first live price
@@ -597,7 +691,13 @@ def main():
                     p.pop("zero_liq_since", None)
             style = exc.get("style")
             frac, why = None, None
-            if p.get("migrated_at") and now - p["migrated_at"] >= 2 and p["pair"] != p.get("curve_pair"):
+            hold_s = exc.get("max_hold_s")
+            lad = exc.get("ladder")
+            if hold_s and now - p["t_open"] >= hold_s:
+                why = f"max hold {hold_s}s reached (move {move:+.1f}%)"
+            elif lad and not p.get("tp1_done") and move >= lad[0]:
+                frac, why = lad[1], f"ladder take-profit {move:+.1f}% >= +{lad[0]}% (sell {int(lad[1]*100)}%)"
+            elif p.get("migrated_at") and now - p["migrated_at"] >= 2 and p["pair"] != p.get("curve_pair"):
                 why = f"migration exit at first PumpSwap price (move {move:+.1f}%)"
             elif exc.get("liq_peak_drain") and p.get("peak_liq") and liq is not None and liq < (1 - exc["liq_peak_drain"]) * p["peak_liq"]:
                 why = f"liquidity drain {100*(1-liq/p['peak_liq']):.0f}% from post-entry peak"

@@ -1,7 +1,7 @@
 {
  "registered_at_utc": "2026-11-28T22:45:12Z",
- "version": 6,
- "updated_at_utc": "2026-11-29T01:11:49Z",
+ "version": 7,
+ "updated_at_utc": "2026-11-29T04:32:31Z",
  "note": "Pre-registration of the live shadow test. Rules, exits and the promotion test are fixed BEFORE live out-of-sample trades; any change gets a new lab version and a new registration. v4 does NOT silently reset existing sleeve ledgers.",
  "changelog": [
   {
@@ -23,6 +23,11 @@
    "version": 6,
    "at_utc": "2026-11-29T01:11:49Z",
    "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u. Added surv_brk (M1) and grad_liq15 (M2) from Momentum Lead."
+  },
+  {
+   "version": 7,
+   "at_utc": "2026-11-29T04:32:31Z",
+   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept."
   }
  ],
  "avoid_filters": {
@@ -662,7 +667,7 @@
    "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
   }
  ],
- "file_sha256": "3457e42601471195f4b52e18352725711292586cb97366012029e09e447c5196",
+ "file_sha256": "483ea277407f2f503f17933c259445fd3d9807f678e8bd8edadda308b2ca1e80",
  "snipe_liq20": {
   "registered_at": "2026-11-29",
   "control": "h2h_sniper_live",
@@ -883,5 +888,142 @@
   "mean_after_dropping_top3": "> 0",
   "wallet_floor": "0.52 SOL wallet never below 0.30 SOL at 0.05 SOL per trade",
   "practice_window_end": "2026-11-29T04:10Z (12:10 PM Manila)"
+ },
+ "v7_sleeves": {
+  "v7_fresh_core": {
+   "rule": "age 1-10 min; anti-rug core: mint+freeze revoked, liq >= $5k, >=20 txns/5m with >=1 sell and >=55% buys, buy volume > sell volume, >=15 unique traders/5m, >=20 holders, top-10 holders <= 30% (must be known), dev holding <= 5% (if known), creator < 100 launches, 5m change -5..+60%. Exit: sell 50% at +25%, rest TP +60% / SL -25%; forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     25,
+     0.5
+    ]
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)"
+  },
+  "v7_fresh_age5": {
+   "rule": "age 5-15 min (Buildrr: waiting 5 min doubled profit/trade and halved drawdown); same core and exits. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     25,
+     0.5
+    ]
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "Buildrr 1,238 paper trades"
+  },
+  "v7_fresh_strict": {
+   "rule": "age 2-15 min; strict core: dev holding <= 0.3% (must be known), top-10 <= 25%, >=25 unique traders, >=40 holders. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     25,
+     0.5
+    ]
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)"
+  },
+  "v7_creator_grad": {
+   "rule": "age 1-30 min; core + creator has >= 1 earlier graduated coin (Jupiter devMigrations) and < 100 launches. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     25,
+     0.5
+    ]
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "Sniper Lead rule #1"
+  },
+  "v7_nostop": {
+   "rule": "same entry as v7_fresh_core; no tight stop (catastrophic -60% only), ladder + 300 s exit (Buildrr: -15% stops made results worse because rugs gap). Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 60,
+    "sl": -60,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     25,
+     0.5
+    ]
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "Buildrr stop-loss test"
+  },
+  "v7_curve_late": {
+   "rule": "still on the pump.fun curve at 70-97% progress, age <= 60 min, >=20 unique traders/5m, >=55% buys, top-10 <= 35%, creator < 100 launches. Exit at first PumpSwap price after migration, sell 50% at +15%, TP +30% / SL -20%, forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
+   "exit": {
+    "tp": 30,
+    "sl": -20,
+    "time": 5,
+    "trail": null,
+    "liq_emergency": 2000,
+    "max_hold_s": 300,
+    "ladder": [
+     15,
+     0.5
+    ],
+    "exit_on_migration": true
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "ledger_start_sol": 0.52,
+   "cost": "real_v7",
+   "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3"
+  }
+ },
+ "v7_rules": {
+  "max_coin_age_min": 60,
+  "max_hold_s_v7": 300,
+  "retired": {
+   "mature_scalp": "pool >= 6 h",
+   "trend_pb_flow": "needs r60 (60+ min of bars)",
+   "surv_brk": "pool >= 12 h",
+   "trend_pullback": "needs r60",
+   "dip_reclaim_big": "needs r60",
+   "dip_reclaim_big_xl": "needs r60",
+   "r09": "age window 60-90 min"
+  },
+  "success_bar": "live-paper: >=30 unique-mint trades, mean > 5% after real_v7 costs, > 0 after dropping top 3, 0.52 SOL wallet never below 0.30 at 0.05 SOL/trade"
  }
 }

@@ -155,10 +155,10 @@ def load_params():
     return p, meta
 
 
-def slip_pct(trade_usd, liq_usd):
+def slip_pct(trade_usd, liq_usd, floor=1.0):
     if not liq_usd or liq_usd <= 0:
         return 100.0
-    return min(100.0, max(1.0, 100.0 * trade_usd / liq_usd))
+    return min(100.0, max(floor, 100.0 * trade_usd / liq_usd))
 
 
 # Real execution cost through Phantom (measured 29 Nov 2026 on a live 0.01 SOL round trip):
@@ -167,15 +167,24 @@ PHANTOM_FEE = 0.0085
 PHANTOM_NET_SIDE = 0.0001025
 
 
+V7_NET_SIDE = 0.0005    # sniping needs priority fee / tip: ~0.0005 SOL per side
+V7_SLIP_FLOOR = 2.0     # min 2% slippage per side on young pools (sniper competition, gap-aware)
+
+
 def real_cost_kw(cfg):
-    """Cost kwargs for buy_fill/sell_value when a sleeve uses the real Phantom cost model."""
-    if (cfg or {}).get("cost") == "phantom":
+    """Cost kwargs for buy_fill/sell_value.
+    phantom : venue fee + 0.85%/side + 102,500 lamports/side + max(1%, impact)   (~6.5% RT at 0.05 SOL)
+    real_v7 : venue fee + 0.85%/side + 0.0005 SOL/side + max(2%, impact)         (~10.2% RT at 0.05 SOL)"""
+    c = (cfg or {}).get("cost")
+    if c == "phantom":
         return {"extra_fee": PHANTOM_FEE, "net": PHANTOM_NET_SIDE}
+    if c == "real_v7":
+        return {"extra_fee": PHANTOM_FEE, "net": V7_NET_SIDE, "slip_floor": V7_SLIP_FLOOR}
     return {}
 
 
 def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None,
-             extra_fee=0.0, net=None):
+             extra_fee=0.0, net=None, slip_floor=1.0):
     """Returns (qty, slippage_pct) for spending size_sol (incl. network cost) on a buy."""
     if pair is not None and fee is None:
         fee = fee_for(pair, solusd)
@@ -185,13 +194,13 @@ def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=
     trade_sol = size_sol - (NET if net is None else net)
     if trade_sol <= 0 or not price_sol or price_sol <= 0:
         return 0.0, 100.0
-    sp = slip_pct(trade_sol * solusd, liq_usd)
+    sp = slip_pct(trade_sol * solusd, liq_usd, slip_floor)
     qty = trade_sol * (1 - fee) / (price_sol * (1 + sp / 100))
     return qty, sp
 
 
 def sell_value(qty, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None,
-               extra_fee=0.0, net=None):
+               extra_fee=0.0, net=None, slip_floor=1.0):
     """Estimated proceeds (SOL) of selling qty now, after slippage, official fee and network cost."""
     if pair is not None and fee is None:
         fee = fee_for(pair, solusd)
@@ -199,7 +208,7 @@ def sell_value(qty, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=Non
         fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=on_curve)
     fee = fee + (extra_fee or 0.0)
     gross = qty * price_sol
-    sp = slip_pct(gross * solusd, liq_usd)
+    sp = slip_pct(gross * solusd, liq_usd, slip_floor)
     return max(0.0, gross * (1 - sp / 100) * (1 - fee) - (NET if net is None else net)), sp
 
 

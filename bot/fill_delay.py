@@ -23,6 +23,7 @@ FILL_DELAY_S = float(os.environ.get("FILL_DELAY_S", "2"))
 FILL_TIMEOUT_S = float(os.environ.get("FILL_TIMEOUT_S", "10"))
 TRADES = os.path.join(BASE, "data", "recent_trades.jsonl")
 CACHE = os.path.join(BASE, "data", "trade_cache.json")
+JUP_PRICES = os.path.join(BASE, "data", "jup_prices.json")
 FEED_STATUS = os.path.join(BASE, "data", "feed_status.json")
 LOG = os.path.join(BASE, "logs", "fills.log")
 LIVE_SOURCES = ("account", "account_http", "account_reserves", "helius", "solana_account",
@@ -127,6 +128,13 @@ def latest_feed_price(mint, pair=None, max_age_s=15, allow_jupiter=True, allow_s
     """
     cache = read_json(CACHE, {}) or {}
     rec = (cache.get(mint) if mint else None) or (cache.get(pair) if pair else None) or {}
+    if allow_jupiter:
+        # Jupiter Tokens v2 prices from jupfresh.py: used when the account feed has nothing fresher
+        jc = read_json(JUP_PRICES, {}) or {}
+        jr = (jc.get(mint) if mint else None) or (jc.get(pair) if pair else None) or {}
+        rts = rec.get("ts") or rec.get("receipt_ts") or 0
+        if jr.get("price_sol") and (jr.get("ts") or 0) > rts + 5:
+            rec = jr
     if not rec or not rec.get("price_sol"):
         return None
     ts = rec.get("ts") or rec.get("receipt_ts")

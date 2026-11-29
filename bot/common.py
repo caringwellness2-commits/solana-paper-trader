@@ -71,8 +71,24 @@ _WHO = os.path.basename(_sys.argv[0] or "?").replace(".py", "")
 
 
 def sol_usd():
-    """Live SOL/USD from GeckoTerminal (shared cache first)."""
-    return _gt.sol_usd(who=_WHO)
+    """Live SOL/USD from GeckoTerminal (shared cache first); if GeckoTerminal is rate-limited, the
+    live Jupiter Price v3 value cached by jupfresh.py (<= 120 s old), else one direct Jupiter call."""
+    try:
+        return _gt.sol_usd(who=_WHO)
+    except Exception as e:
+        st = read_json(os.path.join(BASE, "data", "jup_state.json"), {}) or {}
+        if st.get("sol_usd") and time.time() - (st.get("sol_usd_ts") or 0) < 120:
+            return float(st["sol_usd"])
+        try:
+            import json as _j, urllib.request as _u
+            w = "So11111111111111111111111111111111111111112"
+            req = _u.Request(f"https://lite-api.jup.ag/price/v3?ids={w}", headers={"User-Agent": "paper-trader/1.0"})
+            v = ((_j.loads(_u.urlopen(req, timeout=8).read()) or {}).get(w) or {}).get("usdPrice")
+            if v:
+                return float(v)
+        except Exception:
+            pass
+        raise e
 
 
 def tokens_pairs(mints, max_age=60, prio=2, max_calls=3):
