@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T00:53:30Z",
+  "updated_at": "2026-11-29T00:54:20Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,26 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-28T21:54:43Z",
-      "equity": 0.365322
-    },
-    {
-      "t": "2026-11-28T21:54:53Z",
-      "equity": 0.365322
-    },
-    {
-      "t": "2026-11-28T21:55:03Z",
-      "equity": 0.365322
-    },
-    {
-      "t": "2026-11-28T21:55:13Z",
-      "equity": 0.365322
-    },
-    {
-      "t": "2026-11-28T21:55:23Z",
-      "equity": 0.355095
-    },
     {
       "t": "2026-11-28T21:55:33Z",
       "equity": 0.355095
@@ -4315,6 +4295,26 @@
     {
       "t": "2026-11-29T00:53:30Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T00:53:40Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T00:53:50Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T00:54:00Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T00:54:11Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T00:54:20Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,11 +4547,11 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T00:53:30Z",
+      "t": "2026-11-29T00:54:20Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-29T00:53:30Z",
+      "t": "2026-11-29T00:54:20Z",
       "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T00:53:30Z",
+    "t": "2026-11-29T00:54:20Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 0
@@ -5161,7 +5161,7 @@
         },
         "exit_label": "TP +40% / SL -25% / 30m / trail 35% after +15%",
         "kind": "sniper",
-        "cash": 0.27571502707873596,
+        "cash": 0.1624353189551152,
         "equity": 0.37759902707873594,
         "positions": [
           {
@@ -5181,7 +5181,7 @@
             "fill_delay_s": 35.42,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 4.2,
             "regime": {
               "bucket": "hot",
@@ -5242,7 +5242,7 @@
             "fill_delay_s": 35.7,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 29.9,
             "regime": {
               "bucket": "hot",
@@ -5609,7 +5609,20 @@
         ],
         "control": false,
         "apply_avoid_filters": false,
-        "pending": [],
+        "pending": [
+          {
+            "side": "buy",
+            "pair": "A1bzYdUauVgNtF7gcjHDvCQdVptn2mhFWuhLi1kHyxTT",
+            "decision_t": 1795913620.561232,
+            "delay_s": 2.0,
+            "queued_at": "2026-11-29T00:53:41Z",
+            "mint": "4aHe5WD74rHfQ5sBxG48z9K81hqF2JLNR8Bm6LCWudSz",
+            "symbol": "RIZZMAS3",
+            "why": "age 7.2m, liq $47,426, 5m 349b/133s, 5m +18.2%",
+            "reserved": 0.11327970812362077,
+            "decision_price_age_s": 15.1
+          }
+        ],
         "day_pnl": {
           "2026-11-28": -0.15882822898004365,
           "2026-11-29": 0.012563952189143968
@@ -5886,7 +5899,7 @@
         "exit_label": "TP +100000% / SL -100% / 60m",
         "kind": "baseline",
         "cash": 0.35,
-        "equity": 0.498865,
+        "equity": 0.498214,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -5899,13 +5912,13 @@
             "qty": 17695719.43979067,
             "cost": 0.15,
             "peak": 6.536763943214519,
-            "value": 0.148865,
+            "value": 0.148214,
             "why": "age 30.4 min, liq $103,661",
             "fee": 0.012,
             "fill_delay_s": 10.08,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 19.2,
             "regime": {
               "bucket": "hot",
@@ -5957,7 +5970,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 6.54
+            "last_move": 6.08
           }
         ],
         "recent": [],
@@ -5983,8 +5996,8 @@
           "avg_pnl_pct": null,
           "lcb95_pct": null,
           "total_pnl_sol": 0.0,
-          "equity": 0.498865,
-          "return_pct": -0.2,
+          "equity": 0.498214,
+          "return_pct": -0.4,
           "max_dd_pct": 2.1,
           "open": 1,
           "confidence": "none yet",
@@ -6762,7 +6775,7 @@
         "exit_label": "TP +100000% / SL -100% / 60m",
         "kind": "catalog",
         "cash": 0.46,
-        "equity": 0.496736,
+        "equity": 0.496568,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -6775,13 +6788,13 @@
             "qty": 4543495.531838145,
             "cost": 0.04,
             "peak": 6.536763943214519,
-            "value": 0.036736,
+            "value": 0.036568,
             "why": "age 30.4 min, liq $103,661",
             "fee": 0.012,
             "fill_delay_s": 10.08,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 19.2,
             "regime": {
               "bucket": "hot",
@@ -6833,7 +6846,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 6.54
+            "last_move": 6.08
           }
         ],
         "recent": [],
@@ -6864,7 +6877,7 @@
           "avg_pnl_pct": null,
           "lcb95_pct": null,
           "total_pnl_sol": 0.0,
-          "equity": 0.496736,
+          "equity": 0.496568,
           "return_pct": -0.7,
           "max_dd_pct": 1.1,
           "open": 1,
@@ -6887,7 +6900,7 @@
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
         "cash": 0.4505360887477721,
-        "equity": 0.4901350887477721,
+        "equity": 0.4899550887477721,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -6900,13 +6913,13 @@
             "qty": 4879340.177453989,
             "cost": 0.04,
             "peak": 14.411714293851796,
-            "value": 0.039599,
+            "value": 0.039419,
             "why": "control: random liquid token",
             "fee": 0.012,
             "fill_delay_s": 5.79,
             "fill_source": "snapshot_after_delay",
             "delayed": false,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": -5.8,
             "regime": {
               "bucket": "hot",
@@ -6947,7 +6960,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 14.41
+            "last_move": 13.92
           }
         ],
         "recent": [
@@ -7011,7 +7024,7 @@
           "avg_pnl_pct": -23.66,
           "lcb95_pct": null,
           "total_pnl_sol": -0.009464,
-          "equity": 0.490135,
+          "equity": 0.489955,
           "return_pct": -2.0,
           "max_dd_pct": 3.0,
           "open": 1,
@@ -7088,7 +7101,7 @@
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
         "cash": 0.46,
-        "equity": 0.49853800000000004,
+        "equity": 0.498363,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -7101,13 +7114,13 @@
             "qty": 4754846.0108279055,
             "cost": 0.04,
             "peak": 11.49255094281305,
-            "value": 0.038538,
+            "value": 0.038363,
             "why": "r02 age 20.86, liq $100,150",
             "fee": 0.012,
             "fill_delay_s": 30.87,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 3.8,
             "regime": {
               "bucket": "hot",
@@ -7159,7 +7172,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 11.49
+            "last_move": 11.01
           }
         ],
         "recent": [],
@@ -7190,7 +7203,7 @@
           "avg_pnl_pct": null,
           "lcb95_pct": null,
           "total_pnl_sol": 0.0,
-          "equity": 0.498538,
+          "equity": 0.498363,
           "return_pct": -0.3,
           "max_dd_pct": 1.1,
           "open": 1,
@@ -7647,7 +7660,7 @@
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
         "cash": 0.46,
-        "equity": 0.49853800000000004,
+        "equity": 0.498363,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -7660,13 +7673,13 @@
             "qty": 4754846.0108279055,
             "cost": 0.04,
             "peak": 11.49255094281305,
-            "value": 0.038538,
+            "value": 0.038363,
             "why": "r07 age 20.86, liq $100,150",
             "fee": 0.012,
             "fill_delay_s": 30.87,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 3.8,
             "regime": {
               "bucket": "hot",
@@ -7718,7 +7731,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 11.49
+            "last_move": 11.01
           }
         ],
         "recent": [],
@@ -7749,7 +7762,7 @@
           "avg_pnl_pct": null,
           "lcb95_pct": null,
           "total_pnl_sol": 0.0,
-          "equity": 0.498538,
+          "equity": 0.498363,
           "return_pct": -0.3,
           "max_dd_pct": 1.1,
           "open": 1,
@@ -7772,7 +7785,7 @@
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
         "cash": 0.4054687122707679,
-        "equity": 0.4450677122707679,
+        "equity": 0.4448877122707679,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -7785,13 +7798,13 @@
             "qty": 4879340.177453989,
             "cost": 0.04,
             "peak": 14.411714293851796,
-            "value": 0.039599,
+            "value": 0.039419,
             "why": "r08 age 12.26, liq $97,462",
             "fee": 0.012,
             "fill_delay_s": 25.65,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 10.1,
             "regime": {
               "bucket": "hot",
@@ -7832,7 +7845,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 14.41
+            "last_move": 13.92
           }
         ],
         "recent": [
@@ -7927,7 +7940,7 @@
           "avg_pnl_pct": -68.16,
           "lcb95_pct": -130.56,
           "total_pnl_sol": -0.054531,
-          "equity": 0.445068,
+          "equity": 0.444888,
           "return_pct": -11.0,
           "max_dd_pct": 12.0,
           "open": 1,
@@ -8144,7 +8157,7 @@
         "exit_label": "TP +35% / SL -25% / 60m",
         "kind": "catalog",
         "cash": 0.46,
-        "equity": 0.500124,
+        "equity": 0.499942,
         "positions": [
           {
             "mint": "78zeBdSrZ2zWjkKYPYLrnEVGnAG8uYbx6Tiitz5eWQb",
@@ -8157,13 +8170,13 @@
             "qty": 4940956.683747729,
             "cost": 0.04,
             "peak": 15.856510077191333,
-            "value": 0.040124,
+            "value": 0.039942,
             "why": "r12 age 10.26, liq $97,016",
             "fee": 0.012,
             "fill_delay_s": 40.38,
             "fill_source": "snapshot_after_delay",
             "delayed": true,
-            "price_age_s": 9.9,
+            "price_age_s": 19.9,
             "decision_price_age_s": 4.4,
             "regime": {
               "bucket": "hot",
@@ -8204,7 +8217,7 @@
             "stop_level": null,
             "feed_era": "live_feed",
             "data_source": "geckoterminal",
-            "last_move": 15.86
+            "last_move": 15.36
           }
         ],
         "recent": [],
@@ -8235,8 +8248,8 @@
           "avg_pnl_pct": null,
           "lcb95_pct": null,
           "total_pnl_sol": 0.0,
-          "equity": 0.500124,
-          "return_pct": 0.0,
+          "equity": 0.499942,
+          "return_pct": -0.0,
           "max_dd_pct": 1.1,
           "open": 1,
           "confidence": "none yet",
@@ -8397,7 +8410,7 @@
       }
     },
     "version": 5,
-    "updated_at": "2026-11-29T00:53:21Z",
+    "updated_at": "2026-11-29T00:54:00Z",
     "promotion_rule": "Pre-registered (lab/preregistration.json, v5). Promote to the main portfolio only after >= 30 live closed unique-mint trades with average P&L > 0 after costs at p < 0.05/27 (Bonferroni over 27 non-control sleeves), average still > 0 after dropping the best 3 (n<50) or 10 (n>=50) trades, average P&L and win rate at least main's; controls/baselines are never promoted. Official fills use the 2s landing delay and the pump.fun fee schedule.",
     "ledger_start_sol": 0.5,
     "backtest": {
@@ -9501,21 +9514,21 @@
     "sizing": "Existing sleeves: default 30% of equity, max 3 open, min 0.03 SOL. H2H arms: 12% / 0.04\u20130.07 SOL, max 1, ledger 0.322 SOL (live equity at v4 start). C-* and R-* : fixed 0.04 SOL, 0.50 SOL ledger, max 1.",
     "data_source": "Launches: PumpDev subscribeNewToken. Migrations: PumpPortal subscribeMigration (dedupe). Open/pending prices: Solana accountSubscribe at processed on bonding-curve / PumpSwap vaults (Helius if a key is set, else public mainnet WS). GeckoTerminal (shared 10 req/min) and Jupiter Price v3 are backup only. No DexScreener. No PumpDev trade stream (anonymous quota 1k msgs/month/IP). Fills wait 2s and use the first later account-reserve print (or a snapshot if that mint is not on the live account feed). Each trade is tagged feed_era (poll vs live_feed) and data_source. Market regime is a stratifier only.",
     "gt_budget": {
-      "calls_last_60s": 7,
+      "calls_last_60s": 6,
       "budget_per_min": 10,
-      "total_calls": 98,
-      "http_429": 28,
+      "total_calls": 102,
+      "http_429": 29,
       "refused_by_priority": {
-        "2": 44,
+        "2": 46,
         "1": 26
       },
       "calls_by_bot": {
         "shadow": 5,
-        "trader": 45,
-        "sniper": 48
+        "trader": 46,
+        "sniper": 51
       },
-      "backoff_s": 0,
-      "http_429_last_10min": 19
+      "backoff_s": 4,
+      "http_429_last_10min": 18
     },
     "version_history": [
       {
@@ -9593,7 +9606,7 @@
     "fee_model": "pump.fun official (16 Nov 2026): 1.25%/side on the bonding curve and on PumpSwap below 420 SOL mcap; stepwise down by SOL mcap (1.00% from 4420 SOL); 1.25% if mcap unknown; + 0.002 SOL/side + max(1%, AMM impact)",
     "regime": {
       "bucket": "normal",
-      "launches_1h": 526,
+      "launches_1h": 528,
       "graduates_1h": 10,
       "sol_usd": null,
       "utc_hour": 0
@@ -9604,12 +9617,12 @@
       "go_live_source": "pumpportal",
       "pumpdev": {
         "up": true,
-        "events": 431,
-        "launches": 426,
+        "events": 447,
+        "launches": 442,
         "reconnects": 150,
         "last_error": "auth status=error reason=connection_limit",
         "connected_at": "2026-11-29T00:39:39Z",
-        "last_event_at": "2026-11-29T00:53:19Z",
+        "last_event_at": "2026-11-29T00:53:59Z",
         "auth": "anonymous",
         "trades": 0,
         "trade_subs": [],
@@ -9627,7 +9640,7 @@
             "to": null
           }
         ],
-        "connected_s": 820.2,
+        "connected_s": 860.4,
         "disconnected_s": 0.0,
         "uptime_pct": 100.0
       },
@@ -9667,7 +9680,7 @@
             "to": null
           }
         ],
-        "connected_s": 816.5,
+        "connected_s": 857.0,
         "disconnected_s": 0.0,
         "uptime_pct": 100.0
       },
@@ -9689,15 +9702,15 @@
       },
       "latency": {
         "launch_to_detect": {
-          "n": 1580,
-          "median": 0.51,
-          "p90": 0.97,
+          "n": 1644,
+          "median": 0.52,
+          "p90": 0.96,
           "min": -0.44,
           "max": 365.41
         }
       },
       "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-      "updated_at": "2026-11-29T00:53:19Z"
+      "updated_at": "2026-11-29T00:53:59Z"
     },
     "feed_go_live_at": "2026-11-28T23:45:26Z"
   },
@@ -9708,12 +9721,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 435,
-      "launches": 430,
+      "events": 456,
+      "launches": 451,
       "reconnects": 150,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T00:39:39Z",
-      "last_event_at": "2026-11-29T00:53:29Z",
+      "last_event_at": "2026-11-29T00:54:18Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -9731,7 +9744,7 @@
           "to": null
         }
       ],
-      "connected_s": 830.2,
+      "connected_s": 879.2,
       "disconnected_s": 0.0,
       "uptime_pct": 100.0
     },
@@ -9771,7 +9784,7 @@
           "to": null
         }
       ],
-      "connected_s": 824.6,
+      "connected_s": 881.1,
       "disconnected_s": 0.0,
       "uptime_pct": 100.0
     },
@@ -9793,15 +9806,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 1604,
+        "n": 1690,
         "median": 0.51,
-        "p90": 0.97,
+        "p90": 0.96,
         "min": -0.44,
         "max": 365.41
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T00:53:29Z"
+    "updated_at": "2026-11-29T00:54:20Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
