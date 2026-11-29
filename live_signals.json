@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T07:14:47Z",
- "state_updated_at": "2026-11-29T07:14:47Z",
+ "generated_at": "2026-11-29T07:15:32Z",
+ "state_updated_at": "2026-11-29T07:15:30Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 2.37592863462117,
+   "equity_sol": 2.4571716346211696,
    "closed_trades": 3
   },
   "dip_deep_bounce": {
@@ -43,8 +43,8 @@
    "signal_time": "2026-11-29T06:14:58Z",
    "entry_time": "2026-11-29T06:15:08Z",
    "entry_price_sol": 3.125150721983126e-07,
-   "last_move_pct": 811.87,
-   "peak_move_pct": 811.8687457242152,
+   "last_move_pct": 851.43,
+   "peak_move_pct": 854.4797089870094,
    "params": {
     "tp_pct": 100000,
     "sl_pct": -100,
@@ -55,14 +55,22 @@
    "stop_price_sol": 0.0,
    "tp_price_sol": 0.0003128275872705109,
    "time_stop_at": "2026-11-29T07:15:02Z",
-   "exit_signal": false,
-   "exit_reason": null,
+   "exit_signal": true,
+   "exit_reason": "time stop 60m (move +851.4%)",
    "feed_era": "live_feed",
    "pool_type": "canonical_pumpswap"
   }
  ],
  "pending_entries": [],
- "exit_signals": [],
+ "exit_signals": [
+  {
+   "mint": "HS3DeErnn47QLM4yFT8iZjjp1SPDTUuMu2Ahtk73EZD7",
+   "sleeve": "baseline_age30",
+   "symbol": "ZENTRO",
+   "reason": "time stop 60m (move +851.4%)",
+   "at": "2026-11-29T07:15:32Z"
+  }
+ ],
  "recent_exits": [
   {
    "mint": "6WimigucbXfpg3QE5qHPWX7kbZwSgCzDbSKa8CXsinWq",
