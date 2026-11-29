@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T07:15:32Z",
- "state_updated_at": "2026-11-29T07:15:30Z",
+ "generated_at": "2026-11-29T07:16:17Z",
+ "state_updated_at": "2026-11-29T07:16:17Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,8 +15,8 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 2.4571716346211696,
-   "closed_trades": 3
+   "equity_sol": 2.4295669340115036,
+   "closed_trades": 4
   },
   "dip_deep_bounce": {
    "present": true,
@@ -34,43 +34,9 @@
    "closed_trades": 0
   }
  },
- "open": [
-  {
-   "mint": "HS3DeErnn47QLM4yFT8iZjjp1SPDTUuMu2Ahtk73EZD7",
-   "sleeve": "baseline_age30",
-   "symbol": "ZENTRO",
-   "pair": "GVp42Bf8bNJRnSGYFbByjp58nUXn8QNAqfE2UHVrV2kU",
-   "signal_time": "2026-11-29T06:14:58Z",
-   "entry_time": "2026-11-29T06:15:08Z",
-   "entry_price_sol": 3.125150721983126e-07,
-   "last_move_pct": 851.43,
-   "peak_move_pct": 854.4797089870094,
-   "params": {
-    "tp_pct": 100000,
-    "sl_pct": -100,
-    "time_stop_min": 60,
-    "trail": null,
-    "liq_emergency_usd": null
-   },
-   "stop_price_sol": 0.0,
-   "tp_price_sol": 0.0003128275872705109,
-   "time_stop_at": "2026-11-29T07:15:02Z",
-   "exit_signal": true,
-   "exit_reason": "time stop 60m (move +851.4%)",
-   "feed_era": "live_feed",
-   "pool_type": "canonical_pumpswap"
-  }
- ],
+ "open": [],
  "pending_entries": [],
- "exit_signals": [
-  {
-   "mint": "HS3DeErnn47QLM4yFT8iZjjp1SPDTUuMu2Ahtk73EZD7",
-   "sleeve": "baseline_age30",
-   "symbol": "ZENTRO",
-   "reason": "time stop 60m (move +851.4%)",
-   "at": "2026-11-29T07:15:32Z"
-  }
- ],
+ "exit_signals": [],
  "recent_exits": [
   {
    "mint": "6WimigucbXfpg3QE5qHPWX7kbZwSgCzDbSKa8CXsinWq",
@@ -101,6 +67,16 @@
    "exit_price_sol": 7.57976102859981e-07,
    "pnl_pct": -100.0,
    "reason": "liquidity drain (0 < 40% of entry 27,654)"
+  },
+  {
+   "mint": "HS3DeErnn47QLM4yFT8iZjjp1SPDTUuMu2Ahtk73EZD7",
+   "sleeve": "baseline_age30",
+   "symbol": "ZENTRO",
+   "exit_time": "2026-11-29T07:15:36Z",
+   "entry_price_sol": 3.125150721983126e-07,
+   "exit_price_sol": 2.931349452924126e-06,
+   "pnl_pct": 788.72,
+   "reason": "time stop 60m (move +851.4%)"
   }
  ]
 }
