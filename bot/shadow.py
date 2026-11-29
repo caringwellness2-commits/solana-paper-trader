@@ -624,8 +624,12 @@ def main():
                 fp = FD.latest_feed_price(pos.get("mint"), pos.get("pair") or pos.get("pair_address"), max_age_s=20)
                 if fp and pos.get("pair"):
                     liq = live.get(pos.get("pair"), (None, 0))[1]
-                    if fp.get("liq_sol") and solu:
-                        liq = fp["liq_sol"] * solu
+                    # keep one liquidity definition (total pool USD, both sides). The account feed's liq_sol is the
+                    # SOL side only, so mixing it with GeckoTerminal/Jupiter totals faked ~50% "drains".
+                    if str(fp.get("source") or "").startswith("jupiter") and fp.get("liq_usd"):
+                        liq = fp["liq_usd"]
+                    elif not liq and fp.get("liq_sol") and solu:
+                        liq = 2 * fp["liq_sol"] * solu
                     live[pos.get("pair")] = (fp["price_sol"], liq or 0)
                     if pos.get("pair") in raw:
                         raw[pos.get("pair")]["fetched_at"] = fp["ts"]
