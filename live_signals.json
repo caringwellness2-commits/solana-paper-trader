@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T10:07:47Z",
- "state_updated_at": "2026-11-29T10:07:42Z",
+ "generated_at": "2026-11-29T10:08:32Z",
+ "state_updated_at": "2026-11-29T10:08:22Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 1.6742577976656368,
+   "equity_sol": 1.6742577976656365,
    "closed_trades": 5
   },
   "dip_deep_bounce": {
@@ -61,7 +61,24 @@
    "pool_type": "other"
   }
  ],
- "pending_entries": [],
+ "pending_entries": [
+  {
+   "mint": "FgcKswxvt8tTQz6aTXm2WTqsf43siwkneksH5vaUPHHH",
+   "sleeve": "baseline_age30",
+   "symbol": "HAKIMI",
+   "pair": "GQ92DZ4dwa958QpKWArZQb4WF8iAcgKoGuJJS2DxmTgP",
+   "signal_time": "2026-11-29T10:07:53Z",
+   "decision_time": "2026-11-29T10:07:22Z",
+   "why": "age 30.1 min, liq $25,668",
+   "params": {
+    "tp_pct": 100000,
+    "sl_pct": -100,
+    "time_stop_min": 60,
+    "trail": null,
+    "liq_emergency_usd": null
+   }
+  }
+ ],
  "exit_signals": [],
  "recent_exits": [
   {
