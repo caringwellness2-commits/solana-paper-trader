@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T13:01:14Z",
- "state_updated_at": "2026-11-29T13:01:09Z",
+ "generated_at": "2026-11-29T13:01:59Z",
+ "state_updated_at": "2026-11-29T13:01:59Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -80,8 +80,8 @@
    "stop_price_sol": 0.0,
    "tp_price_sol": 0.0012518844397093,
    "time_stop_at": "2026-11-29T13:01:15Z",
-   "exit_signal": false,
-   "exit_reason": null,
+   "exit_signal": true,
+   "exit_reason": "time stop 61 min >= 60 min",
    "feed_era": "live_feed",
    "pool_type": "canonical_pumpswap"
   }
@@ -93,7 +93,14 @@
    "sleeve": "baseline_age30",
    "symbol": "Donondo",
    "reason": "time stop 141m (move +0.0%)",
-   "at": "2026-11-29T13:01:14Z"
+   "at": "2026-11-29T13:01:59Z"
+  },
+  {
+   "mint": "FPrybFZh6gPfaF3rZcEq7wyRsAPvEfxjMnXWEH9ZMNHr",
+   "sleeve": "baseline_age30",
+   "symbol": "USAID",
+   "reason": "time stop 61 min >= 60 min",
+   "at": "2026-11-29T13:01:59Z"
   }
  ],
  "recent_exits": [
