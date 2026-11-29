@@ -77,7 +77,7 @@ def v7_core(r, age_lo, age_hi, traders=15, holders=20, top10=30.0, dev=5.0, bs_m
     Unknown top-10 share fails (must be visible); unknown dev share passes (Jupiter omits it often)."""
     if r.get("age") is None or not (age_lo <= r["age"] <= age_hi):
         return False
-    if r.get("mint_revoked") is False or r.get("freeze_revoked") is False:
+    if r.get("mint_revoked") is not True or r.get("freeze_revoked") is not True:   # fail closed
         return False
     if (r.get("liq") or 0) < 5000:
         return False
@@ -112,7 +112,7 @@ def v7_spec_filters(r, holders):
     authorities revoked; token info must be present (no trading blind)."""
     if r.get("holders") is None or r.get("top10") is None:
         return False
-    if r.get("mint_revoked") is False or r.get("freeze_revoked") is False:
+    if r.get("mint_revoked") is not True or r.get("freeze_revoked") is not True:
         return False
     if r.get("dev_pct") is None or r["dev_pct"] > 5 or r.get("dev_mints") is None:   # fail closed
         return False
@@ -201,8 +201,9 @@ def sniper_rule(name, r):
         return (bool(r.get("on_curve")) and r.get("curve_pct") is not None and 70 <= r["curve_pct"] <= 97
                 and (r.get("age") or 99) <= MAX_COIN_AGE_MIN and (r.get("unique_traders") or 0) >= 20
                 and (r.get("buys") or 0) / max(1, (r.get("buys") or 0) + (r.get("sells") or 0)) >= 0.55
-                and r.get("top10") is not None and r["top10"] <= 35 and (r.get("dev_mints") or 0) < 100
-                and r.get("mint_revoked") is not False)
+                and r.get("top10") is not None and r["top10"] <= 35 and r.get("dev_mints") is not None and r["dev_mints"] < 100
+                and r.get("dev_pct") is not None and r["dev_pct"] <= 5
+                and r.get("mint_revoked") is True and r.get("freeze_revoked") is True)
     if research_exclusions(r):
         return False
     ub, us = r.get("buyers"), r.get("sellers")
