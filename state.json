@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T18:19:36Z",
+  "updated_at": "2026-11-29T18:20:36Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,30 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-29T15:31:11Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T15:31:23Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T15:31:31Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T15:31:43Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T15:31:51Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T15:32:01Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-29T15:32:11Z",
       "equity": 0.322237
@@ -4315,6 +4291,30 @@
     {
       "t": "2026-11-29T18:19:36Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:19:46Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:19:56Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:20:06Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:20:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:20:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T18:20:36Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T18:19:36Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (KarenBench flow weak; STEADY flow weak)."
+      "t": "2026-11-29T18:20:36Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-29T18:19:36Z",
-      "msg": "No new entry: no entry signal among 5 shortlisted tokens (e.g. KarenBench: 5m volume pace 0.20x of 1h avg (<1.3); STEADY: only 24 txns in 5m (<25); Fortnite2: 5m volume pace 0.41x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-29T18:20:36Z",
+      "msg": "No new entry: no entry signal among 5 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T18:19:36Z",
+    "t": "2026-11-29T18:20:36Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 5
@@ -34932,12 +34932,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 19741,
-      "launches": 19372,
+      "events": 19781,
+      "launches": 19412,
       "reconnects": 152,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T16:27:19Z",
-      "last_event_at": "2026-11-29T18:19:35Z",
+      "last_event_at": "2026-11-29T18:20:34Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -35060,16 +35060,16 @@
           "to": null
         }
       ],
-      "connected_s": 49012.2,
+      "connected_s": 49071.5,
       "disconnected_s": 148.0,
       "uptime_pct": 99.7
     },
     "portal": {
-      "up": true,
+      "up": false,
       "events": 373,
       "migrations": 373,
-      "reconnects": 27,
-      "last_error": null,
+      "reconnects": 31,
+      "last_error": "[Errno 111] Connect call failed ('216.155.134.164', 443)",
       "connected_at": "2026-11-29T16:48:07Z",
       "last_event_at": "2026-11-29T18:18:45Z",
       "windows": [
@@ -35330,12 +35330,19 @@
         {
           "state": "connected",
           "from": "2026-11-29T16:48:07Z",
-          "to": null
+          "to": "2026-11-29T18:20:22Z",
+          "duration_s": 5535.8
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-29T18:20:22Z",
+          "to": null,
+          "reason": "no close frame received or sent"
         }
       ],
-      "connected_s": 48844.4,
-      "disconnected_s": 266.0,
-      "uptime_pct": 99.46
+      "connected_s": 48941.0,
+      "disconnected_s": 275.0,
+      "uptime_pct": 99.44
     },
     "accounts": {
       "up": true,
@@ -35524,7 +35531,7 @@
           "to": null
         }
       ],
-      "connected_s": 49048.2,
+      "connected_s": 49106.8,
       "disconnected_s": 107.0,
       "uptime_pct": 99.78
     },
@@ -35657,15 +35664,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 15706,
+        "n": 15705,
         "median": 0.67,
-        "p90": 1.48,
+        "p90": 1.47,
         "min": -0.1,
         "max": 1189.16
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T18:19:35Z"
+    "updated_at": "2026-11-29T18:20:34Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
