@@ -1012,5 +1012,58 @@
   },
   "desc": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain). Real Phantom cost model.",
   "source": "Sniper Lead #3 (stops gap badly on rugs)"
+ },
+ {
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "name": "surv_brk",
+  "entry": "surv_brk",
+  "kind": "series",
+  "exit": {
+   "tp": 1000,
+   "sl": -12,
+   "time": 60,
+   "trail": [
+    20,
+    0.15
+   ],
+   "liq_emergency": 5000
+  },
+  "desc": "M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, 5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied). Exit -12% stop, 15% trail armed after +20%, 60 min. Real Phantom cost model.",
+  "backtest": "see REAL_COST block",
+  "source": "Momentum Lead M1 (Parasol whale_watch, Arrow Algo H3)"
+ },
+ {
+  "apply_avoid_filters": false,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "name": "grad_liq15",
+  "entry": "grad_liq15",
+  "kind": "catalog",
+  "exit": {
+   "tp": 100000,
+   "sl": -25,
+   "time": 36,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "desc": "M2 GRAD-LIQ15: C-MIG (buy at migration) + creator <=1 launch/24h + liq >= $15k; dev-buy filter unavailable. Hard stop -25%, 36-min time stop. A/B vs c_mig control. Real Phantom cost model.",
+  "backtest": "live-only; fill-real v2 anchor about -4% net",
+  "source": "Momentum Lead M2 (fill-real v2, Zenodo 10.5281/zenodo.21830479)"
  }
 ]

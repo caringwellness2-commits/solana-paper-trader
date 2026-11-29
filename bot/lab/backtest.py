@@ -387,7 +387,7 @@ def main():
     # REAL_COST pass: Phantom 0.85%/side + ~205k lamports/round trip + venue fee + impact, 0.05 SOL size
     from strategy_lib import PHANTOM_FEE, PHANTOM_NET_SIDE
     S, NET, EXTRA_FEE = 0.05, PHANTOM_NET_SIDE, PHANTOM_FEE
-    v6 = ["act_surge", "brk_flow", "young_mom_safe", "trend_pb_flow", "mature_scalp", "dip_deep_bounce", "dip_reclaim",
+    v6 = ["act_surge", "brk_flow", "young_mom_safe", "trend_pb_flow", "mature_scalp", "surv_brk", "dip_deep_bounce", "dip_reclaim",
           "baseline_age30", "control_any"]
     out["REAL_COST"] = {"cost_model": "real Phantom: venue fee (official pump.fun schedule) + 0.85%/side Phantom + 102,500 lamports/side "
                         "(~205k per round trip) + impact max(1%, 100*trade_usd/liq); 0.05 SOL positions; entry 1 bar after signal",

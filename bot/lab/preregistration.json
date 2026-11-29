@@ -22,7 +22,7 @@
   {
    "version": 6,
    "at_utc": "2026-11-29T01:11:49Z",
-   "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u."
+   "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u. Added surv_brk (M1) and grad_liq15 (M2) from Momentum Lead."
   }
  ],
  "avoid_filters": {
@@ -662,7 +662,7 @@
    "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
   }
  ],
- "file_sha256": "ab32b08c259a7b496d6074c028748c5f04b358a89fbdf8e3dc869615499deac2",
+ "file_sha256": "3457e42601471195f4b52e18352725711292586cb97366012029e09e447c5196",
  "snipe_liq20": {
   "registered_at": "2026-11-29",
   "control": "h2h_sniper_live",
@@ -841,6 +841,39 @@
    "ledger_start_sol": 0.52,
    "avoid_filters": true,
    "source": "Sniper Lead #3 (stops gap badly on rugs)"
+  },
+  "surv_brk": {
+   "entry_rule": "M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, 5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied). Exit -12% stop, 15% trail armed after +20%, 60 min. Real Phantom cost model.",
+   "exit": {
+    "tp": 1000,
+    "sl": -12,
+    "time": 60,
+    "trail": [
+     20,
+     0.15
+    ],
+    "liq_emergency": 5000
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "Momentum Lead M1 (Parasol whale_watch, Arrow Algo H3)"
+  },
+  "grad_liq15": {
+   "entry_rule": "M2 GRAD-LIQ15: C-MIG (buy at migration) + creator <=1 launch/24h + liq >= $15k; dev-buy filter unavailable. Hard stop -25%, 36-min time stop. A/B vs c_mig control. Real Phantom cost model.",
+   "exit": {
+    "tp": 100000,
+    "sl": -25,
+    "time": 36,
+    "trail": null,
+    "liq_emergency": 5000
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": false,
+   "source": "Momentum Lead M2 (fill-real v2, Zenodo 10.5281/zenodo.21830479)"
   }
  },
  "v6_cost_model": "real Phantom: official pump.fun/PumpSwap venue fee + 0.85%/side Phantom + 102,500 lamports/side (~205k per round trip, measured 29 Nov 2026) + impact max(1%, 100*trade_usd/liq)",

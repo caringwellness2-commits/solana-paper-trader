@@ -344,7 +344,7 @@ def main():
             if not rule:
                 continue
             universe = []
-            if s["kind"] == "h2h" or s["entry"] in ("r03", "r06", "r11", "c_mig", "h2h_sniper_live", "h2h_sniper_filtered", "h2h_skip_fresh"):
+            if s["kind"] == "h2h" or s["entry"] in ("r03", "r06", "r11", "c_mig", "grad_liq15", "h2h_sniper_live", "h2h_sniper_filtered", "h2h_skip_fresh"):
                 universe += [(r["mint"], rec_by.get(r["mint"]), latest.get(r["mint"])) for r in fresh_chk]
             for m, lt in latest.items():
                 universe.append((m, rec_by.get(m), lt))

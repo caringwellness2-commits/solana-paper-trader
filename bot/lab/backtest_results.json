@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-29T01:11:15Z",
+ "generated_utc": "2026-11-29T01:16:33Z",
  "label": "BACKTEST on real recorded data (not live results)",
  "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; official pump.fun fee (1.25% bonding curve; canonical PumpSwap tiers by SOL mcap; 1.25% if mcap unknown or non-canonical pool) + 0.002 SOL/side; 0.15 SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
  "sol_usd_median": 70.38,
@@ -966,6 +966,10 @@
      },
      "bonferroni_threshold": 0.0045,
      "significant_after_correction": false
+    },
+    "surv_brk": {
+     "events": 10,
+     "note": "too few signals to test"
     },
     "control_any": {
      "events": 115,
@@ -2274,6 +2278,10 @@
      "note": "too few signals to test"
     },
     "mature_scalp": {
+     "events": 0,
+     "note": "too few signals to test"
+    },
+    "surv_brk": {
      "events": 0,
      "note": "too few signals to test"
     },
@@ -3586,6 +3594,10 @@
      "events": 0,
      "note": "too few signals to test"
     },
+    "surv_brk": {
+     "events": 0,
+     "note": "too few signals to test"
+    },
     "control_any": {
      "events": 2943,
      "pools": 49,
@@ -4190,6 +4202,10 @@
      "bonferroni_threshold": 0.01,
      "significant_after_correction": false
     },
+    "surv_brk": {
+     "events": 10,
+     "note": "too few signals to test"
+    },
     "dip_deep_bounce": {
      "events": 13,
      "note": "too few signals to test"
@@ -4561,6 +4577,10 @@
      "note": "too few signals to test"
     },
     "mature_scalp": {
+     "events": 0,
+     "note": "too few signals to test"
+    },
+    "surv_brk": {
      "events": 0,
      "note": "too few signals to test"
     },
@@ -5047,6 +5067,10 @@
      "note": "too few signals to test"
     },
     "mature_scalp": {
+     "events": 0,
+     "note": "too few signals to test"
+    },
+    "surv_brk": {
      "events": 0,
      "note": "too few signals to test"
     },

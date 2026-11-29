@@ -350,7 +350,17 @@ def snipe_liq20(meta):
     return h2h_a(meta)
 
 
+def grad_liq15(meta):
+    """M2 GRAD-LIQ15 (Momentum Lead / fill-real v2 ladder): C-MIG + creator with no other launch seen in 24 h
+    + liquidity >= $15k. Dev-buy <= 0.5 SOL is not in our live data and is NOT applied (logged as a gap)."""
+    if not c_mig(meta):
+        return False
+    cl = meta.get("creator_launches_24h")
+    return (cl is None or cl <= 1) and (_liq(meta) or 0) >= 15000
+
+
 ENTRIES = {
+    "grad_liq15": grad_liq15,
     "h2h_sniper_live": h2h_a,
     "h2h_sniper_filtered": h2h_ap,
     "snipe_liq20": snipe_liq20,

@@ -89,6 +89,10 @@ ENTRIES = {
                      "0..+8% in 5m, >=60% buys",
                      lambda f: _liq_ok(f, 40000) and f["liq"] is not None and f["age"] is not None and f["age"] >= 360
                      and f["vr"] >= 2 and _between(f["r5"], 0, 0.08) and f["bs"] is not None and f["bs"] >= 0.60),
+    "surv_brk": ("M1 SURV-BRK liquid-survivor breakout (Momentum Lead; Arrow/Parasol): pool >= 12 h, liq >= $50k, "
+                 "5m volume >= 3x the 30m pace, >=58% buys, +2..+10% in 5m (FDV band not available in bars, not applied)",
+                 lambda f: _liq_ok(f, 50000) and f["age"] is not None and f["age"] >= 720 and f["vr"] >= 3
+                 and f["bs"] is not None and f["bs"] >= 0.58 and _between(f["r5"], 0.02, 0.10)),
     "control_any": ("CONTROL: enter any liquid token every 30 min regardless of signal (shows the cost drag)",
                     None),  # handled by the engines (every 30th bar)
     # research controls (/workspace/research/solana-memecoin-patterns.md #4, #16): pre-registered, NOT tuned
@@ -105,6 +109,7 @@ PREREG_EXIT = {"ctrl_postmig_dip": {"tp": 30, "sl": -30, "time": 90, "trail": No
                "young_mom_safe": {"tp": 80, "sl": -25, "time": 30, "trail": [25, 0.20]},
                "trend_pb_flow": {"tp": 40, "sl": -20, "time": 45, "trail": None},
                "mature_scalp": {"tp": 20, "sl": -12, "time": 30, "trail": None},
+               "surv_brk": {"tp": 1000, "sl": -12, "time": 60, "trail": [20, 0.15]},
                "baseline_age30": {"tp": 100000, "sl": -100, "time": 60, "trail": None}}
 DEPTH_CAP = 0.02   # never trade more than 2% of pool liquidity (fills capped by pool depth)
 ENTRY_DELAY_BARS = 1  # backtest fills one bar (~60 s) after the signal (latency)
