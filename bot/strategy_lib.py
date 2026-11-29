@@ -161,13 +161,28 @@ def slip_pct(trade_usd, liq_usd):
     return min(100.0, max(1.0, 100.0 * trade_usd / liq_usd))
 
 
-def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None):
-    """Returns (qty, slippage_pct) for spending size_sol (incl. 0.002 network) on a buy."""
+# Real execution cost through Phantom (measured 29 Nov 2026 on a live 0.01 SOL round trip):
+# 0.85% Phantom fee each way, ~205k lamports per round trip in network + priority + tip.
+PHANTOM_FEE = 0.0085
+PHANTOM_NET_SIDE = 0.0001025
+
+
+def real_cost_kw(cfg):
+    """Cost kwargs for buy_fill/sell_value when a sleeve uses the real Phantom cost model."""
+    if (cfg or {}).get("cost") == "phantom":
+        return {"extra_fee": PHANTOM_FEE, "net": PHANTOM_NET_SIDE}
+    return {}
+
+
+def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None,
+             extra_fee=0.0, net=None):
+    """Returns (qty, slippage_pct) for spending size_sol (incl. network cost) on a buy."""
     if pair is not None and fee is None:
         fee = fee_for(pair, solusd)
     if fee is None:
         fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=on_curve)
-    trade_sol = size_sol - NET
+    fee = fee + (extra_fee or 0.0)
+    trade_sol = size_sol - (NET if net is None else net)
     if trade_sol <= 0 or not price_sol or price_sol <= 0:
         return 0.0, 100.0
     sp = slip_pct(trade_sol * solusd, liq_usd)
@@ -175,15 +190,17 @@ def buy_fill(size_sol, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=
     return qty, sp
 
 
-def sell_value(qty, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None):
-    """Estimated proceeds (SOL) of selling qty now, after slippage, official fee and 0.002 SOL."""
+def sell_value(qty, price_sol, solusd, liq_usd, fee=None, dex=None, mcap_sol=None, on_curve=False, pair=None,
+               extra_fee=0.0, net=None):
+    """Estimated proceeds (SOL) of selling qty now, after slippage, official fee and network cost."""
     if pair is not None and fee is None:
         fee = fee_for(pair, solusd)
     if fee is None:
         fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=on_curve)
+    fee = fee + (extra_fee or 0.0)
     gross = qty * price_sol
     sp = slip_pct(gross * solusd, liq_usd)
-    return max(0.0, gross * (1 - sp / 100) * (1 - fee) - NET), sp
+    return max(0.0, gross * (1 - sp / 100) * (1 - fee) - (NET if net is None else net)), sp
 
 
 def snap_fields(pair):

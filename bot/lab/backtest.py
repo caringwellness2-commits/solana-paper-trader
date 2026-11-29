@@ -19,6 +19,7 @@ import lab_strategies as L
 from strategy_lib import swap_fee, NET as OFFICIAL_NET
 
 S = float(os.environ.get("LAB_POS_SOL", "0.15")); NET = OFFICIAL_NET  # 0.002 SOL/side
+EXTRA_FEE = 0.0  # set to Phantom 0.85%/side in the REAL_COST pass
 H = 90
 COOLDOWN = 15
 OUT = os.path.join(BASE, "lab", os.environ.get("LAB_OUT", "backtest_results.json"))
@@ -218,6 +219,7 @@ def slip(usd, liq):
 
 
 def pnl_pct(move, liq0, liq1, solusd, fee_in=0.0125, fee_out=0.0125):
+    fee_in = fee_in + EXTRA_FEE; fee_out = fee_out + EXTRA_FEE
     s_in = slip(np.full_like(move, (S - NET) * solusd), liq0)
     qty_val = (S - NET) * (1 - fee_in) / (1 + s_in / 100)  # SOL value of tokens at entry price
     gross = qty_val * (1 + move / 100)
@@ -284,7 +286,10 @@ def stats(x, frac=0.3):
             "max_dd_ledger_pct": round(float((peak - eq).max() * 100), 1),
             "lcb95_mean_pct": round(float(x.mean() - 1.96 * sd / math.sqrt(n)), 2) if sd else None,
             "mean_ex_top10_pct": round(float(np.sort(x)[:-10].mean()), 2) if n > 12 else None,
-            "p_mean_gt0": pval_mean_gt0(x)}
+            "p_mean_gt0": pval_mean_gt0(x),
+            "mean_ex_top3_pct": round(float(np.sort(x)[:-3].mean()), 2) if n > 5 else None,
+            # wallet path for the v6 success bar: 0.52 SOL wallet, 0.05 SOL per trade, sequential
+            "min_wallet_sol_at_0p05": round(float(0.52 + min(0.0, float(np.cumsum(x / 100 * 0.05).min()))), 4)}
 
 
 def score(x):  # selection score on TRAIN: lower confidence bound of the mean (penalises small samples)
@@ -354,6 +359,7 @@ def run_dataset(name, series, solusd, use_liq, rules):
 
 
 def main():
+    global S, NET, EXTRA_FEE
     snap, solusd = load_snap()
     rec_liq = {}
     for s in snap:
@@ -378,6 +384,18 @@ def main():
     out["survivor_bias_note"] = ("OHLCV includes pools taken from GeckoTerminal trending / top-24h-volume lists at fetch time; those "
                                  "pools survived by construction, so their past looks better than a live entry would have been. "
                                  "OHLCV_REC and SNAP use only pools our bot picked in real time.")
+    # REAL_COST pass: Phantom 0.85%/side + ~205k lamports/round trip + venue fee + impact, 0.05 SOL size
+    from strategy_lib import PHANTOM_FEE, PHANTOM_NET_SIDE
+    S, NET, EXTRA_FEE = 0.05, PHANTOM_NET_SIDE, PHANTOM_FEE
+    v6 = ["act_surge", "brk_flow", "young_mom_safe", "trend_pb_flow", "mature_scalp", "dip_deep_bounce", "dip_reclaim",
+          "baseline_age30", "control_any"]
+    out["REAL_COST"] = {"cost_model": "real Phantom: venue fee (official pump.fun schedule) + 0.85%/side Phantom + 102,500 lamports/side "
+                        "(~205k per round trip) + impact max(1%, 100*trade_usd/liq); 0.05 SOL positions; entry 1 bar after signal",
+                        "success_bar": "live-paper: >=30 unique-mint trades, mean > ~5% after real costs, still > 0 after dropping top 3, "
+                                       "0.52 SOL wallet never below 0.30 at 0.05 SOL per trade",
+                        "datasets": {"SNAP": run_dataset("SNAP", snap, solusd, True, v6),
+                                     "OHLCV": run_dataset("OHLCV", ohl, solusd, False, v6),
+                                     "OHLCV_REC": run_dataset("OHLCV_REC", rec, solusd, False, v6)}}
     json.dump(out, open(OUT, "w"), indent=1, default=float)
     for ds, d in out["datasets"].items():
         print(f"\n== {ds} ({d['series']} series) ==")

@@ -70,6 +70,25 @@ ENTRIES = {
                    lambda f: _liq_ok(f, 10000) and f["age"] is not None and f["age"] <= 90 and (f["r5"] or 0) >= 0.05 and f["vr"] >= 1.5),
     "flow_buyers": ("order flow (needs live txn counts): >= 60% buys, >= 50 txns/5m, 0..+15% in 5m",
                     lambda f: _liq_ok(f) and f["bs"] is not None and f["bs"] >= 0.60 and (f["tx5"] or 0) >= 50 and _between(f["r5"], 0, 0.15)),
+    # v6 (29 Nov 2026): web-research rule sets, pre-registered with FIXED exits (no tuning).
+    "act_surge": ("activity surge (Reddit 'volume surfing' / LatencyZero activity metrics): >=40 txns/5m, >=60% buys, "
+                  "0..+15% in 5m, liq >= $8k, pool 10 min..6 h old",
+                  lambda f: _liq_ok(f, 8000) and f["age"] is not None and 10 <= f["age"] <= 360 and f["bs"] is not None
+                  and f["bs"] >= 0.60 and (f["tx5"] or 0) >= 40 and _between(f["r5"], 0, 0.15)),
+    "brk_flow": ("30-min breakout on 3x volume with >=55% buys and >=30 txns/5m, liq >= $10k",
+                 lambda f: _liq_ok(f, 10000) and f["c"] > f["hi30"] and f["vr"] >= 3 and f["bs"] is not None
+                 and f["bs"] >= 0.55 and (f["tx5"] or 0) >= 30),
+    "young_mom_safe": ("young momentum (DexSnipe-style safety via avoid filters): pool 5-60 min, liq >= $10k, "
+                       "+5% in 5m on 2x volume, >=55% buys",
+                       lambda f: _liq_ok(f, 10000) and f["age"] is not None and 5 <= f["age"] <= 60
+                       and (f["r5"] or 0) >= 0.05 and f["vr"] >= 2 and (f["bs"] is None or f["bs"] >= 0.55)),
+    "trend_pb_flow": ("uptrend pullback with healthy flow: +30% in 60m, 10-25% off the high, >=55% buys, >=30 txns/5m",
+                      lambda f: _liq_ok(f, 10000) and (f["r60"] or 0) >= 0.30 and -0.25 <= f["dd60"] <= -0.10
+                      and f["bs"] is not None and f["bs"] >= 0.55 and (f["tx5"] or 0) >= 30),
+    "mature_scalp": ("older deep pool scalp (clusterz 'older token'): pool >= 6 h, liq >= $40k, 2x volume, "
+                     "0..+8% in 5m, >=60% buys",
+                     lambda f: _liq_ok(f, 40000) and f["liq"] is not None and f["age"] is not None and f["age"] >= 360
+                     and f["vr"] >= 2 and _between(f["r5"], 0, 0.08) and f["bs"] is not None and f["bs"] >= 0.60),
     "control_any": ("CONTROL: enter any liquid token every 30 min regardless of signal (shows the cost drag)",
                     None),  # handled by the engines (every 30th bar)
     # research controls (/workspace/research/solana-memecoin-patterns.md #4, #16): pre-registered, NOT tuned
@@ -80,6 +99,12 @@ ENTRIES = {
 
 # Research-driven controls use fixed, pre-registered exits (no tuning, so they stay honest controls)
 PREREG_EXIT = {"ctrl_postmig_dip": {"tp": 30, "sl": -30, "time": 90, "trail": None},
+               # v6 web-research sleeves: exits fixed before any test
+               "act_surge": {"tp": 100, "sl": -30, "time": 60, "trail": [40, 0.20]},
+               "brk_flow": {"tp": 100, "sl": -30, "time": 90, "trail": [50, 0.20]},
+               "young_mom_safe": {"tp": 80, "sl": -25, "time": 30, "trail": [25, 0.20]},
+               "trend_pb_flow": {"tp": 40, "sl": -20, "time": 45, "trail": None},
+               "mature_scalp": {"tp": 20, "sl": -12, "time": 30, "trail": None},
                "baseline_age30": {"tp": 100000, "sl": -100, "time": 60, "trail": None}}
 DEPTH_CAP = 0.02   # never trade more than 2% of pool liquidity (fills capped by pool depth)
 ENTRY_DELAY_BARS = 1  # backtest fills one bar (~60 s) after the signal (latency)

@@ -8,7 +8,7 @@ the first later trade/snapshot in which the pool actually traded (see fill_delay
 Writes data/lab_state.json; trader.py embeds it into state.json["lab"] for the site. Never pauses."""
 import json, math, os, random, sys, time, traceback
 from common import BASE, iso, read_json, atomic_write_json, sol_usd, pairs_by_addresses, price_sol_of
-from strategy_lib import buy_fill, sell_value, sleeve_exit, fee_for, fee_info
+from strategy_lib import buy_fill, sell_value, sleeve_exit, fee_for, fee_info, real_cost_kw
 import lab_strategies as L
 import lab_filters as F
 import lab_catalog as C
@@ -24,7 +24,7 @@ START = 0.5
 SIZE_FRAC, MAX_OPEN, MIN_POS = 0.30, 3, 0.03
 COOLDOWN_S = 15 * 60
 PROMOTE_MIN_TRADES = 30
-LAB_VERSION = 5  # v5: live feeds + snipe_liq20 + retire tight twins; ledgers kept
+LAB_VERSION = 6  # v6: 5 web-research sleeves on the real Phantom cost model; ledgers kept
 
 
 SLEEVES = json.load(open(os.path.join(BASE, "lab_sleeves.json")))
@@ -436,7 +436,7 @@ def main():
                 info["fee_rate"] = fee
             if pend["side"] == "buy":
                 size = pend["reserved"]
-                qty, sp = buy_fill(size, fill_px, solu, liq, pair=pair_obj or None)
+                qty, sp = buy_fill(size, fill_px, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))
                 if qty <= 0:
                     sl["cash"] += size
                     continue
@@ -445,7 +445,7 @@ def main():
                                         fetch_info=True, who="shadow")
                 pos = {"mint": pend["mint"], "pair": pair, "symbol": pend.get("symbol") or pend["mint"][:6],
                        "t_open": now, "opened_at": iso(), "entry_price": fill_px, "entry_liq": liq, "qty": qty,
-                       "cost": size, "peak": 0.0, "value": round(sell_value(qty, fill_px, solu, liq, pair=pair_obj or None)[0], 6),
+                       "cost": size, "peak": 0.0, "value": round(sell_value(qty, fill_px, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))[0], 6),
                        "why": pend.get("why"), "fee": fee, "fill_delay_s": round(delay_s, 2),
                        "fill_source": source, "delayed": delayed, "price_age_s": FD.price_age_s(pair_obj, now),
                        "decision_price_age_s": pend.get("decision_price_age_s"), "regime": regime,
@@ -476,7 +476,7 @@ def main():
                     continue
                 frac = pend.get("frac") or 1.0
                 sell_qty = p["qty"] * frac
-                proceeds, sp = sell_value(sell_qty, fill_px, solu, liq, pair=pair_obj or None)
+                proceeds, sp = sell_value(sell_qty, fill_px, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))
                 if frac < 1 and not pend.get("fail"):
                     cost_part = p["cost"] * frac
                     pnl, pct = proceeds - cost_part, (proceeds / cost_part - 1) * 100 if cost_part else 0
@@ -489,7 +489,7 @@ def main():
                     # keep remaining
                     if p not in sl["positions"]:
                         sl["positions"].append(p)
-                    p["value"] = round(sell_value(p["qty"], fill_px, solu, liq, pair=pair_obj or None)[0], 6)
+                    p["value"] = round(sell_value(p["qty"], fill_px, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))[0], 6)
                     msgs.append(f"{name} PARTIAL {p['symbol']} {pct:+.1f}% ({pend.get('why')})")
                     FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": pair,
                                  "liq_usd": liq, "price_sol": fill_px, "price_age_s": FD.price_age_s(pair_obj, now),
@@ -540,7 +540,7 @@ def main():
             held = (now - p["t_open"]) / 60
             p["last_move"] = round(move, 2)
             p["price_age_s"] = FD.price_age_s(pair_obj, now)
-            p["value"] = round(sell_value(p["qty"], price, solu, liq, pair=pair_obj or None)[0], 6)
+            p["value"] = round(sell_value(p["qty"], price, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))[0], 6)
             if p["mint"] in pending_mints:
                 keep.append(p); continue
             style = (sl.get("exit") or {}).get("style")

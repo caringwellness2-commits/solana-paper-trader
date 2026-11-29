@@ -736,5 +736,144 @@
   "cooldown_s": 7200,
   "desc": "TRAP: volume-surge entry (12*vol_m5 >= 2*vol_h1, 5m change 0..+15%). Expected negative mean.",
   "backtest": null
+ },
+ {
+  "name": "act_surge",
+  "entry": "act_surge",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -30,
+   "time": 60,
+   "trail": [
+    40,
+    0.2
+   ],
+   "liq_emergency": 5000
+  },
+  "desc": "activity surge (Reddit 'volume surfing' / LatencyZero activity metrics): >=40 txns/5m, >=60% buys, 0..+15% in 5m, liq >= $8k, pool 10 min..6 h old. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+  "backtest": "see lab/backtest_results.json REAL_COST block",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "halt_dd": 0.42,
+  "cooldown_s": 3600,
+  "source": "Reddit r/SolanaMemeCoins 'volume surfing' (30+ buys/10m, rugcheck, staged exits + 20% trail) and LatencyZero Phase-1 report (activity metrics most predictive; -30% hard SL, trail 20-25% after +40%)",
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6
+ },
+ {
+  "name": "brk_flow",
+  "entry": "brk_flow",
+  "kind": "series",
+  "exit": {
+   "tp": 100,
+   "sl": -30,
+   "time": 90,
+   "trail": [
+    50,
+    0.2
+   ],
+   "liq_emergency": 5000
+  },
+  "desc": "30-min breakout on 3x volume with >=55% buys and >=30 txns/5m, liq >= $10k. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+  "backtest": "see lab/backtest_results.json REAL_COST block",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "halt_dd": 0.42,
+  "cooldown_s": 3600,
+  "source": "breakout + flow confirmation; LatencyZero tier-4 exit (TP +100%, trail 20% after +50%, -30% SL)",
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6
+ },
+ {
+  "name": "young_mom_safe",
+  "entry": "young_mom_safe",
+  "kind": "series",
+  "exit": {
+   "tp": 80,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    25,
+    0.2
+   ],
+   "liq_emergency": 5000
+  },
+  "desc": "young momentum (DexSnipe-style safety via avoid filters): pool 5-60 min, liq >= $10k, +5% in 5m on 2x volume, >=55% buys. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+  "backtest": "see lab/backtest_results.json REAL_COST block",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "halt_dd": 0.42,
+  "cooldown_s": 3600,
+  "source": "DexSnipe 807-coin filter study (dev cap, bundle skip, top-10 25-35% cap) via our avoid filters; DexSnipe fresh-launch exits (+25%..+80%, timer)",
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6
+ },
+ {
+  "name": "trend_pb_flow",
+  "entry": "trend_pb_flow",
+  "kind": "series",
+  "exit": {
+   "tp": 40,
+   "sl": -20,
+   "time": 45,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "desc": "uptrend pullback with healthy flow: +30% in 60m, 10-25% off the high, >=55% buys, >=30 txns/5m. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+  "backtest": "see lab/backtest_results.json REAL_COST block",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "halt_dd": 0.42,
+  "cooldown_s": 3600,
+  "source": "pullback-in-trend with flow; LatencyZero tier-3 exit (TP +40%, -20..-30% SL, 45-60 min)",
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6
+ },
+ {
+  "name": "mature_scalp",
+  "entry": "mature_scalp",
+  "kind": "series",
+  "exit": {
+   "tp": 20,
+   "sl": -12,
+   "time": 30,
+   "trail": null,
+   "liq_emergency": 5000
+  },
+  "desc": "older deep pool scalp (clusterz 'older token'): pool >= 6 h, liq >= $40k, 2x volume, 0..+8% in 5m, >=60% buys. v6 web-research sleeve; real Phantom cost model (0.85%/side + ~205k lamports/round trip + venue fee + impact).",
+  "backtest": "see lab/backtest_results.json REAL_COST block",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "halt_dd": 0.42,
+  "cooldown_s": 3600,
+  "source": "clusterz settings for older deep-pool tokens (tighter fills); small TP/SL scalp",
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6
  }
 ]
