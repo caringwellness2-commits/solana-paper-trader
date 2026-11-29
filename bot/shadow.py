@@ -587,6 +587,14 @@ def main():
                     p["curve_pair"], p["pair"], p["migrated_at"] = p["pair"], pool, now
                     p["note"] = "migrated to PumpSwap; exit at the first live PumpSwap price"
                     keep.append(p); continue
+                if (liq or 0) <= 0:
+                    # a completed curve reads zero liquidity before the migration flag/pool is known: wait up to 5 min
+                    p.setdefault("zero_liq_since", now)
+                    if now - p["zero_liq_since"] < 300:
+                        p["note"] = "curve liquidity 0 (likely completing/migrating); waiting for the PumpSwap pool"
+                        keep.append(p); continue
+                else:
+                    p.pop("zero_liq_since", None)
             style = exc.get("style")
             frac, why = None, None
             if p.get("migrated_at") and now - p["migrated_at"] >= 2 and p["pair"] != p.get("curve_pair"):
