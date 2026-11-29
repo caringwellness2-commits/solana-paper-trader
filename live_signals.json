@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T02:54:56Z",
- "state_updated_at": "2026-11-29T02:54:46Z",
+ "generated_at": "2026-11-29T02:55:56Z",
+ "state_updated_at": "2026-11-29T02:55:56Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 0.5,
+   "equity_sol": 0.503707,
    "closed_trades": 0
   },
   "dip_deep_bounce": {
@@ -34,7 +34,58 @@
    "closed_trades": 0
   }
  },
- "open": [],
+ "open": [
+  {
+   "mint": "6WimigucbXfpg3QE5qHPWX7kbZwSgCzDbSKa8CXsinWq",
+   "sleeve": "baseline_age30",
+   "symbol": "OKOWARE",
+   "pair": "76MRQ9d1r3CzY4KP9nPZyN3ESiqB735NoqH7NcucqRqA",
+   "signal_time": "2026-11-29T02:54:48Z",
+   "entry_time": "2026-11-29T02:55:06Z",
+   "entry_price_sol": 2.15387191109055e-07,
+   "last_move_pct": 9.44,
+   "peak_move_pct": 9.443708325967325,
+   "params": {
+    "tp_pct": 100000,
+    "sl_pct": -100,
+    "time_stop_min": 60,
+    "trail": null,
+    "liq_emergency_usd": null
+   },
+   "stop_price_sol": 0.0,
+   "tp_price_sol": 0.00021560257830016404,
+   "time_stop_at": "2026-11-29T03:55:06Z",
+   "exit_signal": false,
+   "exit_reason": null,
+   "feed_era": "live_feed",
+   "pool_type": "canonical_pumpswap"
+  },
+  {
+   "mint": "H26EsG2vrisHKgagm7VpFD9X8BG7yd3KjR45gCotJffD",
+   "sleeve": "baseline_age30",
+   "symbol": "Fortnite2",
+   "pair": "G4ZUY17LstoBfMug6sjNYiNwezv3tyvGquAqyXMzV2UJ",
+   "signal_time": "2026-11-29T02:54:48Z",
+   "entry_time": "2026-11-29T02:55:06Z",
+   "entry_price_sol": 2.45868019414835e-07,
+   "last_move_pct": 9.58,
+   "peak_move_pct": 9.578585805325378,
+   "params": {
+    "tp_pct": 100000,
+    "sl_pct": -100,
+    "time_stop_min": 60,
+    "trail": null,
+    "liq_emergency_usd": null
+   },
+   "stop_price_sol": 0.0,
+   "tp_price_sol": 0.00024611388743424984,
+   "time_stop_at": "2026-11-29T03:55:06Z",
+   "exit_signal": false,
+   "exit_reason": null,
+   "feed_era": "live_feed",
+   "pool_type": "canonical_pumpswap"
+  }
+ ],
  "pending_entries": [],
  "exit_signals": [],
  "recent_exits": []
