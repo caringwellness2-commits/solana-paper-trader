@@ -1108,7 +1108,9 @@
    ]
   },
   "desc": "age 1-10 min; anti-rug core: mint+freeze revoked, liq >= $5k, >=20 txns/5m with >=1 sell and >=55% buys, buy volume > sell volume, >=15 unique traders/5m, >=20 holders, top-10 holders <= 30% (must be known), dev holding <= 5% (if known), creator < 100 launches, 5m change -5..+60%. Exit: sell 50% at +25%, rest TP +60% / SL -25%; forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)"
+  "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
  },
  {
   "kind": "sniper",
@@ -1138,7 +1140,9 @@
    ]
   },
   "desc": "age 5-15 min (Buildrr: waiting 5 min doubled profit/trade and halved drawdown); same core and exits. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "Buildrr 1,238 paper trades"
+  "source": "Buildrr 1,238 paper trades",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
  },
  {
   "kind": "sniper",
@@ -1168,7 +1172,9 @@
    ]
   },
   "desc": "age 2-15 min; strict core: dev holding <= 0.3% (must be known), top-10 <= 25%, >=25 unique traders, >=40 holders. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)"
+  "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
  },
  {
   "kind": "sniper",
@@ -1198,7 +1204,9 @@
    ]
   },
   "desc": "age 1-30 min; core + creator has >= 1 earlier graduated coin (Jupiter devMigrations) and < 100 launches. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "Sniper Lead rule #1"
+  "source": "Sniper Lead rule #1",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
  },
  {
   "kind": "sniper",
@@ -1228,7 +1236,9 @@
    ]
   },
   "desc": "same entry as v7_fresh_core; no tight stop (catastrophic -60% only), ladder + 300 s exit (Buildrr: -15% stops made results worse because rugs gap). Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "Buildrr stop-loss test"
+  "source": "Buildrr stop-loss test",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
  },
  {
   "kind": "sniper",
@@ -1259,6 +1269,324 @@
    "exit_on_migration": true
   },
   "desc": "still on the pump.fun curve at 70-97% progress, age <= 60 min, >=20 unique traders/5m, >=55% buys, top-10 <= 35%, creator < 100 launches. Exit at first PumpSwap price after migration, sell 50% at +15%, TP +30% / SL -20%, forced exit at 300 s. Cost real_v7 (~10% round trip at 0.05 SOL; stops fill at the next live print after the 2 s delay, so gaps are taken).",
-  "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3"
+  "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3",
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7A_surge",
+  "entry": "v7A_surge",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300
+  },
+  "desc": "V7-A surge scalp: age 5-30 min, liq >= $15k, >=30 txns/5m, buy share >= 0.60, acc = 12*vol5m/vol1h >= 2, 5m change 0..+15%; filters dev <= 5% if known, top-10 < 35% and holders >= 100 (token info required), creator < 100 launches, authorities revoked. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay."
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.1,
+  "min_pos": 0.1,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7A_surge_s010",
+  "entry": "v7A_surge",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300
+  },
+  "desc": "Size arm 0.10 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+  "control": false
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.2,
+  "min_pos": 0.2,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7A_surge_s020",
+  "entry": "v7A_surge",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300
+  },
+  "desc": "Size arm 0.20 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+  "control": false
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7A_rand",
+  "entry": "v7A_rand",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300
+  },
+  "desc": "Negative control A-0: one random coin from the v7A universe (age 5-30, liq >= $15k, same filters) every 10 min, no trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+  "control": true
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7A_chase",
+  "entry": "v7A_chase",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300
+  },
+  "desc": "Control A-chase: v7A universe with 5m change >= +10% (chasing), no other trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+  "control": true
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Momentum Lead /workspace/research/momentum-v7-rules.md",
+  "name": "v7B_curve",
+  "entry": "v7B_curve",
+  "exit": {
+   "tp": 25,
+   "sl": -10,
+   "time": 5,
+   "trail": [
+    15,
+    0.07
+   ],
+   "liq_emergency": 3000,
+   "liq_entry_keep": 0.7,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300,
+   "exit_on_migration": true,
+   "guard_mcap_sol": 330
+  },
+  "desc": "V7-B curve run-up: on the pump.fun curve, age 5-45 min, mcap 90-280 SOL (vSol 54-95), liq >= $8k, >=40 txns/5m, buy share >= 0.65, acc >= 2.5, 5m +3..+20%, holders >= 60, same filters. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Migration guard: exit at mcap >= 330 SOL or migration (first PumpSwap price). Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay."
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Sniper Lead /workspace/research/sniper-v7-rules.md",
+  "name": "v7_clean300",
+  "entry": "v7_clean300",
+  "exit": {
+   "tp": 50,
+   "sl": -20,
+   "time": 5,
+   "trail": [
+    20,
+    0.12
+   ],
+   "ladder": [
+    25,
+    0.5
+   ],
+   "liq_emergency": 3000,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300,
+   "fail_liq_usd": 3000
+  },
+  "desc": "V7-CLEAN (fail closed): coin <= 60 min, canonical PumpSwap pool 45-240 s after migration, liq >= $12k, >=30 buys and >=60% buy share, holders >= 60, dev < 20%, top-10 <= 65%, creator <= 5 lifetime launches, authorities revoked; any missing field = skip. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7."
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Sniper Lead /workspace/research/sniper-v7-rules.md",
+  "name": "v7_flow300",
+  "entry": "v7_flow300",
+  "exit": {
+   "tp": 50,
+   "sl": -20,
+   "time": 5,
+   "trail": [
+    20,
+    0.12
+   ],
+   "ladder": [
+    25,
+    0.5
+   ],
+   "liq_emergency": 3000,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300,
+   "fail_liq_usd": 3000
+  },
+  "desc": "V7-FLOW: V7-CLEAN + liquidity up >= 3% over the last 60 s with < 10% drawdown, >= 20 unique traders/5m. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7."
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": false,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 3,
+  "ledger_start": 0.52,
+  "cost": "real_v7",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 7,
+  "max_fill_delay_s": 15,
+  "max_fill_slip_pct": 5,
+  "backtest": "live-only",
+  "source": "Sniper Lead /workspace/research/sniper-v7-rules.md",
+  "name": "v7_ctrl300",
+  "entry": "v7_ctrl300",
+  "exit": {
+   "tp": 50,
+   "sl": -20,
+   "time": 5,
+   "trail": [
+    20,
+    0.12
+   ],
+   "ladder": [
+    25,
+    0.5
+   ],
+   "liq_emergency": 3000,
+   "liq_peak_drain": 0.2,
+   "max_hold_s": 300,
+   "fail_liq_usd": 3000
+  },
+  "desc": "Control: snipe_fresh10 entry exactly as it ran (fail-open) with E300 exits. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+  "control": true
  }
 ]

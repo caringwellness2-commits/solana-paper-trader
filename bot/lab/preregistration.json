@@ -27,7 +27,7 @@
   {
    "version": 7,
    "at_utc": "2026-11-29T04:32:31Z",
-   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept."
+   "change": "Jupiter Tokens v2 data feed (fixes 0 bar features + missing curve liquidity/prices caused by GeckoTerminal rate limit); hard rule: no entries on coins older than 60 min (all sleeves + main trader); retired sleeves that cannot meet it; v6 sleeves max 3 open; 6 v7 snipe sleeves with anti-rug filters, ladder TP, 300 s max hold, real_v7 cost. Ledgers kept. Added Momentum Lead v7 Rule A (v7A_surge + 0.10/0.20 size arms), controls v7A_rand / v7A_chase, Rule B v7B_curve; staleness cancel (fill > 15 s or > +5%); held_s and gross_pct logged; 11% overlay in verdict. Added Sniper Lead v7_clean300 / v7_flow300 / v7_ctrl300 (E300 exits); all v7 entry filters fail closed on missing dev/top-10/holder/creator fields; coin age also from PumpDev create ts."
   }
  ],
  "avoid_filters": {
@@ -667,7 +667,7 @@
    "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
   }
  ],
- "file_sha256": "483ea277407f2f503f17933c259445fd3d9807f678e8bd8edadda308b2ca1e80",
+ "file_sha256": "410766e05a3b7b20d47d7023165a33e2e3c6bbaf29b4b3a8746bd67bcb7f6447",
  "snipe_liq20": {
   "registered_at": "2026-11-29",
   "control": "h2h_sniper_live",
@@ -906,7 +906,6 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "DexSnipe (dev cap 5%, top-10 cap), Buildrr (min distinct buyers + creator-share cap), SniperBotSolana (>=10 buyers, some sells, staged TP)"
   },
@@ -926,7 +925,6 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "Buildrr 1,238 paper trades"
   },
@@ -946,7 +944,6 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "TerminalReview 2026 guide (dev <= 0.3%, top-10 25-30%)"
   },
@@ -966,7 +963,6 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "Sniper Lead rule #1"
   },
@@ -986,7 +982,6 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "Buildrr stop-loss test"
   },
@@ -1007,9 +1002,202 @@
    },
    "size_sol": 0.05,
    "max_open": 3,
-   "ledger_start_sol": 0.52,
    "cost": "real_v7",
    "source": "user tip t64u; Sniper Lead #2; Momentum Lead M3"
+  },
+  "v7A_surge": {
+   "rule": "V7-A surge scalp: age 5-30 min, liq >= $15k, >=30 txns/5m, buy share >= 0.60, acc = 12*vol5m/vol1h >= 2, 5m change 0..+15%; filters dev <= 5% if known, top-10 < 35% and holders >= 100 (token info required), creator < 100 launches, authorities revoked. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7A_surge_s010": {
+   "rule": "Size arm 0.10 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300
+   },
+   "size_sol": 0.1,
+   "max_open": 2,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7A_surge_s020": {
+   "rule": "Size arm 0.20 SOL of v7A_surge (same signals). Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300
+   },
+   "size_sol": 0.2,
+   "max_open": 2,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7A_rand": {
+   "rule": "Negative control A-0: one random coin from the v7A universe (age 5-30, liq >= $15k, same filters) every 10 min, no trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7A_chase": {
+   "rule": "Control A-chase: v7A universe with 5m change >= +10% (chasing), no other trigger. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7B_curve": {
+   "rule": "V7-B curve run-up: on the pump.fun curve, age 5-45 min, mcap 90-280 SOL (vSol 54-95), liq >= $8k, >=40 txns/5m, buy share >= 0.65, acc >= 2.5, 5m +3..+20%, holders >= 60, same filters. Exit TP +25 / SL -10 / trail arms +15% gives back ~8 pt / liq < 70% of entry or < 80% of post-entry peak or < $3k / forced 300 s. Buy cancelled if fill > 15 s or > +5% vs decision. Migration guard: exit at mcap >= 330 SOL or migration (first PumpSwap price). Cost real_v7 (~10% RT at 0.05 SOL); verdict also applies an 11% gross overlay.",
+   "exit": {
+    "tp": 25,
+    "sl": -10,
+    "time": 5,
+    "trail": [
+     15,
+     0.07
+    ],
+    "liq_emergency": 3000,
+    "liq_entry_keep": 0.7,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300,
+    "exit_on_migration": true,
+    "guard_mcap_sol": 330
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Momentum Lead /workspace/research/momentum-v7-rules.md"
+  },
+  "v7_clean300": {
+   "rule": "V7-CLEAN (fail closed): coin <= 60 min, canonical PumpSwap pool 45-240 s after migration, liq >= $12k, >=30 buys and >=60% buy share, holders >= 60, dev < 20%, top-10 <= 65%, creator <= 5 lifetime launches, authorities revoked; any missing field = skip. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+   "exit": {
+    "tp": 50,
+    "sl": -20,
+    "time": 5,
+    "trail": [
+     20,
+     0.12
+    ],
+    "ladder": [
+     25,
+     0.5
+    ],
+    "liq_emergency": 3000,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300,
+    "fail_liq_usd": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+  },
+  "v7_flow300": {
+   "rule": "V7-FLOW: V7-CLEAN + liquidity up >= 3% over the last 60 s with < 10% drawdown, >= 20 unique traders/5m. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+   "exit": {
+    "tp": 50,
+    "sl": -20,
+    "time": 5,
+    "trail": [
+     20,
+     0.12
+    ],
+    "ladder": [
+     25,
+     0.5
+    ],
+    "liq_emergency": 3000,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300,
+    "fail_liq_usd": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
+  },
+  "v7_ctrl300": {
+   "rule": "Control: snipe_fresh10 entry exactly as it ran (fail-open) with E300 exits. E300: sell 50% at +25%, rest at +50%; trail arms +20%, exits 15 pt below peak; hard stop -20% on every print; exit if liquidity falls 20% from post-entry peak; forced exit at 300 s (seconds); fill at first print >= 2 s after trigger; sell fails (-100%) if liquidity < $3k. Dev/top-3 holder sell trigger NOT implemented (needs Helius token-account subscriptions). Cost real_v7.",
+   "exit": {
+    "tp": 50,
+    "sl": -20,
+    "time": 5,
+    "trail": [
+     20,
+     0.12
+    ],
+    "ladder": [
+     25,
+     0.5
+    ],
+    "liq_emergency": 3000,
+    "liq_peak_drain": 0.2,
+    "max_hold_s": 300,
+    "fail_liq_usd": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 3,
+   "cost": "real_v7",
+   "source": "Sniper Lead /workspace/research/sniper-v7-rules.md"
   }
  },
  "v7_rules": {

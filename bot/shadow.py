@@ -46,6 +46,8 @@ def research_exclusions(r):
 
 
 JUP_FRESH = os.path.join(BASE, "data", "jup_fresh.json")
+SER_CACHE = {}
+LAUNCH_ROWS = {}
 MAX_COIN_AGE_MIN = 60  # hard rule (owner, 29 Nov 2026): never enter a coin whose pair or mint is older than 1 hour
 CURVE_K = 30 * 1.073e9  # pump.fun virtual reserves: 30 SOL x 1.073B tokens; completes at 115 virtual SOL
 
@@ -86,16 +88,86 @@ def v7_core(r, age_lo, age_hi, traders=15, holders=20, top10=30.0, dev=5.0, bs_m
         return False
     if r.get("top10") is None or r["top10"] > top10:
         return False
-    if r.get("dev_pct") is not None and r["dev_pct"] > dev:
+    if r.get("dev_pct") is None or r["dev_pct"] > dev:   # fail closed (Sniper Lead v7: unknown = skip)
         return False
-    if (r.get("dev_mints") or 0) >= 100:   # serial launcher
+    if r.get("dev_mints") is None or r["dev_mints"] >= 100:   # serial launcher / unknown creator history
         return False
     if r.get("buy_vol5") is not None and r.get("sell_vol5") is not None and r["buy_vol5"] <= r["sell_vol5"]:
         return False
     return -5 <= (r.get("chg5") or 0) <= 60
 
 
+def _acc(r):
+    v5, v1 = r.get("vol_m5") or 0, r.get("vol_h1") or 0
+    return 12 * v5 / v1 if v1 > 0 else None
+
+
+def _bs(r):
+    nb, ns = r.get("buys") or 0, r.get("sells") or 0
+    return nb / (nb + ns) if nb + ns else 0
+
+
+def v7_spec_filters(r, holders):
+    """Momentum Lead v7 §3 filters: dev <= 5% if known, top-10 < 35% (must be known), holders, creator < 100 launches,
+    authorities revoked; token info must be present (no trading blind)."""
+    if r.get("holders") is None or r.get("top10") is None:
+        return False
+    if r.get("mint_revoked") is False or r.get("freeze_revoked") is False:
+        return False
+    if r.get("dev_pct") is None or r["dev_pct"] > 5 or r.get("dev_mints") is None:   # fail closed
+        return False
+    return r["top10"] < 35 and r["holders"] >= holders and r["dev_mints"] < 100
+
+
+def v7a_universe(r):
+    return (r.get("age") is not None and 5 <= r["age"] <= 30 and (r.get("liq") or 0) >= 15000
+            and v7_spec_filters(r, 100))
+
+
+def v7_clean(r):
+    """Sniper Lead V7-CLEAN, fail closed: coin <= 60 min, canonical PumpSwap pool 45-240 s after migration, liq >= $12k,
+    buys >= 30 and buy share >= 0.60, holders >= 60, dev < 20%, top-10 <= 65%, creator <= 5 lifetime launches
+    (Jupiter devMints stands in for 'launches in 24 h'), authorities revoked. Any missing field = skip."""
+    need = ("age", "grad_age_s", "liq", "holders", "dev_pct", "top10", "dev_mints", "mint_revoked", "freeze_revoked")
+    if any(r.get(k) is None for k in need):
+        return False
+    return (r["age"] <= MAX_COIN_AGE_MIN and 45 <= r["grad_age_s"] <= 240 and r.get("dex") == "pumpswap"
+            and r["liq"] >= 12000 and (r.get("buys") or 0) >= 30 and _bs(r) >= 0.60 and r["holders"] >= 60
+            and r["dev_pct"] < 20 and r["top10"] <= 65 and r["dev_mints"] <= 5 and r["mint_revoked"] and r["freeze_revoked"])
+
+
+def liq_flow_ok(rows, now):
+    """V7-FLOW inflow gate from the live liquidity series: +3% over the last 60 s and < 10% max drawdown in it."""
+    w = [x for x in rows or [] if now - x[0] <= 75]
+    if len(w) < 3:
+        return False
+    base = next((x[3] for x in w if now - x[0] >= 45), None)
+    if not base:
+        return False
+    cur, hi = w[-1][3], max(x[3] for x in w)
+    return cur >= base * 1.03 and min(x[3] for x in w) >= hi * 0.90
+
+
 def sniper_rule(name, r):
+    if name == "v7_clean300":
+        return v7_clean(r)
+    if name == "v7_flow300":
+        return v7_clean(r) and (r.get("unique_traders") or 0) >= 20 and liq_flow_ok(SER_CACHE.get(r["mint"]), time.time())
+    if name == "v7_ctrl300":
+        return sniper_rule("snipe_fresh10", r)
+    if name == "v7A_surge":
+        a = _acc(r)
+        return (v7a_universe(r) and (r.get("buys") or 0) + (r.get("sells") or 0) >= 30 and _bs(r) >= 0.60
+                and a is not None and a >= 2.0 and 0 <= (r.get("chg5") or 0) <= 15)
+    if name == "v7A_chase":
+        return v7a_universe(r) and (r.get("chg5") or 0) >= 10
+    if name == "v7B_curve":
+        a = _acc(r)
+        ms = r.get("mcap_sol")
+        return (bool(r.get("on_curve")) and r.get("age") is not None and 5 <= r["age"] <= 45 and ms is not None
+                and 90 <= ms <= 280 and (r.get("liq") or 0) >= 8000 and v7_spec_filters(r, 60)
+                and (r.get("buys") or 0) + (r.get("sells") or 0) >= 40 and _bs(r) >= 0.65
+                and a is not None and a >= 2.5 and 3 <= (r.get("chg5") or 0) <= 20)
     if name == "v7_fresh_core":
         return v7_core(r, 1, 10)
     if name == "v7_fresh_age5":
@@ -318,13 +390,16 @@ def record_close(sl, p, proceeds, pct, pnl, why, now, fill_meta=None):
            "entry_price": p.get("entry_price"), "exit_price": (fill_meta or {}).get("price_sol") or (fill_meta or {}).get("exit_price"),
            "stop_level": p.get("stop_level"), "signal_time": p.get("signal_time"),
            "created_at": p.get("created_at"), "decision_time": p.get("decision_time"),
-           "exit_reason": why, "fees": p.get("fee") or (fill_meta or {}).get("fee")}
+           "exit_reason": why, "fees": p.get("fee") or (fill_meta or {}).get("fee"),
+           "held_s": round(now - p["t_open"], 1), "t_open": p.get("t_open"),
+           "gross_pct": (round(((fill_meta or {}).get("price_sol") / p["entry_price"] - 1) * 100, 2)
+                         if (fill_meta or {}).get("price_sol") and p.get("entry_price") else None)}
     if fill_meta:
         row.update(fill_meta)
     FD.stamp(row, pos=p, fill_ts=(fill_meta or {}).get("fill_ts"), fill_source=(fill_meta or {}).get("fill_source"),
              now=now, pair=(fill_meta or {}).get("pair_obj"), solusd=(fill_meta or {}).get("solusd"))
     row.pop("pair_obj", None)
-    sl["recent"] = (sl["recent"] + [row])[-15:]
+    sl["recent"] = (sl["recent"] + [row])[-300:]
     if why and ("liquidity" in why.lower() or "emergency" in why.lower() or pnl / max(p["cost"], 1e-9) <= -0.80):
         try:
             F.note_rugged(p["mint"], p.get("creator"), "own_exit")
@@ -340,6 +415,7 @@ def main():
     latest_file = read_json(LATEST, {}) or {}
     latest = latest_file.get("rows") or {}
     feats = series_feats(ser, latest, now)
+    SER_CACHE.clear(); SER_CACHE.update(ser)
     chk = read_json(CHECKED, {}) or {}
     fresh_chk = (chk.get("items") or []) if now - (chk.get("t") or 0) < 30 else []
     # Jupiter Tokens v2 young-token items (jupfresh.py): fills the gaps GeckoTerminal's rate limit leaves
@@ -358,6 +434,7 @@ def main():
             if r.get("on_curve") is None:
                 r["on_curve"] = ji.get("on_curve")
     rec_by = {r["mint"]: r for r in fresh_chk}
+    LAUNCH_ROWS.clear(); LAUNCH_ROWS.update(read_json(os.path.join(BASE, "data", "feed_launches.json"), {}) or {})
     cfg_by = {s["name"]: s for s in SLEEVES}
     regime = F.current_regime()
 
@@ -376,7 +453,13 @@ def main():
             continue
         held = {p["mint"] for p in sl["positions"]} | {p.get("mint") for p in sl.get("pending") or []}
         cands, cool = [], s.get("cooldown_s") or COOLDOWN_S
-        if s["kind"] == "sniper":
+        if s["kind"] == "sniper" and s["name"] == "v7A_rand":
+            if now - max([0] + list(sl["last_entry"].values())) >= 600:
+                pool = sorted([r for r in fresh_chk if r["mint"] not in held and v7a_universe(r)], key=lambda r: r["mint"])
+                if pool:
+                    r = random.Random(int(now // 600)).choice(pool)
+                    cands.append((r["mint"], r["pair"], f"control: random eligible age {r['age']:.1f}m liq ${r['liq']:,.0f}"))
+        elif s["kind"] == "sniper":
             if fresh_chk and not fresh_chk[0].get("_curve_done"):
                 try:
                     _su = sol_usd()
@@ -390,7 +473,7 @@ def main():
                     m_usd = r.get("mcap") or r.get("fdv")
                     r["curve_pct"] = curve_pct_from_mcap_sol(m_usd / _su) if (m_usd and _su and r["on_curve"]) else None
             for r in fresh_chk:
-                if r["mint"] not in held and sniper_rule(s["name"], r):
+                if r["mint"] not in held and sniper_rule(s.get("entry") or s["name"], r):
                     cands.append((r["mint"], r["pair"], f"age {r['age']:.1f}m, liq ${r['liq']:,.0f}, 5m {r['buys']}b/{r['sells']}s, 5m {r['chg5']:+.1f}%"))
         elif s["kind"] == "baseline" or s["name"] in ("c_age30",):
             rule = C.ENTRIES.get(s["entry"])
@@ -462,6 +545,9 @@ def main():
                 continue
             ages = [x.get("age") for x in (rec_by.get(mint), jup_items.get(mint), latest.get(mint)) if x and x.get("age") is not None]
             ages += [jup_items[mint].get("mint_age")] if mint in jup_items and jup_items[mint].get("mint_age") is not None else []
+            cts = (LAUNCH_ROWS.get(mint) or {}).get("created_ts")
+            if cts:
+                ages.append((now - float(cts)) / 60)   # coin age from the PumpDev create event
             if not ages or max(ages) > MAX_COIN_AGE_MIN:
                 F.log_skip(s["name"], mint, f"coin age {max(ages) if ages else 'unknown'} min > {MAX_COIN_AGE_MIN} (hard rule)", ["age"])
                 continue
@@ -555,6 +641,21 @@ def main():
                 continue
             # fill
             fill_px, fill_ts, delay_s, source, delayed = rest
+            ccfg = cfg_by.get(name) or {}
+            if pend.get("side") == "buy" and ccfg.get("max_fill_delay_s"):
+                dpx = pend.get("decision_px")
+                stale = delay_s > ccfg["max_fill_delay_s"]
+                chase = bool(dpx) and fill_px > dpx * (1 + ccfg.get("max_fill_slip_pct", 5) / 100)
+                if stale or chase:
+                    sl["cash"] += pend.get("reserved") or 0
+                    reason = (f"cancelled: fill delay {delay_s:.1f}s > {ccfg['max_fill_delay_s']}s" if stale
+                              else f"cancelled: fill price {100*(fill_px/dpx-1):+.1f}% vs decision > +{ccfg.get('max_fill_slip_pct', 5)}%")
+                    msgs.append(f"{name} SKIP BUY {pend.get('symbol')} ({reason})")
+                    sl["cancels"] = sl.get("cancels", 0) + 1
+                    FD.log_fill({"side": "buy", "sleeve": name, "mint": pend.get("mint"), "symbol": pend.get("symbol"),
+                                 "pair": pair, "liq_usd": liq, "fill_delay_s": round(delay_s, 2), "fill_source": source,
+                                 "skipped": True, "reason": reason}, pair=pair_obj, solusd=solu, pend=pend)
+                    continue
             fee = fee_for(pair_obj, solu) if pair_obj else None
             info = fee_info(pair=pair_obj, solusd=solu) if pair_obj else {"market_cap_sol": None, "fee_rate": fee, "pool_type": "other"}
             if fee is not None:
@@ -568,6 +669,20 @@ def main():
                 # token info once per mint at entry (cached)
                 fields = F.entry_fields(pend["mint"], enrich(pend["mint"], rec_by.get(pend["mint"]), latest.get(pend["mint"])),
                                         fetch_info=True, who="shadow")
+                ji = jup_items.get(pend["mint"])
+                if ji:  # G5: GeckoTerminal token info is often missing (rate limit); fill from live Jupiter Tokens v2
+                    fill = {"holder_count": ji.get("holders"), "top10_gt": ji.get("top10"), "dev_holding_pct": ji.get("dev_pct"),
+                            "creator": ji.get("creator"), "dev_mints": ji.get("dev_mints"), "dev_migrations": ji.get("dev_migrations"),
+                            "mint_revoked": ji.get("mint_revoked"), "freeze_revoked": ji.get("freeze_revoked"),
+                            "unique_traders_m5": ji.get("unique_traders"), "mcap_sol": ji.get("mcap_sol"),
+                            "vsol": (math.sqrt(32.19 * ji["mcap_sol"]) if ji.get("mcap_sol") else None),
+                            "curve_pct": ji.get("curve_pct"), "on_curve": ji.get("on_curve"), "age_min": ji.get("age")}
+                    for k, v in fill.items():
+                        if fields.get(k) is None and v is not None:
+                            fields[k] = v
+                    if not fields.get("token_info_ok") and ji.get("holders") is not None:
+                        fields["token_info_ok"] = True
+                        fields["token_info_source"] = "jupiter_tokens_v2"
                 pos = {"mint": pend["mint"], "pair": pair, "symbol": pend.get("symbol") or pend["mint"][:6],
                        "t_open": now, "opened_at": iso(), "entry_price": fill_px, "entry_liq": liq, "qty": qty,
                        "cost": size, "peak": 0.0, "value": round(sell_value(qty, fill_px, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))[0], 6),
@@ -693,7 +808,13 @@ def main():
             frac, why = None, None
             hold_s = exc.get("max_hold_s")
             lad = exc.get("ladder")
-            if hold_s and now - p["t_open"] >= hold_s:
+            gms = exc.get("guard_mcap_sol")
+            ji_now = jup_items.get(p["mint"]) or {}
+            if exc.get("liq_entry_keep") and p.get("entry_liq") and liq is not None and liq < exc["liq_entry_keep"] * p["entry_liq"]:
+                why = f"liquidity drain: {liq:,.0f} < {int(exc['liq_entry_keep']*100)}% of entry {p['entry_liq']:,.0f}"
+            elif gms and (ji_now.get("mcap_sol") or 0) >= gms:
+                why = f"migration guard: mcap {ji_now['mcap_sol']:.0f} SOL >= {gms}"
+            elif hold_s and now - p["t_open"] >= hold_s:
                 why = f"max hold {hold_s}s reached (move {move:+.1f}%)"
             elif lad and not p.get("tp1_done") and move >= lad[0]:
                 frac, why = lad[1], f"ladder take-profit {move:+.1f}% >= +{lad[0]}% (sell {int(lad[1]*100)}%)"
@@ -724,7 +845,7 @@ def main():
                              "sell_reason": "no trades in window (deferred)", "deferred": True},
                             pair=pair_obj, solusd=solu, pos=p)
                 keep.append(p); continue
-            fail = liq <= 0 or (p.get("entry_liq") and liq < 0.05 * p["entry_liq"])
+            fail = liq <= 0 or (p.get("entry_liq") and liq < 0.05 * p["entry_liq"]) or (exc.get("fail_liq_usd") and liq < exc["fail_liq_usd"])
             sl.setdefault("pending", []).append(FD.new_pending(
                 "sell", p["pair"], now, mint=p["mint"], symbol=p["symbol"], why=why, frac=frac or 1.0,
                 fail=fail, decision_price_age_s=p["price_age_s"]))
@@ -751,7 +872,7 @@ def main():
             sl["cash"] -= size  # reserve
             sym = next((r.get("symbol") for r in fresh_chk if r["mint"] == mint), None) or (latest.get(mint) or {}).get("symbol") or mint[:6]
             sl.setdefault("pending", []).append(FD.new_pending(
-                "buy", pair, now, mint=mint, symbol=sym, why=why, reserved=size,
+                "buy", pair, now, mint=mint, symbol=sym, why=why, reserved=size, decision_px=price,
                 decision_price_age_s=FD.price_age_s(pair_obj, now)))
             msgs.append(f"{name} QUEUE BUY {sym} {size:.3f} SOL ({why})")
 

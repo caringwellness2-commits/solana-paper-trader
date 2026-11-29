@@ -679,6 +679,12 @@ def _touch_launch(mint, ev, source, receipt_ts, kind):
         "quoteTokenDecimals": ev.get("quoteTokenDecimals") if ev.get("quoteTokenDecimals") is not None else row.get("quoteTokenDecimals"),
         "tokenProgram": ev.get("tokenProgram") or row.get("tokenProgram"),
         "marketCapSol": ev.get("marketCapSol") or row.get("marketCapSol"),
+        # G1: dev's initial buy on the create event (SOL and tokens), kept from the first create print
+        "dev_initial_buy_sol": row.get("dev_initial_buy_sol") if row.get("dev_initial_buy_sol") is not None else (
+            ev.get("solAmount") if kind in ("create", "new_token", "newtoken", "token_create") else None),
+        "dev_initial_buy_tokens": row.get("dev_initial_buy_tokens") if row.get("dev_initial_buy_tokens") is not None else (
+            ev.get("initialBuy") if kind in ("create", "new_token", "newtoken", "token_create") else None),
+        "creator": row.get("creator") or ev.get("traderPublicKey") or ev.get("creator"),
         "kind": kind,
         "last_kind": kind,
         "updated_at": iso(),
