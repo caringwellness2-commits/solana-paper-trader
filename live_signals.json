@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T08:40:24Z",
- "state_updated_at": "2026-11-29T08:40:14Z",
+ "generated_at": "2026-11-29T08:41:09Z",
+ "state_updated_at": "2026-11-29T08:41:04Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,8 +15,8 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 2.8077538538080526,
-   "closed_trades": 4
+   "equity_sol": 1.7006968538080525,
+   "closed_trades": 5
   },
   "dip_deep_bounce": {
    "present": true,
@@ -34,33 +34,7 @@
    "closed_trades": 0
   }
  },
- "open": [
-  {
-   "mint": "R2s2S1piH8cmFWn6m9YrPQTSGZLurgDAkbgvhj62WCU",
-   "sleeve": "baseline_age30",
-   "symbol": "GTA 6 Coin",
-   "pair": "3RFdr7Y4uBxuRbGdJHHcZ3X7D72ibMbE6KRmxgWYtCTH",
-   "signal_time": "2026-11-29T07:52:11Z",
-   "entry_time": "2026-11-29T07:52:36Z",
-   "entry_price_sol": 8.481774745753568e-07,
-   "last_move_pct": 59.47,
-   "peak_move_pct": 59.466451779398064,
-   "params": {
-    "tp_pct": 100000,
-    "sl_pct": -100,
-    "time_stop_min": 60,
-    "trail": null,
-    "liq_emergency_usd": null
-   },
-   "stop_price_sol": 0.0,
-   "tp_price_sol": 0.0008490256520499322,
-   "time_stop_at": "2026-11-29T08:52:20Z",
-   "exit_signal": false,
-   "exit_reason": null,
-   "feed_era": "live_feed",
-   "pool_type": "canonical_pumpswap"
-  }
- ],
+ "open": [],
  "pending_entries": [],
  "exit_signals": [],
  "recent_exits": [
@@ -103,6 +77,16 @@
    "exit_price_sol": 2.931349452924126e-06,
    "pnl_pct": 788.72,
    "reason": "time stop 60m (move +851.4%)"
+  },
+  {
+   "mint": "R2s2S1piH8cmFWn6m9YrPQTSGZLurgDAkbgvhj62WCU",
+   "sleeve": "baseline_age30",
+   "symbol": "GTA 6 Coin",
+   "exit_time": "2026-11-29T08:40:56Z",
+   "entry_price_sol": 8.481774745753568e-07,
+   "exit_price_sol": 1.35257685369149e-06,
+   "pnl_pct": -100.0,
+   "reason": "liquidity drain (0 < 40% of entry 43,157)"
   }
  ]
 }
