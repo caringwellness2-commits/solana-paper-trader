@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T20:17:31Z",
+  "updated_at": "2026-11-29T20:18:25Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,30 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-29T17:29:52Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T17:30:02Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T17:30:18Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T17:30:22Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T17:30:32Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T17:30:42Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-29T17:30:52Z",
       "equity": 0.322237
@@ -4315,6 +4291,30 @@
     {
       "t": "2026-11-29T20:17:31Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:17:35Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:17:46Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:17:55Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:18:05Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:18:15Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T20:18:25Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T20:17:25Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
+      "t": "2026-11-29T20:18:25Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (STEADY flow weak; KarenBench flow weak)."
     },
     {
-      "t": "2026-11-29T20:17:25Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. ). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-29T20:18:25Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. STEADY: 5m volume pace 0.62x of 1h avg (<1.3); KarenBench: 5m volume pace 0.52x of 1h avg (<1.3); CEO: 5m volume pace 0.84x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T20:17:31Z",
+    "t": "2026-11-29T20:18:25Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 7
@@ -34942,12 +34942,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 23131,
-      "launches": 22677,
+      "events": 23152,
+      "launches": 22697,
       "reconnects": 152,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T16:27:19Z",
-      "last_event_at": "2026-11-29T20:17:29Z",
+      "last_event_at": "2026-11-29T20:18:21Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -35070,18 +35070,18 @@
           "to": null
         }
       ],
-      "connected_s": 56086.2,
+      "connected_s": 56138.3,
       "disconnected_s": 148.0,
       "uptime_pct": 99.74
     },
     "portal": {
       "up": true,
-      "events": 450,
-      "migrations": 450,
+      "events": 451,
+      "migrations": 451,
       "reconnects": 35,
       "last_error": null,
       "connected_at": "2026-11-29T19:35:10Z",
-      "last_event_at": "2026-11-29T20:15:10Z",
+      "last_event_at": "2026-11-29T20:17:49Z",
       "windows": [
         {
           "state": "connected",
@@ -35369,7 +35369,7 @@
           "to": null
         }
       ],
-      "connected_s": 55784.9,
+      "connected_s": 55943.6,
       "disconnected_s": 311.0,
       "uptime_pct": 99.45
     },
@@ -35560,7 +35560,7 @@
           "to": null
         }
       ],
-      "connected_s": 56124.5,
+      "connected_s": 56174.8,
       "disconnected_s": 107.0,
       "uptime_pct": 99.81
     },
@@ -35695,13 +35695,13 @@
       "launch_to_detect": {
         "n": 15754,
         "median": 0.69,
-        "p90": 1.8,
+        "p90": 1.81,
         "min": -0.11,
         "max": 1283.02
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T20:17:29Z"
+    "updated_at": "2026-11-29T20:18:21Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
