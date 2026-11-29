@@ -22,7 +22,7 @@
   {
    "version": 6,
    "at_utc": "2026-11-29T01:11:49Z",
-   "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset."
+   "change": "Added 5 web-research sleeves (act_surge, brk_flow, young_mom_safe, trend_pb_flow, mature_scalp) with fixed pre-registered exits, 0.05 SOL fixed size, max 2 open, 0.52 SOL ledgers, real Phantom cost model. Existing sleeve ledgers NOT reset. Added 5 live-only fresh-pair / near-bonding sleeves (curve_ride_70, curve_ride_85, snipe_fresh10, snipe_fresh30, snipe_fresh_pkdrain) per user tip t64u."
   }
  ],
  "avoid_filters": {
@@ -662,7 +662,7 @@
    "desc": "Identical to the live sniper except liq_min $20,000. Unfiltered, same frozen sizing and exits."
   }
  ],
- "file_sha256": "436a9d61f8c9175531be19fb651173f10b9885c25d8eb69230bd27d8c460a00c",
+ "file_sha256": "ab32b08c259a7b496d6074c028748c5f04b358a89fbdf8e3dc869615499deac2",
  "snipe_liq20": {
   "registered_at": "2026-11-29",
   "control": "h2h_sniper_live",
@@ -754,6 +754,93 @@
    "ledger_start_sol": 0.52,
    "avoid_filters": true,
    "source": "clusterz settings for older deep-pool tokens (tighter fills); small TP/SL scalp"
+  },
+  "curve_ride_70": {
+   "entry_rule": "NEAR-BONDING: coin still on the pump.fun curve at 70-95% progress (from SOL mcap; sniper focus list only sees mcap >= $20k, ~78%+), >=20 txns/5m, >=55% buyers, 5m change >= 0, creator <=1 launch/24h, RugCheck not danger. Exit at the FIRST PumpSwap price >=2 s after migration (92% of graduates trade below grad price at 1h), else TP +40 / SL -20 / 20 min.",
+   "exit": {
+    "tp": 40,
+    "sl": -20,
+    "time": 20,
+    "trail": null,
+    "liq_emergency": 3000,
+    "exit_on_migration": true
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "user tip t64u; Sniper Lead rule #2 (curve-state gate, exit at migration); arXiv 2602.14860; GetBlock 30-day graduate data"
+  },
+  "curve_ride_85": {
+   "entry_rule": "NEAR-BONDING (late): same as curve_ride_70 but 85-98% progress (higher P(graduate), smaller upside). Exit at first PumpSwap price after migration, else TP +40 / SL -20 / 20 min.",
+   "exit": {
+    "tp": 40,
+    "sl": -20,
+    "time": 20,
+    "trail": null,
+    "liq_emergency": 3000,
+    "exit_on_migration": true
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "user tip t64u; Sniper Lead #2 break-even P(grad) > (v/115)^2/0.975"
+  },
+  "snipe_fresh10": {
+   "entry_rule": "FRESH PAIR <=10 min: liq >= $8k, >=20 txns/5m, >=60% buyers, 5m -5..+40%, creator <=1 launch/24h (no serial deployer), top-10 < 35% if known, RugCheck not danger. Exit TP +60 / SL -25 / trail 20% after +25% / 10-min time stop.",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 10,
+    "trail": [
+     25,
+     0.2
+    ],
+    "liq_emergency": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "DexSnipe 807-coin study; LatencyZero activity metrics; Sniper Lead #4 (10-min time stop)"
+  },
+  "snipe_fresh30": {
+   "entry_rule": "FRESH PAIR: identical entry to snipe_fresh10; 30-min time stop (paired comparison vs 10 min).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 30,
+    "trail": [
+     25,
+     0.2
+    ],
+    "liq_emergency": 3000
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "Sniper Lead #4 paired control"
+  },
+  "snipe_fresh_pkdrain": {
+   "entry_rule": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain).",
+   "exit": {
+    "tp": 60,
+    "sl": -25,
+    "time": 10,
+    "trail": [
+     25,
+     0.2
+    ],
+    "liq_emergency": 3000,
+    "liq_peak_drain": 0.2
+   },
+   "size_sol": 0.05,
+   "max_open": 2,
+   "ledger_start_sol": 0.52,
+   "avoid_filters": true,
+   "source": "Sniper Lead #3 (stops gap badly on rugs)"
   }
  },
  "v6_cost_model": "real Phantom: official pump.fun/PumpSwap venue fee + 0.85%/side Phantom + 102,500 lamports/side (~205k per round trip, measured 29 Nov 2026) + impact max(1%, 100*trade_usd/liq)",

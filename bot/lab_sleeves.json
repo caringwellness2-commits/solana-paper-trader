@@ -875,5 +875,142 @@
   "source": "clusterz settings for older deep-pool tokens (tighter fills); small TP/SL scalp",
   "preregistered": "2026-11-29",
   "lab_version_added": 6
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+  "name": "curve_ride_70",
+  "entry": "curve_ride_70",
+  "exit": {
+   "tp": 40,
+   "sl": -20,
+   "time": 20,
+   "trail": null,
+   "liq_emergency": 3000,
+   "exit_on_migration": true
+  },
+  "desc": "NEAR-BONDING: coin still on the pump.fun curve at 70-95% progress (from SOL mcap; sniper focus list only sees mcap >= $20k, ~78%+), >=20 txns/5m, >=55% buyers, 5m change >= 0, creator <=1 launch/24h, RugCheck not danger. Exit at the FIRST PumpSwap price >=2 s after migration (92% of graduates trade below grad price at 1h), else TP +40 / SL -20 / 20 min. Real Phantom cost model.",
+  "source": "user tip t64u; Sniper Lead rule #2 (curve-state gate, exit at migration); arXiv 2602.14860; GetBlock 30-day graduate data"
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+  "name": "curve_ride_85",
+  "entry": "curve_ride_85",
+  "exit": {
+   "tp": 40,
+   "sl": -20,
+   "time": 20,
+   "trail": null,
+   "liq_emergency": 3000,
+   "exit_on_migration": true
+  },
+  "desc": "NEAR-BONDING (late): same as curve_ride_70 but 85-98% progress (higher P(graduate), smaller upside). Exit at first PumpSwap price after migration, else TP +40 / SL -20 / 20 min. Real Phantom cost model.",
+  "source": "user tip t64u; Sniper Lead #2 break-even P(grad) > (v/115)^2/0.975"
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+  "name": "snipe_fresh10",
+  "entry": "snipe_fresh10",
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 10,
+   "trail": [
+    25,
+    0.2
+   ],
+   "liq_emergency": 3000
+  },
+  "desc": "FRESH PAIR <=10 min: liq >= $8k, >=20 txns/5m, >=60% buyers, 5m -5..+40%, creator <=1 launch/24h (no serial deployer), top-10 < 35% if known, RugCheck not danger. Exit TP +60 / SL -25 / trail 20% after +25% / 10-min time stop. Real Phantom cost model.",
+  "source": "DexSnipe 807-coin study; LatencyZero activity metrics; Sniper Lead #4 (10-min time stop)"
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+  "name": "snipe_fresh30",
+  "entry": "snipe_fresh30",
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 30,
+   "trail": [
+    25,
+    0.2
+   ],
+   "liq_emergency": 3000
+  },
+  "desc": "FRESH PAIR: identical entry to snipe_fresh10; 30-min time stop (paired comparison vs 10 min). Real Phantom cost model.",
+  "source": "Sniper Lead #4 paired control"
+ },
+ {
+  "kind": "sniper",
+  "apply_avoid_filters": true,
+  "fixed_size": true,
+  "size_sol": 0.05,
+  "min_pos": 0.05,
+  "max_open": 2,
+  "ledger_start": 0.52,
+  "cost": "phantom",
+  "cooldown_s": 3600,
+  "preregistered": "2026-11-29",
+  "lab_version_added": 6,
+  "backtest": "live-only (needs curve state / fresh-pair flow not in recorded bars)",
+  "name": "snipe_fresh_pkdrain",
+  "entry": "snipe_fresh_pkdrain",
+  "exit": {
+   "tp": 60,
+   "sl": -25,
+   "time": 10,
+   "trail": [
+    25,
+    0.2
+   ],
+   "liq_emergency": 3000,
+   "liq_peak_drain": 0.2
+  },
+  "desc": "FRESH PAIR: identical to snipe_fresh10 plus a liquidity-drain exit at -20% from the post-entry liquidity peak (vs the default 40%-of-entry drain). Real Phantom cost model.",
+  "source": "Sniper Lead #3 (stops gap badly on rugs)"
  }
 ]

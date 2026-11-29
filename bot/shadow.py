@@ -45,6 +45,18 @@ def research_exclusions(r):
     return None
 
 
+CURVE_K = 30 * 1.073e9  # pump.fun virtual reserves: 30 SOL x 1.073B tokens; completes at 115 virtual SOL
+
+
+def curve_pct_from_mcap_sol(mcap_sol):
+    """Bonding-curve progress (% of the 793.1M sellable tokens sold) from SOL market cap (1B supply)."""
+    if not mcap_sol or mcap_sol <= 0:
+        return None
+    vs = math.sqrt(mcap_sol * CURVE_K / 1e9)
+    sold = 1.073e9 - CURVE_K / vs
+    return max(0.0, min(100.0, 100.0 * sold / 7.931e8))
+
+
 def sniper_rule(name, r):
     if research_exclusions(r):
         return False
@@ -53,6 +65,18 @@ def sniper_rule(name, r):
         return False
     tx = ub + us
     bs = ub / tx if tx else 0
+    if name in ("curve_ride_70", "curve_ride_85"):
+        # near-bonding: still on the pump.fun curve, curve progress from SOL market cap
+        if r.get("complete") or not r.get("on_curve") or r.get("curve_pct") is None:
+            return False
+        lo, hi = (70, 95) if name == "curve_ride_70" else (85, 98)
+        return (lo <= r["curve_pct"] <= hi and tx >= 20 and bs >= 0.55 and (r.get("chg5") or 0) >= 0
+                and (r.get("creator_launches_24h") or 0) <= 1 and r.get("rc_danger") is not True)
+    if name in ("snipe_fresh10", "snipe_fresh30", "snipe_fresh_pkdrain"):
+        # fresh pairs, first 10 minutes; DexSnipe/LatencyZero-style activity + safety gates
+        return (r["age"] <= 10 and r["liq"] >= 8000 and tx >= 20 and bs >= 0.60 and -5 <= (r.get("chg5") or 0) <= 40
+                and (r.get("creator_launches_24h") or 0) <= 1 and r.get("rc_danger") is not True
+                and (r.get("top10") is None or r["top10"] < 35))
     if name == "snipe_loose":
         return r["age"] <= 30 and r["liq"] >= 8000 and tx >= 20 and bs >= 0.55 and -10 <= r["chg5"] <= 60
     if name == "snipe_safe_quick":
@@ -284,6 +308,16 @@ def main():
         held = {p["mint"] for p in sl["positions"]} | {p.get("mint") for p in sl.get("pending") or []}
         cands, cool = [], s.get("cooldown_s") or COOLDOWN_S
         if s["kind"] == "sniper":
+            if fresh_chk and not fresh_chk[0].get("_curve_done"):
+                try:
+                    _su = sol_usd()
+                except Exception:
+                    _su = None
+                for r in fresh_chk:
+                    r["_curve_done"] = True
+                    r["on_curve"] = str(r.get("dex") or "").lower() in ("pump-fun", "pumpfun", "pump.fun")
+                    m_usd = r.get("mcap") or r.get("fdv")
+                    r["curve_pct"] = curve_pct_from_mcap_sol(m_usd / _su) if (m_usd and _su and r["on_curve"]) else None
             for r in fresh_chk:
                 if r["mint"] not in held and sniper_rule(s["name"], r):
                     cands.append((r["mint"], r["pair"], f"age {r['age']:.1f}m, liq ${r['liq']:,.0f}, 5m {r['buys']}b/{r['sells']}s, 5m {r['chg5']:+.1f}%"))
@@ -543,9 +577,25 @@ def main():
             p["value"] = round(sell_value(p["qty"], price, solu, liq, pair=pair_obj or None, **real_cost_kw(cfg_by.get(name)))[0], 6)
             if p["mint"] in pending_mints:
                 keep.append(p); continue
-            style = (sl.get("exit") or {}).get("style")
+            exc = sl.get("exit") or {}
+            p["peak_liq"] = max(p.get("peak_liq") or 0, liq or 0)
+            if exc.get("exit_on_migration") and not p.get("migrated_at"):
+                pc = F.pump_coin(p["mint"]) or {}
+                pool = pc.get("pump_swap_pool") or pc.get("pool_address")
+                if pc.get("complete") and pool and pool != p["pair"]:
+                    # curve completed: re-point the position at the PumpSwap pool and exit on its first live price
+                    p["curve_pair"], p["pair"], p["migrated_at"] = p["pair"], pool, now
+                    p["note"] = "migrated to PumpSwap; exit at the first live PumpSwap price"
+                    keep.append(p); continue
+            style = exc.get("style")
             frac, why = None, None
-            if style == "sniper_live":
+            if p.get("migrated_at") and now - p["migrated_at"] >= 2 and p["pair"] != p.get("curve_pair"):
+                why = f"migration exit at first PumpSwap price (move {move:+.1f}%)"
+            elif exc.get("liq_peak_drain") and p.get("peak_liq") and liq is not None and liq < (1 - exc["liq_peak_drain"]) * p["peak_liq"]:
+                why = f"liquidity drain {100*(1-liq/p['peak_liq']):.0f}% from post-entry peak"
+            if why:
+                pass
+            elif style == "sniper_live":
                 d = sleeve_exit({"entry_liquidity_usd": p.get("entry_liq"), "peak_move_pct": p.get("peak"),
                                  "tp1_done": p.get("tp1_done")}, move, liq, held, "sniper")
                 if d and d[0] == "partial":
