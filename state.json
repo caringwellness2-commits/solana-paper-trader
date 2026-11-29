@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T16:55:29Z",
+  "updated_at": "2026-11-29T16:56:29Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,30 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-29T14:07:18Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T14:07:28Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T14:07:38Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T14:07:48Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T14:07:59Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T14:08:08Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-29T14:08:18Z",
       "equity": 0.322237
@@ -4315,6 +4291,30 @@
     {
       "t": "2026-11-29T16:55:29Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:55:39Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:55:49Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:55:59Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:56:09Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:56:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-29T16:56:29Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-29T16:55:29Z",
-      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
+      "t": "2026-11-29T16:56:29Z",
+      "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (PUMPCHAN flow weak)."
     },
     {
-      "t": "2026-11-29T16:55:29Z",
-      "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-29T16:56:29Z",
+      "msg": "No new entry: no entry signal among 1 shortlisted tokens (e.g. PUMPCHAN: 5m buy share 38% (<55%)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4593,10 +4593,10 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-29T16:55:29Z",
+    "t": "2026-11-29T16:56:29Z",
     "loop_pid": null,
     "guard_pid": null,
-    "candidates": 0
+    "candidates": 1
   },
   "sleeves": {
     "main": {
@@ -34917,12 +34917,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 16815,
-      "launches": 16489,
+      "events": 16838,
+      "launches": 16512,
       "reconnects": 152,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-29T16:27:19Z",
-      "last_event_at": "2026-11-29T16:55:26Z",
+      "last_event_at": "2026-11-29T16:56:23Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -35045,7 +35045,7 @@
           "to": null
         }
       ],
-      "connected_s": 43963.6,
+      "connected_s": 44020.6,
       "disconnected_s": 148.0,
       "uptime_pct": 99.66
     },
@@ -35509,7 +35509,7 @@
           "to": null
         }
       ],
-      "connected_s": 44004.2,
+      "connected_s": 44061.1,
       "disconnected_s": 107.0,
       "uptime_pct": 99.76
     },
@@ -35642,15 +35642,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 15703,
-        "median": 0.76,
+        "n": 15702,
+        "median": 0.75,
         "p90": 2.14,
         "min": -0.1,
         "max": 1189.16
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-29T16:55:26Z"
+    "updated_at": "2026-11-29T16:56:23Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
