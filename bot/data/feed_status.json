@@ -1,12 +1,12 @@
 {
   "pumpdev": {
     "up": true,
-    "events": 234,
-    "launches": 230,
+    "events": 725,
+    "launches": 709,
     "reconnects": 150,
     "last_error": "auth status=error reason=connection_limit",
-    "connected_at": "2026-11-29T04:53:32Z",
-    "last_event_at": "2026-11-29T04:56:20Z",
+    "connected_at": "2026-11-29T04:56:37Z",
+    "last_event_at": "2026-11-29T05:26:35Z",
     "auth": "anonymous",
     "trades": 0,
     "trade_subs": [],
@@ -34,21 +34,34 @@
       {
         "state": "connected",
         "from": "2026-11-29T04:53:32Z",
+        "to": "2026-11-29T04:56:36Z",
+        "duration_s": 184.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-11-29T04:56:36Z",
+        "to": "2026-11-29T04:56:37Z",
+        "reason": "process start",
+        "duration_s": 1.0
+      },
+      {
+        "state": "connected",
+        "from": "2026-11-29T04:56:37Z",
         "to": null
       }
     ],
-    "connected_s": 964.7,
-    "disconnected_s": 1.0,
-    "uptime_pct": 99.9
+    "connected_s": 2778.6,
+    "disconnected_s": 2.0,
+    "uptime_pct": 99.93
   },
   "portal": {
     "up": true,
-    "events": 7,
-    "migrations": 7,
+    "events": 19,
+    "migrations": 19,
     "reconnects": 0,
     "last_error": null,
-    "connected_at": "2026-11-29T04:53:31Z",
-    "last_event_at": "2026-11-29T04:54:28Z",
+    "connected_at": "2026-11-29T04:56:36Z",
+    "last_event_at": "2026-11-29T05:25:55Z",
     "windows": [
       {
         "state": "connected",
@@ -66,23 +79,43 @@
       {
         "state": "connected",
         "from": "2026-11-29T04:53:31Z",
+        "to": "2026-11-29T04:56:36Z",
+        "duration_s": 185.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-11-29T04:56:36Z",
+        "to": "2026-11-29T04:56:36Z",
+        "reason": "process start",
+        "duration_s": 0.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-11-29T04:56:36Z",
         "to": null
       }
     ],
-    "connected_s": 853.4,
+    "connected_s": 2740.2,
     "disconnected_s": 0.0,
     "uptime_pct": 100.0
   },
   "accounts": {
     "up": true,
-    "events": 1636,
-    "reconnects": 0,
+    "events": 29302,
+    "reconnects": 1,
     "last_error": null,
-    "connected_at": "2026-11-29T04:53:31Z",
-    "last_event_at": "2026-11-29T04:54:05Z",
+    "connected_at": "2026-11-29T05:16:21Z",
+    "last_event_at": "2026-11-29T05:26:36Z",
     "backend": "helius",
-    "subscribed": [],
-    "watched_mints": [],
+    "subscribed": [
+      "88rw6DykozrZEnTqtNGATQWVbDUkLSaMbU2G6VugNWXD",
+      "DqvejfuRLHbe5vUE4xWXTkoJuKrapgAQVChhmahamX6h",
+      "9VLetKtziQA219CFZf58AWMhHSczfhgLNQ9ARGVoVcZ2"
+    ],
+    "watched_mints": [
+      "9q9D8wjCkWYsuYiD5uRVWEyZ2PkNkM1ZXPrEiG5Ypump",
+      "12vfoADq81G6auWBHbgBz2LtGFFRgdnMAcMKZvDFpump"
+    ],
     "windows": [
       {
         "state": "connected",
@@ -100,19 +133,45 @@
       {
         "state": "connected",
         "from": "2026-11-29T04:53:31Z",
+        "to": "2026-11-29T04:56:36Z",
+        "duration_s": 185.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-11-29T04:56:36Z",
+        "to": "2026-11-29T04:56:36Z",
+        "reason": "process start",
+        "duration_s": 0.6
+      },
+      {
+        "state": "connected",
+        "from": "2026-11-29T04:56:36Z",
+        "to": "2026-11-29T05:16:19Z",
+        "duration_s": 1183.7
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-11-29T05:16:19Z",
+        "to": "2026-11-29T05:16:21Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 2.2
+      },
+      {
+        "state": "connected",
+        "from": "2026-11-29T05:16:21Z",
         "to": null
       }
     ],
-    "connected_s": 968.2,
-    "disconnected_s": 0.0,
-    "uptime_pct": 100.0
+    "connected_s": 2779.2,
+    "disconnected_s": 2.0,
+    "uptime_pct": 99.93
   },
   "jupiter": {
     "ok": true,
     "last_error": null,
-    "last_at": "2026-11-29T04:53:31Z",
-    "calls": 4,
-    "connected_s": 796.9,
+    "last_at": "2026-11-29T05:16:22Z",
+    "calls": 7,
+    "connected_s": 2167.2,
     "disconnected_s": 0.0,
     "uptime_pct": 100.0,
     "windows": [
@@ -132,6 +191,19 @@
       {
         "state": "connected",
         "from": "2026-11-29T04:53:31Z",
+        "to": "2026-11-29T04:56:36Z",
+        "duration_s": 185.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-11-29T04:56:36Z",
+        "to": "2026-11-29T04:56:36Z",
+        "reason": "process start",
+        "duration_s": 0.9
+      },
+      {
+        "state": "connected",
+        "from": "2026-11-29T04:56:36Z",
         "to": null
       }
     ]
@@ -139,14 +211,14 @@
   "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
   "latency": {
     "launch_to_detect": {
-      "n": 854,
-      "median": 0.53,
-      "p90": 0.97,
-      "min": -0.01,
+      "n": 2500,
+      "median": 0.54,
+      "p90": 0.99,
+      "min": -0.04,
       "max": 49.13
     }
   },
-  "updated_at": "2026-11-29T04:56:23Z",
+  "updated_at": "2026-11-29T05:26:36Z",
   "go_live_unix": 1795909526.740028,
   "go_live_at": "2026-11-28T23:45:26Z",
   "go_live_source": "pumpportal"
