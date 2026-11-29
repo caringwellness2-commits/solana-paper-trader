@@ -54,20 +54,60 @@ def swap_fee(dex=None, mcap_sol=None, on_curve=False):
 
 
 def mcap_sol_of(pair, solusd):
-    if not pair or not solusd:
+    """SOL market cap from a live pair, snapshot, or feed cache row."""
+    if not pair:
         return None
-    usd = pair.get("marketCap") or pair.get("fdv")
+    if pair.get("mcap_sol") is not None:
+        try:
+            return float(pair["mcap_sol"])
+        except (TypeError, ValueError):
+            pass
+    usd = pair.get("marketCap") or pair.get("fdv") or pair.get("mcap")
+    su = solusd or pair.get("sol_usd") or pair.get("solUsd")
     try:
-        return (float(usd) / float(solusd)) if usd else None
+        return (float(usd) / float(su)) if usd and su else None
     except (TypeError, ValueError, ZeroDivisionError):
         return None
 
 
-def fee_for(pair, solusd):
-    dex = (pair or {}).get("dexId")
+def _dex_of(pair=None, dex=None):
+    return dex or (pair or {}).get("dexId") or (pair or {}).get("dex")
+
+
+def _on_curve(dex=None, on_curve=False):
     d = (dex or "").lower().replace("_", "-")
+    return bool(on_curve or d in ("pump-fun", "pumpfun", "pump.fun"))
+
+
+def pool_type_of(dex=None, on_curve=False):
+    """bonding_curve, canonical_pumpswap, or other (non-canonical → 1.25% fee)."""
+    if _on_curve(dex, on_curve):
+        return "bonding_curve"
+    d = (dex or "").lower().replace("_", "-")
+    if d in ("pumpswap", "pump-swap"):
+        return "canonical_pumpswap"
+    return "other"
+
+
+def fee_for(pair, solusd):
+    dex = _dex_of(pair)
     return swap_fee(dex=dex, mcap_sol=mcap_sol_of(pair, solusd),
-                    on_curve=d in ("pump-fun", "pumpfun", "pump.fun"))
+                    on_curve=_on_curve(dex))
+
+
+def fee_info(pair=None, solusd=None, dex=None, mcap_sol=None, on_curve=False):
+    """market_cap_sol, fee_rate and pool_type for a fill. Non-canonical pools are 1.25%."""
+    pair = pair or {}
+    dex = _dex_of(pair, dex)
+    if mcap_sol is None:
+        mcap_sol = mcap_sol_of(pair, solusd)
+    ptype = pool_type_of(dex, on_curve=_on_curve(dex, on_curve))
+    fee = swap_fee(dex=dex, mcap_sol=mcap_sol, on_curve=_on_curve(dex, on_curve))
+    try:
+        mcap_out = round(float(mcap_sol), 4) if mcap_sol is not None else None
+    except (TypeError, ValueError):
+        mcap_out = None
+    return {"market_cap_sol": mcap_out, "fee_rate": fee, "pool_type": ptype}
 
 DEFAULTS = {
     # universe / safety (scout). v2: younger floor (20 min, after the first post-launch/post-

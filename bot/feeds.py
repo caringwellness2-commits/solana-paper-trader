@@ -511,11 +511,133 @@ def mark_go_live(source, receipt_ts):
     return st
 
 
+MAX_FEED_WINDOWS = 100
+
+
+def _ts_unix(v):
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, str):
+        try:
+            from datetime import datetime, timezone
+            s = v.replace("Z", "+00:00")
+            dt = datetime.fromisoformat(s)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.timestamp()
+        except Exception:
+            return None
+    return None
+
+
+def _close_open_window(windows, now_iso, now_ts):
+    if not windows or windows[-1].get("to") is not None:
+        return
+    w = windows[-1]
+    w["to"] = now_iso
+    fr = _ts_unix(w.get("from"))
+    if fr is not None:
+        w["duration_s"] = round(max(0.0, now_ts - fr), 1)
+
+
+def _summarize_windows(sec, now_ts=None):
+    now_ts = now_ts if now_ts is not None else time.time()
+    up = down = 0.0
+    for w in (sec.get("windows") or []):
+        fr = _ts_unix(w.get("from"))
+        to = _ts_unix(w.get("to")) if w.get("to") else now_ts
+        if fr is None or to is None:
+            continue
+        dur = max(0.0, to - fr)
+        if w.get("state") == "connected":
+            up += dur
+        else:
+            down += dur
+    total = up + down
+    sec["connected_s"] = round(up, 1)
+    sec["disconnected_s"] = round(down, 1)
+    sec["uptime_pct"] = round(100.0 * up / total, 2) if total > 0 else None
+
+
+def _record_up_change(sec, was, now_up, reason=None):
+    """Append connected/disconnected windows when a feed's up/ok flag changes."""
+    windows = sec.setdefault("windows", [])
+    now_ts = time.time()
+    now_iso = iso()
+    now_up = bool(now_up)
+    if not windows:
+        rec = {"state": "connected" if now_up else "disconnected", "from": now_iso, "to": None}
+        if not now_up and reason:
+            rec["reason"] = _redact(str(reason))[:160]
+        windows.append(rec)
+        _summarize_windows(sec, now_ts)
+        return
+    last = windows[-1]
+    last_up = last.get("state") == "connected"
+    if last.get("to") is None and last_up == now_up:
+        _summarize_windows(sec, now_ts)
+        return
+    _close_open_window(windows, now_iso, now_ts)
+    rec = {"state": "connected" if now_up else "disconnected", "from": now_iso, "to": None}
+    if not now_up and reason:
+        rec["reason"] = _redact(str(reason))[:160]
+    windows.append(rec)
+    if len(windows) > MAX_FEED_WINDOWS:
+        del windows[:-MAX_FEED_WINDOWS]
+    _summarize_windows(sec, now_ts)
+
+
+def mark_startup_gap():
+    """Close any open window from a previous process and start a short disconnected gap."""
+    st = _status_skeleton()
+    now_iso, now_ts = iso(), time.time()
+    changed = False
+    for name in ("pumpdev", "portal", "accounts", "jupiter"):
+        sec = st.setdefault(name, {})
+        windows = sec.setdefault("windows", [])
+        if windows and windows[-1].get("to") is None:
+            _close_open_window(windows, now_iso, now_ts)
+            windows.append({"state": "disconnected", "from": now_iso, "to": None,
+                            "reason": "process start"})
+            if name == "jupiter":
+                sec["ok"] = False
+            else:
+                sec["up"] = False
+            _summarize_windows(sec, now_ts)
+            changed = True
+        elif windows:
+            _summarize_windows(sec, now_ts)
+    if changed:
+        st["updated_at"] = now_iso
+        _dump(STATUS, st)
+    return st
+
+
+def feeds_up_now():
+    st = _load(STATUS, {}) or {}
+    return {
+        "pumpdev": bool((st.get("pumpdev") or {}).get("up")),
+        "portal": bool((st.get("portal") or {}).get("up")),
+        "accounts": bool((st.get("accounts") or {}).get("up")),
+        "jupiter": bool((st.get("jupiter") or {}).get("ok")),
+        "at": iso(),
+    }
+
+
 def patch_status(section, **kw):
     st = _status_skeleton()
     if section:
         sec = st.setdefault(section, {})
+        prev = sec.get("ok") if section == "jupiter" else sec.get("up")
         sec.update(kw)
+        if "up" in kw or "ok" in kw:
+            now_up = sec.get("ok") if section == "jupiter" else sec.get("up")
+            reason = kw.get("last_error") if now_up is False else None
+            _record_up_change(sec, prev, bool(now_up), reason=reason)
+        else:
+            _summarize_windows(sec)
     st["latency"] = _summarize_latency()
     st["updated_at"] = iso()
     _dump(STATUS, st)
@@ -1475,6 +1597,7 @@ async def account_loop():
 
 async def amain():
     _init_state()
+    mark_startup_gap()
     st = _status_skeleton()
     st["latency"] = _summarize_latency()
     st["updated_at"] = iso()

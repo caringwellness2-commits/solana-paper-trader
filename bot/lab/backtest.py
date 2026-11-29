@@ -4,18 +4,21 @@
   OHLCV = GeckoTerminal 1-minute candles pulled by lab/fetch_history.py (price + volume only;
           liquidity = our recorded median for that pool if we recorded it, else the pool's current
           reserve - an approximation, labelled)
-Honest costs: slippage max(1, 100*trade_usd/liq) capped 100, 1% fee, 0.002 SOL network per side,
+Honest costs: slippage max(1, 100*trade_usd/liq) capped 100, official pump.fun fee
+(1.25% on the bonding curve; canonical PumpSwap tiers by SOL market cap; 1.25% when
+market cap is unknown or the pool is non-canonical) plus 0.002 SOL network per side,
 position 0.15 SOL (30% of a 0.5 SOL shadow ledger). Exits fill at the CLOSE of the bar where they
 trigger, except take-profits, which are capped AT the TP level (no windfall from 1-minute spikes). No lookahead: features use bars <= entry bar; the
 entry fills at that bar's close. Strict time splits: 70/30 train/test and a 4-fold walk-forward
-(choose the exit on earlier folds, score on the next fold). Output: lab/backtest_results.json."""
+(choose the exit on earlier folds, score on the next fold). Series and events are sorted by (timestamp, mint, pool) so the 70/30 and held-out cuts are deterministic. Output: lab/backtest_results.json."""
 import glob, gzip, json, math, os, sys, time, datetime, statistics
 import numpy as np
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE)
 import lab_strategies as L
+from strategy_lib import swap_fee, NET as OFFICIAL_NET
 
-S = float(os.environ.get("LAB_POS_SOL", "0.15")); NET, FEE = 0.002, 0.01
+S = float(os.environ.get("LAB_POS_SOL", "0.15")); NET = OFFICIAL_NET  # 0.002 SOL/side
 H = 90
 COOLDOWN = 15
 OUT = os.path.join(BASE, "lab", os.environ.get("LAB_OUT", "backtest_results.json"))
@@ -37,36 +40,55 @@ def load_snap():
                 rows.setdefault(r["pair"], []).append(r)
                 if r.get("sol_usd"): solusd.append(r["sol_usd"])
     series = []
-    for pair, rs in rows.items():
-        rs.sort(key=lambda r: r["t"])
+    for pair in sorted(rows, key=lambda p: (
+            min((r.get("t") or "") for r in rows[p]),
+            min((r.get("mint") or "") for r in rows[p]),
+            p)):
+        rs = rows[pair]
+        rs.sort(key=lambda r: (r.get("t") or "", r.get("mint") or "", r.get("pair") or pair))
         t0 = int(ts(rs[0]["t"]) // 60)
         t1 = int(ts(rs[-1]["t"]) // 60)
         n = t1 - t0 + 1
         if n < L.MIN_BARS + 5:
             continue
         c = [None] * n; v = [0.0] * n; liq = [None] * n; age = [None] * n; flow = [None] * n; obs = [False] * n
+        dex = [None] * n; mcap = [None] * n
         for r in rs:
             k = int(ts(r["t"]) // 60) - t0
             c[k] = r["price_sol"]; v[k] = (r.get("vol_m5") or 0) / 5; liq[k] = r.get("liq"); age[k] = r.get("age_min")
+            dex[k] = r.get("dex") or r.get("dexId") or dex[k]
+            su, usd = r.get("sol_usd"), r.get("mcap") or r.get("fdv")
+            try:
+                if usd and su:
+                    mcap[k] = float(usd) / float(su)
+            except (TypeError, ValueError, ZeroDivisionError):
+                pass
             b, s_ = r.get("buys_m5") or 0, r.get("sells_m5") or 0
             flow[k] = {"bs": b / (b + s_) if b + s_ else None, "tx5": b + s_}; obs[k] = True
         for k in range(1, n):  # forward fill gaps (box pauses); entries need fresh observations
             if c[k] is None:
                 c[k], v[k], liq[k], flow[k] = c[k - 1], v[k - 1], liq[k - 1], flow[k - 1]
                 age[k] = (age[k - 1] + 1) if age[k - 1] is not None else None
+                if dex[k] is None:
+                    dex[k] = dex[k - 1]
+                if mcap[k] is None:
+                    mcap[k] = mcap[k - 1]
         series.append({"id": "snap:" + pair, "sym": rs[-1].get("symbol"), "t0": t0, "c": c, "v": v, "liq": liq,
-                       "age": age, "flow": flow, "obs": obs})
+                       "age": age, "flow": flow, "obs": obs, "dex": dex, "mcap_sol": mcap,
+                       "mint": rs[-1].get("mint") or "", "pool": pair})
+    series.sort(key=lambda s: (s["t0"], s.get("mint") or "", s.get("pool") or s["id"]))
     return series, (statistics.median(solusd) if solusd else None)
 
 
 def load_ohlcv(rec_liq):
     series = []
-    for fn in glob.glob(os.path.join(BASE, "lab", "hist", "*.json")):
+    for fn in sorted(glob.glob(os.path.join(BASE, "lab", "hist", "*.json"))):
         try: d = json.load(open(fn))
         except Exception: continue
         bars = d.get("bars") or []
         if len(bars) < L.MIN_BARS + 5:
             continue
+        bars = sorted(bars, key=lambda b: (b[0],))
         pool = os.path.basename(fn)[:-5]
         meta = d.get("meta") or {}
         t0 = int(bars[0][0] // 60); t1 = int(bars[-1][0] // 60)
@@ -83,10 +105,48 @@ def load_ohlcv(rec_liq):
             try: created = datetime.datetime.fromisoformat(meta["created"].replace("Z", "+00:00")).timestamp() / 60
             except Exception: pass
         age = [((t0 + k) - created) if created else None for k in range(n)]
+        dname = meta.get("dex") or meta.get("dexId")
+        mint = (meta.get("base") or "").split("_")[-1] if meta.get("base") else (meta.get("mint") or "")
         series.append({"id": "ohlcv:" + pool, "sym": (meta.get("name") or "")[:24], "t0": t0, "c": c, "v": v,
                        "liq": [lq] * n, "age": age, "flow": [None] * n, "obs": [True] * n,
-                       "src": d.get("src"), "liq_is_current": pool not in rec_liq})
+                       "src": d.get("src"), "liq_is_current": pool not in rec_liq,
+                       "dex": [dname] * n, "mcap_sol": [None] * n,
+                       "mint": mint, "pool": pool})
+    series.sort(key=lambda s: (s["t0"], s.get("mint") or "", s.get("pool") or s["id"]))
     return series
+
+
+def _fee_at(dex, mcap_sol):
+    d = (dex or "")
+    return swap_fee(dex=d, mcap_sol=mcap_sol,
+                    on_curve=d.lower().replace("_", "-") in ("pump-fun", "pumpfun", "pump.fun"))
+
+
+def attach_ohlcv_mcap(ohl, refs):
+    """Scale a recorded snapshot mcap by the OHLCV close when we have a price reference."""
+    for s in ohl:
+        pool = s["id"].split(":", 1)[-1]
+        ref = refs.get(pool)
+        if not ref:
+            continue
+        if not s.get("dex") or not any(s["dex"]):
+            s["dex"] = [ref.get("dex")] * len(s["c"])
+        px, mc = ref.get("price_sol"), ref.get("mcap_sol")
+        if not px or not mc:
+            continue
+        s["mcap_sol"] = [(mc * (c / px) if c else None) for c in s["c"]]
+
+
+def snap_mcap_refs(snap):
+    refs = {}
+    for s in snap:
+        pool = s["id"].split(":", 1)[-1]
+        for i in range(len(s["c"]) - 1, -1, -1):
+            if s["c"][i] and (s.get("mcap_sol") or [None])[i]:
+                refs[pool] = {"price_sol": s["c"][i], "mcap_sol": s["mcap_sol"][i],
+                              "dex": (s.get("dex") or [None])[i]}
+                break
+    return refs
 
 
 def events_for(series, rule_name):
@@ -125,7 +185,7 @@ def precompute(series):
 def paths(series, ev):
     E = len(ev)
     M = np.full((E, H + 1), np.nan); LQ = np.full((E, H + 1), np.nan); V = np.zeros((E, H + 1))
-    T = np.zeros(E); L0 = np.zeros(E)
+    F = np.full((E, H + 1), 0.0125); T = np.zeros(E); L0 = np.zeros(E)
     for e, (si, i0) in enumerate(ev):
         s = series[si]; c = s["c"]
         i = i0 + L.ENTRY_DELAY_BARS  # fill one bar after the signal (latency), at that bar's close
@@ -136,13 +196,20 @@ def paths(series, ev):
         lq = [x if x is not None else np.nan for x in s["liq"][i:j1]]
         LQ[e, :len(lq)] = lq
         vv = s["v"][i:j1]; V[e, :len(vv)] = vv
+        dex = (s.get("dex") or [None] * len(c))[i:j1]
+        mcs = (s.get("mcap_sol") or [None] * len(c))[i:j1]
+        for k in range(len(seg)):
+            F[e, k] = _fee_at(dex[k] if k < len(dex) else None,
+                              mcs[k] if k < len(mcs) else None)
+        if len(seg) > 0 and len(seg) < H + 1:
+            F[e, len(seg):] = F[e, len(seg) - 1]
         T[e] = (s["t0"] + i) * 60
         L0[e] = s["liq"][i] or np.nan
     # carry the last known value forward (series ended = close at last price)
     for A in (M, LQ):
         for k in range(1, H + 1):
             m = np.isnan(A[:, k]); A[m, k] = A[m, k - 1]
-    return M, LQ, T, L0, V
+    return M, LQ, T, L0, V, F
 
 
 def slip(usd, liq):
@@ -150,16 +217,16 @@ def slip(usd, liq):
     return out
 
 
-def pnl_pct(move, liq0, liq1, solusd):
+def pnl_pct(move, liq0, liq1, solusd, fee_in=0.0125, fee_out=0.0125):
     s_in = slip(np.full_like(move, (S - NET) * solusd), liq0)
-    qty_val = (S - NET) * (1 - FEE) / (1 + s_in / 100)  # SOL value of tokens at entry price
+    qty_val = (S - NET) * (1 - fee_in) / (1 + s_in / 100)  # SOL value of tokens at entry price
     gross = qty_val * (1 + move / 100)
     s_out = slip(gross * solusd, liq1)
-    proceeds = np.maximum(0, gross * (1 - s_out / 100) * (1 - FEE) - NET)
+    proceeds = np.maximum(0, gross * (1 - s_out / 100) * (1 - fee_out) - NET)
     return (proceeds - S) / S * 100
 
 
-def simulate(M, LQ, L0, ex, solusd, use_liq, V=None):
+def simulate(M, LQ, L0, ex, solusd, use_liq, V=None, F=None):
     E = M.shape[0]
     tm = ex["time"]
     W = M[:, 1:tm + 1]
@@ -185,7 +252,12 @@ def simulate(M, LQ, L0, ex, solusd, use_liq, V=None):
     # spikes in thin pools are often not sellable); stops fill at the (worse) bar close
     mv = np.where(mv >= ex["tp"], ex["tp"], mv)
     lq1 = LQ[np.arange(E), k + 1]
-    return pnl_pct(mv, L0, lq1, solusd), k + 1
+    if F is None:
+        fee_in = fee_out = 0.0125
+    else:
+        fee_in = F[:, 0]
+        fee_out = F[np.arange(E), k + 1]
+    return pnl_pct(mv, L0, lq1, solusd, fee_in, fee_out), k + 1
 
 
 def pval_mean_gt0(x):
@@ -237,14 +309,19 @@ def run_dataset(name, series, solusd, use_liq, rules):
         if len(ev) < 20:
             res[rn] = {"events": len(ev), "note": "too few signals to test"}
             continue
-        M, LQ, T, L0, V = paths(series, ev)
-        order = np.argsort(T); M, LQ, T, L0, V = M[order], LQ[order], T[order], L0[order], V[order]
+        M, LQ, T, L0, V, F = paths(series, ev)
+        # paths() built rows in ev order; sort by (fill timestamp, mint, pool) so the
+        # 80/20 held-out and inner 70/30 cuts are identical on every run, including ties.
+        mint = np.array([series[si].get("mint") or "" for si, _ in ev])
+        pool = np.array([series[si].get("pool") or series[si]["id"] for si, _ in ev])
+        order = np.lexsort((pool, mint, T))  # last key is primary
+        M, LQ, T, L0, V, F = M[order], LQ[order], T[order], L0[order], V[order], F[order]
         n = len(T); dev_n = int(n * 0.8); cut = int(dev_n * 0.7)
         if rn in L.PREREG_EXIT:
             g_ex = [L.PREREG_EXIT[rn]]
         else:
             g_ex = grid
-        sims = [simulate(M, LQ, L0, ex, solusd, use_liq, V)[0] for ex in g_ex]
+        sims = [simulate(M, LQ, L0, ex, solusd, use_liq, V, F)[0] for ex in g_ex]
         best = max(range(len(g_ex)), key=lambda g: score(sims[g][:cut]))
         hiwin = max(range(len(g_ex)), key=lambda g: (np.mean(sims[g][:cut] > 0), np.mean(sims[g][:cut])))
         folds = np.array_split(np.arange(dev_n), 4)
@@ -283,10 +360,11 @@ def main():
         lq = [x for x in s["liq"] if x]
         if lq: rec_liq[s["id"][5:]] = statistics.median(lq)
     ohl = load_ohlcv(rec_liq)
+    attach_ohlcv_mcap(ohl, snap_mcap_refs(snap))
     rules = list(L.ENTRIES)
     out = {"generated_utc": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
            "label": "BACKTEST on real recorded data (not live results)",
-           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; 1% fee; 0.002 SOL/side; " + f"{S} SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
+           "cost_model": "slippage max(1,100*trade_usd/liq) cap 100; official pump.fun fee (1.25% bonding curve; canonical PumpSwap tiers by SOL mcap; 1.25% if mcap unknown or non-canonical pool) + 0.002 SOL/side; " + f"{S} SOL positions (skipped if > 2% of pool liquidity); entry 1 bar after the signal; exits only in minutes with trades (sellability); stops/time exits at bar close, take-profits capped at the TP level",
            "sol_usd_median": solusd,
            "datasets": {}}
     out["datasets"]["SNAP"] = {"desc": "our recorded live snapshots (liquidity + txn flow)", "series": len(snap),

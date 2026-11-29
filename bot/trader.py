@@ -87,8 +87,9 @@ def _fee_pair(pair, solusd):
     return dict(pair=pair) if pair else {}
 
 
-def log_trader_fill(row):
-    FD.log_fill(row)
+def log_trader_fill(row, pair=None, solusd=None, pend=None, pos=None, fill_ts=None, fill_source=None, now=None):
+    FD.log_fill(row, pair=pair, solusd=solusd, pend=pend, pos=pos,
+                fill_ts=fill_ts, fill_source=fill_source, now=now)
 
 
 def _stop_level(entry_px, sl_move):
@@ -134,7 +135,8 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                              "price_age_s": FD.price_age_s(pair_obj, now),
                              "decision_price_age_s": pend.get("decision_price_age_s"),
                              "fill_delay_s": now - pend["decision_t"], "fill_source": "none",
-                             "skipped": True, "reason": reason})
+                             "skipped": True, "reason": reason},
+                            pair=pair_obj, solusd=solusd, pend=pend)
             else:
                 pend["delayed"] = True
                 still.append(pend)
@@ -145,6 +147,8 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
             qty, sp = SL.buy_fill(size, fill_px, solusd, liq, pair=pair_obj or None)
             val, _ = SL.sell_value(qty, fill_px, solusd, liq, pair=pair_obj or None)
             fee = SL.fee_for(pair_obj, solusd)
+            info = SL.fee_info(pair=pair_obj, solusd=solusd)
+            info["fee_rate"] = fee
             pos = dict(pend.get("pos_template") or {})
             pos.update({"opened_at": t, "cost_sol": round(size, 6), "value_sol": round(val, 6),
                         "pnl_pct": round((val / size - 1) * 100, 2) if size else 0, "qty": qty,
@@ -173,6 +177,9 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
             pos["stop_level"] = pend.get("stop_level") or _stop_level(fill_px, sl_move)
             pos["feed_era"] = FD.feed_era(fill_ts)
             pos["data_source"] = FD.data_source_of(source)
+            pos.update(info)
+            pos["feeds_up"] = FD.feeds_up_now()
+            pos["feeds_up_entry"] = pos["feeds_up"]
             try:
                 import feeds as _feeds
                 det = pos.get("decision_time") or pend.get("decision_t")
@@ -192,7 +199,9 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                          "symbol": pos.get("symbol"), "pair": pair, "liq_usd": liq, "price_sol": fill_px,
                          "price_age_s": pos["price_age_s"], "decision_price_age_s": pend.get("decision_price_age_s"),
                          "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
-                         "fee": fee, "size_sol": size})
+                         "fee": fee, "size_sol": size, "market_cap_sol": pos.get("market_cap_sol"),
+                         "fee_rate": pos.get("fee_rate"), "pool_type": pos.get("pool_type")},
+                        pair=pair_obj, solusd=solusd, pend=pend, pos=pos, fill_ts=fill_ts)
         else:
             pos = next((x for x in st["open_positions"] if x.get("mint") == pend.get("mint")
                         and x.get("pair_address") == pair and not x.get("_closed")), None)
@@ -219,7 +228,7 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                     "signal_time": pos.get("signal_time"), "created_at": pos.get("created_at"),
                     "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
                     "exit_reason": pend.get("why"), "fees": fee, "fill_source": source}
-                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now)
+                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now, pair=pair_obj, solusd=solusd)
                 st["closed_trades"].append(tr)
                 pos["qty"] -= sell_qty
                 pos["cost_sol"] = round(pos["cost_sol"] - cost_part, 6)
@@ -234,7 +243,8 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                              "price_age_s": FD.price_age_s(pair_obj, now),
                              "decision_price_age_s": pend.get("decision_price_age_s"),
                              "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
-                             "fee": fee, "sell_result": "partial", "sell_reason": pend.get("why")})
+                             "fee": fee, "sell_result": "partial", "sell_reason": pend.get("why")},
+                            pair=pair_obj, solusd=solusd, pend=pend, pos=pos, fill_ts=fill_ts)
             else:
                 result = "failed" if pend.get("fail") else "full"
                 proceeds, sp = SL.sell_value(pos["qty"], fill_px, solusd, liq, pair=pair_obj or None)
@@ -255,7 +265,7 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                     "signal_time": pos.get("signal_time"), "created_at": pos.get("created_at"),
                     "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
                     "exit_reason": pend.get("why"), "fees": fee, "fill_source": source}
-                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now)
+                FD.stamp(tr, pend=pend, pos=pos, fill_ts=fill_ts, fill_source=source, now=now, pair=pair_obj, solusd=solusd)
                 st["closed_trades"].append(tr)
                 st["open_positions"] = [x for x in st["open_positions"] if x is not pos]
                 L(f"SELL [{pos['strategy']}] {pos['symbol']}: {pend.get('why')}. Proceeds {proceeds:.4f} SOL vs cost {pos['cost_sol']:.4f} "
@@ -266,7 +276,8 @@ def resolve_trader_pending(st, live, solusd, now, t, L):
                              "price_age_s": FD.price_age_s(pair_obj, now),
                              "decision_price_age_s": pend.get("decision_price_age_s"),
                              "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
-                             "fee": fee, "sell_result": result, "sell_reason": pend.get("why")})
+                             "fee": fee, "sell_result": result, "sell_reason": pend.get("why")},
+                            pair=pair_obj, solusd=solusd, pend=pend, pos=pos, fill_ts=fill_ts)
     st["pending_fills"] = still
 
 
@@ -399,7 +410,8 @@ def main():
                 FD.log_fill({"side": "sell", "sleeve": pos["strategy"], "mint": pos["mint"], "symbol": pos["symbol"],
                              "pair": pos.get("pair_address"), "liq_usd": liq, "price_age_s": FD.price_age_s(pair, now_ts),
                              "decision_price_age_s": FD.price_age_s(pair, now_ts), "fill_delay_s": 0, "fill_source": "none",
-                             "sell_result": "failed", "sell_reason": "no trades in window (deferred)", "deferred": True})
+                             "sell_result": "failed", "sell_reason": "no trades in window (deferred)", "deferred": True},
+                            pair=pair, solusd=solusd, pos=pos)
                 pos["note"] = "exit due but no trades in the pool for 5 min"
                 still_open.append(pos); continue
             fail = liq <= 0 or (pos.get("entry_liquidity_usd") and liq < 0.05 * pos["entry_liquidity_usd"])

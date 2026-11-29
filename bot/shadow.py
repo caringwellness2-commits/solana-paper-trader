@@ -8,7 +8,7 @@ the first later trade/snapshot in which the pool actually traded (see fill_delay
 Writes data/lab_state.json; trader.py embeds it into state.json["lab"] for the site. Never pauses."""
 import json, math, os, random, sys, time, traceback
 from common import BASE, iso, read_json, atomic_write_json, sol_usd, pairs_by_addresses, price_sol_of
-from strategy_lib import buy_fill, sell_value, sleeve_exit, fee_for
+from strategy_lib import buy_fill, sell_value, sleeve_exit, fee_for, fee_info
 import lab_strategies as L
 import lab_filters as F
 import lab_catalog as C
@@ -243,7 +243,9 @@ def record_close(sl, p, proceeds, pct, pnl, why, now, fill_meta=None):
            "exit_reason": why, "fees": p.get("fee") or (fill_meta or {}).get("fee")}
     if fill_meta:
         row.update(fill_meta)
-    FD.stamp(row, pos=p, fill_ts=(fill_meta or {}).get("fill_ts"), fill_source=(fill_meta or {}).get("fill_source"), now=now)
+    FD.stamp(row, pos=p, fill_ts=(fill_meta or {}).get("fill_ts"), fill_source=(fill_meta or {}).get("fill_source"),
+             now=now, pair=(fill_meta or {}).get("pair_obj"), solusd=(fill_meta or {}).get("solusd"))
+    row.pop("pair_obj", None)
     sl["recent"] = (sl["recent"] + [row])[-15:]
     if why and ("liquidity" in why.lower() or "emergency" in why.lower() or pnl / max(p["cost"], 1e-9) <= -0.80):
         try:
@@ -419,7 +421,8 @@ def main():
                                  "pair": pair, "liq_usd": liq, "price_age_s": FD.price_age_s(pair_obj, now),
                                  "decision_price_age_s": pend.get("decision_price_age_s"),
                                  "fill_delay_s": now - pend["decision_t"], "fill_source": "none",
-                                 "sell_result": None, "skipped": True, "reason": reason})
+                                 "sell_result": None, "skipped": True, "reason": reason},
+                                pair=pair_obj, solusd=solu, pend=pend)
                 else:
                     still.append(pend)  # exits are never skipped; wait
                     pend["delayed"] = True
@@ -428,6 +431,9 @@ def main():
             # fill
             fill_px, fill_ts, delay_s, source, delayed = rest
             fee = fee_for(pair_obj, solu) if pair_obj else None
+            info = fee_info(pair=pair_obj, solusd=solu) if pair_obj else {"market_cap_sol": None, "fee_rate": fee, "pool_type": "other"}
+            if fee is not None:
+                info["fee_rate"] = fee
             if pend["side"] == "buy":
                 size = pend["reserved"]
                 qty, sp = buy_fill(size, fill_px, solu, liq, pair=pair_obj or None)
@@ -449,6 +455,9 @@ def main():
                        "decision_time": pend.get("decision_t"), "fill_time": fill_ts,
                        "stop_level": pend.get("stop_level"),
                        "feed_era": FD.feed_era(fill_ts), "data_source": FD.data_source_of(source)}
+                pos.update(info)
+                pos["feeds_up"] = FD.feeds_up_now()
+                pos["feeds_up_entry"] = pos["feeds_up"]
                 sl["positions"].append(pos)
                 sl["last_entry"][pend["mint"]] = now
                 msgs.append(f"{name} BUY {pos['symbol']} {size:.3f} SOL after {delay_s:.1f}s ({pend.get('why')})")
@@ -456,7 +465,10 @@ def main():
                              "liq_usd": liq, "price_sol": fill_px, "price_age_s": pos["price_age_s"],
                              "decision_price_age_s": pend.get("decision_price_age_s"),
                              "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
-                             "fee": fee, "size_sol": size, "entry_fields": fields})
+                             "fee": fee, "size_sol": size, "entry_fields": fields,
+                             "market_cap_sol": pos.get("market_cap_sol"), "fee_rate": pos.get("fee_rate"),
+                             "pool_type": pos.get("pool_type")},
+                            pair=pair_obj, solusd=solu, pend=pend, pos=pos, fill_ts=fill_ts)
             else:
                 # sell
                 p = next((x for x in sl["positions"] if x["mint"] == pend["mint"] and x["pair"] == pair), None)
@@ -484,7 +496,8 @@ def main():
                                  "decision_price_age_s": pend.get("decision_price_age_s"),
                                  "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
                                  "fee": fee, "sell_result": "partial", "sell_reason": pend.get("why"),
-                                 "pnl_sol": round(pnl, 6), "pnl_pct": round(pct, 2)})
+                                 "pnl_sol": round(pnl, 6), "pnl_pct": round(pct, 2)},
+                                pair=pair_obj, solusd=solu, pend=pend, pos=p, fill_ts=fill_ts)
                 else:
                     result = "failed" if pend.get("fail") else "full"
                     reason = pend.get("why") or ""
@@ -495,7 +508,8 @@ def main():
                     record_close(sl, p, proceeds, pct, pnl, reason, now,
                                  {"fill_delay_s": round(delay_s, 2), "price_age_s": FD.price_age_s(pair_obj, now),
                                   "liq_usd": liq, "sell_result": result, "fill_source": source,
-                                  "fill_ts": fill_ts, "price_sol": fill_px, "delayed": delayed, "fee": fee})
+                                  "fill_ts": fill_ts, "price_sol": fill_px, "delayed": delayed, "fee": fee,
+                                  "pair_obj": pair_obj, "solusd": solu})
                     sl["positions"] = [x for x in sl["positions"] if x is not p]
                     msgs.append(f"{name} SELL {p['symbol']} {pct:+.1f}% ({reason})")
                     FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": pair,
@@ -503,7 +517,8 @@ def main():
                                  "decision_price_age_s": pend.get("decision_price_age_s"),
                                  "fill_delay_s": round(delay_s, 2), "fill_source": source, "delayed": delayed,
                                  "fee": fee, "sell_result": result, "sell_reason": reason,
-                                 "pnl_sol": round(pnl, 6), "pnl_pct": round(pct, 2)})
+                                 "pnl_sol": round(pnl, 6), "pnl_pct": round(pct, 2)},
+                                pair=pair_obj, solusd=solu, pend=pend, pos=p, fill_ts=fill_ts)
         sl["pending"] = [p for p in still if p is not None]
 
     for name, sl in lab["sleeves"].items():
@@ -548,7 +563,8 @@ def main():
                 FD.log_fill({"side": "sell", "sleeve": name, "mint": p["mint"], "symbol": p["symbol"], "pair": p["pair"],
                              "liq_usd": liq, "price_age_s": p["price_age_s"], "decision_price_age_s": p["price_age_s"],
                              "fill_delay_s": 0, "fill_source": "none", "sell_result": "failed",
-                             "sell_reason": "no trades in window (deferred)", "deferred": True})
+                             "sell_reason": "no trades in window (deferred)", "deferred": True},
+                            pair=pair_obj, solusd=solu, pos=p)
                 keep.append(p); continue
             fail = liq <= 0 or (p.get("entry_liq") and liq < 0.05 * p["entry_liq"])
             sl.setdefault("pending", []).append(FD.new_pending(

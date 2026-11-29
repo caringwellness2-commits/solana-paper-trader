@@ -223,8 +223,131 @@ def new_pending(side, pair, decision_t=None, **extra):
     return row
 
 
-def stamp(row, pend=None, pos=None, fill_ts=None, fill_source=None, now=None):
-    """Add timing, prices, feed_era and data_source onto a fill or closed-trade record."""
+def _unix(v):
+    if v is None:
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, str):
+        try:
+            if v.isdigit() or (v.replace(".", "", 1).isdigit()):
+                return float(v)
+            s = v.replace("Z", "+00:00")
+            import datetime
+            dt = datetime.datetime.fromisoformat(s)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone.utc)
+            return dt.timestamp()
+        except Exception:
+            return None
+    return None
+
+
+def feeds_up_now():
+    """Snapshot of which live feeds are connected right now."""
+    try:
+        import feeds as _feeds
+        if hasattr(_feeds, "feeds_up_now"):
+            return _feeds.feeds_up_now()
+    except Exception:
+        pass
+    st = _load_status() or {}
+    return {
+        "pumpdev": bool((st.get("pumpdev") or {}).get("up")),
+        "portal": bool((st.get("portal") or {}).get("up")),
+        "accounts": bool((st.get("accounts") or {}).get("up")),
+        "jupiter": bool((st.get("jupiter") or {}).get("ok")),
+        "at": iso(),
+    }
+
+
+def _infer_on_curve(pair=None, mint=None, fill_source=None):
+    pair = pair or {}
+    d = (pair.get("dexId") or pair.get("dex") or "").lower().replace("_", "-")
+    if d in ("pump-fun", "pumpfun", "pump.fun"):
+        return True
+    if d in ("pumpswap", "pump-swap"):
+        return False
+    mint = mint or pair.get("mint")
+    if not mint:
+        return False
+    try:
+        accs = read_json(os.path.join(BASE, "data", "feed_accounts.json"), {}) or {}
+        acc = accs.get(mint) or {}
+        if acc.get("pool") or acc.get("base_vault") or acc.get("quote_vault"):
+            return False
+        if acc.get("bonding_curve") and not acc.get("complete"):
+            return True
+    except Exception:
+        pass
+    return False
+
+
+def _fee_fields(row, pair=None, solusd=None, mint=None):
+    """market_cap_sol, fee_rate, pool_type. Non-canonical pools are 1.25%."""
+    try:
+        from strategy_lib import fee_info, mcap_sol_of
+    except Exception:
+        return
+    mint = mint or row.get("mint")
+    mcap = row.get("market_cap_sol")
+    if mcap is None:
+        fp_mcap = None
+        try:
+            fp = latest_feed_price(mint, row.get("pair"), max_age_s=60, allow_jupiter=True, allow_snapshot=True)
+            if fp:
+                fp_mcap = fp.get("mcap_sol")
+        except Exception:
+            fp_mcap = None
+        mcap = fp_mcap
+        if mcap is None:
+            mcap = mcap_sol_of(pair or {}, solusd)
+    on_curve = _infer_on_curve(pair, mint, row.get("fill_source"))
+    if row.get("pool_type") == "bonding_curve":
+        on_curve = True
+    info = fee_info(pair=pair, solusd=solusd, dex=(row.get("dex") or row.get("dexId")),
+                    mcap_sol=mcap, on_curve=on_curve)
+    if row.get("fee") is not None and row.get("fee_rate") is None:
+        info["fee_rate"] = row.get("fee")
+    row.setdefault("market_cap_sol", info.get("market_cap_sol"))
+    row.setdefault("fee_rate", info.get("fee_rate") if row.get("fee") is None else row.get("fee"))
+    row.setdefault("pool_type", info.get("pool_type"))
+    if row.get("fees") is None:
+        row["fees"] = row.get("fee_rate") or row.get("fee")
+
+
+def _timing_breakdown(row, pend, pos, decision_t, fill_t):
+    created = _unix(row.get("created_at") or pend.get("created_at") or pos.get("created_at")
+                    or pend.get("launch_time") or pos.get("launch_time"))
+    detected = _unix(row.get("signal_time") or pend.get("signal_time") or pos.get("signal_time")
+                     or pend.get("detected") or pos.get("detected") or pend.get("receipt_ts"))
+    decision = _unix(decision_t)
+    fill = _unix(fill_t)
+    if created is not None and detected is not None:
+        row.setdefault("detection_s", round(detected - created, 3))
+    if detected is not None and decision is not None:
+        row.setdefault("gate_wait_s", round(decision - detected, 3))
+    if decision is not None and fill is not None and row.get("fill_delay_s") is None:
+        row["fill_delay_s"] = round(fill - decision, 3)
+    # launch-to-fill is the entry path (detection + gate wait + entry fill delay)
+    entry_delay = pos.get("fill_delay_s") if pos.get("fill_delay_s") is not None else (
+        row.get("fill_delay_s") if row.get("side") != "sell" else None)
+    if row.get("entry_fill_delay_s") is None and entry_delay is not None and row.get("side") == "sell":
+        row["entry_fill_delay_s"] = entry_delay
+    if created is not None and fill is not None and row.get("side") != "sell":
+        row.setdefault("launch_to_fill_s", round(fill - created, 3))
+    elif created is not None and pos.get("fill_time") is not None:
+        ft = _unix(pos.get("fill_time"))
+        if ft is not None:
+            row.setdefault("launch_to_fill_s", round(ft - created, 3))
+    elif row.get("detection_s") is not None and row.get("gate_wait_s") is not None:
+        delay = row.get("entry_fill_delay_s") if row.get("side") == "sell" else row.get("fill_delay_s")
+        if delay is not None:
+            row.setdefault("launch_to_fill_s", round(row["detection_s"] + row["gate_wait_s"] + float(delay), 3))
+
+
+def stamp(row, pend=None, pos=None, fill_ts=None, fill_source=None, now=None, pair=None, solusd=None):
+    """Add timing, prices, fee fields, feed_era, data_source and feeds_up onto a fill or trade."""
     now = now if now is not None else time.time()
     pend = pend or {}
     pos = pos or {}
@@ -245,6 +368,29 @@ def stamp(row, pend=None, pos=None, fill_ts=None, fill_source=None, now=None):
     row.setdefault("fees", row.get("fee") if row.get("fees") is None else row.get("fees"))
     row["feed_era"] = feed_era(era_t)
     row["data_source"] = data_source_of(src)
+    _fee_fields(row, pair=pair, solusd=solusd, mint=row.get("mint") or pend.get("mint") or pos.get("mint"))
+    _timing_breakdown(row, pend, pos, decision_t, fill_t)
+    up = feeds_up_now()
+    if row.get("feeds_up") is None:
+        row["feeds_up"] = up
+    # entry vs exit snapshots
+    entry_up = pos.get("feeds_up") or pos.get("feeds_up_entry") or pend.get("feeds_up")
+    if entry_up and row.get("feeds_up_entry") is None:
+        row["feeds_up_entry"] = entry_up
+    if row.get("side") == "sell" or row.get("closed_at") or row.get("exit_price") is not None:
+        row.setdefault("feeds_up_exit", row.get("feeds_up") or up)
+        if row.get("feeds_up_entry") is None and entry_up:
+            row["feeds_up_entry"] = entry_up
+    elif row.get("feeds_up_entry") is None:
+        row["feeds_up_entry"] = row.get("feeds_up") or up
+    # copy entry fee context onto an exit record for the auditor
+    if pos and (row.get("side") == "sell" or row.get("closed_at")):
+        if row.get("entry_market_cap_sol") is None:
+            row["entry_market_cap_sol"] = pos.get("market_cap_sol")
+        if row.get("entry_fee_rate") is None:
+            row["entry_fee_rate"] = pos.get("fee_rate") if pos.get("fee_rate") is not None else pos.get("fee")
+        if row.get("entry_pool_type") is None:
+            row["entry_pool_type"] = pos.get("pool_type")
     return row
 
 
@@ -262,10 +408,12 @@ def _iso_ts(ts):
 FILL_LOG = os.path.join(BASE, "data", "fill_log.jsonl")
 
 
-def log_fill(row):
-    """Append one official fill (buy or sell) with liquidity, price age, sell result, era."""
+def log_fill(row, pair=None, solusd=None, pend=None, pos=None, fill_ts=None, fill_source=None, now=None):
+    """Append one official fill (buy or sell) with liquidity, price age, sell result, era, fees."""
     os.makedirs(os.path.dirname(FILL_LOG), exist_ok=True)
-    row = stamp(dict(row))
+    row = stamp(dict(row), pend=pend, pos=pos, fill_ts=fill_ts,
+                fill_source=fill_source or (row or {}).get("fill_source"),
+                now=now, pair=pair, solusd=solusd)
     row.setdefault("t", iso())
     with open(FILL_LOG, "a") as f:
         f.write(json.dumps(row, separators=(",", ":"), default=str) + "\n")
@@ -274,7 +422,8 @@ def log_fill(row):
     log(f"FILL {side} {row.get('sleeve','')} {row.get('symbol') or (row.get('mint') or '')[:6]} "
         f"liq=${row.get('liq_usd') or 0:,.0f} price_age={row.get('price_age_s')}s "
         f"delay={row.get('fill_delay_s')}s src={row.get('fill_source')} era={row.get('feed_era')} "
-        f"data={row.get('data_source')}"
+        f"data={row.get('data_source')} fee={row.get('fee_rate')} pool={row.get('pool_type')} "
+        f"mcap_sol={row.get('market_cap_sol')}"
         + (f" sell={res} ({row.get('sell_reason')})" if side == "sell" else ""))
 
 

@@ -207,4 +207,6 @@ Also in this version (existing ledgers and the main portfolio are not reset):
 - Trade logs include signal time, launch/creation time, decision time, fill time, entry and exit price, stop level, exit reason, fees, plus the fill fields already added (liq, price age, sell result).
 - `actions_run.sh` traps SIGTERM and always publishes+persists; a Save state workflow step also runs before chaining so cancelled runs do not lose data. `run_loop.py` honours `DEADLINE_S` and shuts down the feeds process cleanly.
 
+The lab backtester now uses the same official pump.fun fee function as live trading (it had been a flat 1%). Fills also log `market_cap_sol`, `fee_rate` and `pool_type` (bonding curve / canonical PumpSwap / other; non-canonical is 1.25%) so a fee below 1.25% can be checked against the 420 SOL market-cap threshold. Each trade records `feeds_up` at entry and exit, and splits launch-to-fill into `detection_s`, `gate_wait_s` and `fill_delay_s`. `state.json` feeds carry connected/disconnected windows, duration and uptime percentage per feed. Backtest series and events are sorted by (timestamp, mint, pool) so the 70/30 and held-out cuts are deterministic.
+
 Promotion and official fees are unchanged. Official fills still wait `FILL_DELAY_S` (2 s) and never use the decision-instant price.
