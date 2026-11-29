@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T04:35:49Z",
- "state_updated_at": "2026-11-29T04:35:49Z",
+ "generated_at": "2026-11-29T04:36:34Z",
+ "state_updated_at": "2026-11-29T04:36:31Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 0.8855551923159569,
+   "equity_sol": 0.7217651923159569,
    "closed_trades": 2
   },
   "dip_deep_bounce": {
@@ -43,7 +43,7 @@
    "signal_time": "2026-11-29T04:18:46Z",
    "entry_time": "2026-11-29T04:19:03Z",
    "entry_price_sol": 1.65124110828518e-06,
-   "last_move_pct": -43.65,
+   "last_move_pct": -54.1,
    "peak_move_pct": 40.81219131325684,
    "params": {
     "tp_pct": 100000,
@@ -55,14 +55,22 @@
    "stop_price_sol": 0.0,
    "tp_price_sol": 0.001652892349393465,
    "time_stop_at": "2026-11-29T05:19:02Z",
-   "exit_signal": false,
-   "exit_reason": null,
+   "exit_signal": true,
+   "exit_reason": "liquidity drain (0 < 40% of entry 27,654)",
    "feed_era": "live_feed",
    "pool_type": "canonical_pumpswap"
   }
  ],
  "pending_entries": [],
- "exit_signals": [],
+ "exit_signals": [
+  {
+   "mint": "Do6FpyBnsimbxhE8ZRkwHknMvV8M3pkiLnqMSJxy95cA",
+   "sleeve": "baseline_age30",
+   "symbol": "EMMA",
+   "reason": "liquidity drain (0 < 40% of entry 27,654)",
+   "at": "2026-11-29T04:36:34Z"
+  }
+ ],
  "recent_exits": [
   {
    "mint": "6WimigucbXfpg3QE5qHPWX7kbZwSgCzDbSKa8CXsinWq",
