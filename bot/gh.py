@@ -1,10 +1,10 @@
 """Minimal GitHub contents-API helper. Writes ONLY to caringwellness2-commits/solana-paper-trader
-(main branch), and only the files index.html and state.json at the repo root."""
+(main branch), and only the files index.html, state.json and live_signals.json at the repo root."""
 import base64, os, requests
 
 REPO = "caringwellness2-commits/solana-paper-trader"
 BRANCH = "main"
-ALLOWED = {"index.html", "state.json"}
+ALLOWED = {"index.html", "state.json", "live_signals.json"}
 API = "https://api.github.com"
 
 
@@ -42,6 +42,43 @@ def put_file(path, data: bytes, message, known_sha=None):
         if r.status_code in (409, 422) and attempt < 2:
             sha = _get_sha(url); continue
         raise RuntimeError(f"PUT {path}: HTTP {r.status_code} {r.text[:300]}")
+
+
+def put_files(files, message):
+    """Commit several root files in ONE commit via the git data API. files: {path: bytes}.
+    Returns (commit_sha, {path: blob_sha}). Retries if main moved underneath us."""
+    for path in files:
+        if path not in ALLOWED:
+            raise ValueError(f"refusing to write {path}: only {ALLOWED} allowed")
+    g = f"{API}/repos/{REPO}/git"
+    for attempt in range(4):
+        r = requests.get(f"{g}/ref/heads/{BRANCH}", headers=headers(), timeout=(10, 20))
+        r.raise_for_status()
+        parent = r.json()["object"]["sha"]
+        r = requests.get(f"{g}/commits/{parent}", headers=headers(), timeout=(10, 20))
+        r.raise_for_status()
+        base_tree = r.json()["tree"]["sha"]
+        tree, blobs = [], {}
+        for path, data in files.items():
+            rb = requests.post(f"{g}/blobs", headers=headers(), timeout=(10, 40),
+                               json={"content": base64.b64encode(data).decode(), "encoding": "base64"})
+            rb.raise_for_status()
+            blobs[path] = rb.json()["sha"]
+            tree.append({"path": path, "mode": "100644", "type": "blob", "sha": blobs[path]})
+        rt = requests.post(f"{g}/trees", headers=headers(), json={"base_tree": base_tree, "tree": tree},
+                           timeout=(10, 40))
+        rt.raise_for_status()
+        rc = requests.post(f"{g}/commits", headers=headers(), timeout=(10, 40),
+                           json={"message": message, "tree": rt.json()["sha"], "parents": [parent]})
+        rc.raise_for_status()
+        commit = rc.json()["sha"]
+        ru = requests.patch(f"{g}/refs/heads/{BRANCH}", headers=headers(), json={"sha": commit, "force": False},
+                            timeout=(10, 20))
+        if ru.status_code == 200:
+            return commit, blobs
+        if ru.status_code in (409, 422) and attempt < 3:
+            continue  # main moved (another push); rebuild on the new head
+        raise RuntimeError(f"update ref: HTTP {ru.status_code} {ru.text[:300]}")
 
 
 def pages_build_busy(max_age_s=300):

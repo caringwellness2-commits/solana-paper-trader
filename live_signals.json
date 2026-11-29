@@ -1,0 +1,41 @@
+{
+ "generated_at": "2026-11-29T00:30:17Z",
+ "state_updated_at": "2026-11-29T00:30:04Z",
+ "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
+ "sleeves": {
+  "baseline_age30": {
+   "present": true,
+   "retired": false,
+   "control": true,
+   "params": {
+    "tp_pct": 100000,
+    "sl_pct": -100,
+    "time_stop_min": 60,
+    "trail": null,
+    "liq_emergency_usd": null
+   },
+   "exit_label": "TP +100000% / SL -100% / 60m",
+   "equity_sol": 0.5,
+   "closed_trades": 0
+  },
+  "dip_deep_bounce": {
+   "present": true,
+   "retired": false,
+   "control": false,
+   "params": {
+    "tp_pct": 100,
+    "sl_pct": -15,
+    "time_stop_min": 90,
+    "trail": null,
+    "liq_emergency_usd": null
+   },
+   "exit_label": "TP +100% / SL -15% / 90m",
+   "equity_sol": 0.5,
+   "closed_trades": 0
+  }
+ },
+ "open": [],
+ "pending_entries": [],
+ "exit_signals": [],
+ "recent_exits": []
+}

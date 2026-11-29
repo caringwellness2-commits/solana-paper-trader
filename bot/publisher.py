@@ -4,7 +4,7 @@ unchanged to state.json at the repo root (main). Never edits its contents.
 Waits while a GitHub Pages build is queued/building, because a new push cancels the
 in-progress build and with frequent pushes Pages would never finish deploying."""
 import hashlib, os, sys, traceback, datetime
-from gh import put_file, token, pages_build_busy, request_pages_build
+from gh import put_file, put_files, token, pages_build_busy, request_pages_build
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(BASE, "state.json")
@@ -35,7 +35,23 @@ def main():
     if pages_build_busy():
         return 0  # a Pages build is in progress; pushing now would cancel it. Retry next slot.
     blob = open(SHAF).read().strip() if os.path.exists(SHAF) else None
-    commit, blob = put_file("state.json", data, "Update paper-trading state.json", known_sha=blob)
+    sig = None
+    try:
+        import live_signals
+        sig = live_signals.write()
+    except Exception:
+        log("live_signals build failed: " + traceback.format_exc().replace("\n", " | "))
+    if sig is not None:
+        try:
+            commit, blobs = put_files({"state.json": data, "live_signals.json": sig},
+                                      "Update paper-trading state.json and live_signals.json")
+            blob = blobs.get("state.json")
+        except Exception:
+            log("multi-file publish failed, falling back to state.json only: "
+                + traceback.format_exc().replace("\n", " | "))
+            commit, blob = put_file("state.json", data, "Update paper-trading state.json", known_sha=None)
+    else:
+        commit, blob = put_file("state.json", data, "Update paper-trading state.json", known_sha=blob)
     with open(MARK, "w") as f:
         f.write(h)
     with open(SHAF, "w") as f:
