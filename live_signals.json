@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T03:54:53Z",
- "state_updated_at": "2026-11-29T03:54:48Z",
+ "generated_at": "2026-11-29T03:55:38Z",
+ "state_updated_at": "2026-11-29T03:55:38Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 0.9840730000000001,
+   "equity_sol": 1.0310929999999998,
    "closed_trades": 0
   },
   "dip_deep_bounce": {
@@ -43,8 +43,8 @@
    "signal_time": "2026-11-29T02:54:48Z",
    "entry_time": "2026-11-29T02:55:06Z",
    "entry_price_sol": 2.15387191109055e-07,
-   "last_move_pct": 208.37,
-   "peak_move_pct": 208.37365672705076,
+   "last_move_pct": 227.53,
+   "peak_move_pct": 227.5281162394867,
    "params": {
     "tp_pct": 100000,
     "sl_pct": -100,
@@ -55,8 +55,8 @@
    "stop_price_sol": 0.0,
    "tp_price_sol": 0.00021560257830016404,
    "time_stop_at": "2026-11-29T03:55:06Z",
-   "exit_signal": false,
-   "exit_reason": null,
+   "exit_signal": true,
+   "exit_reason": "time stop 60m (move +227.5%)",
    "feed_era": "live_feed",
    "pool_type": "canonical_pumpswap"
   },
@@ -68,8 +68,8 @@
    "signal_time": "2026-11-29T02:54:48Z",
    "entry_time": "2026-11-29T02:55:06Z",
    "entry_price_sol": 2.45868019414835e-07,
-   "last_move_pct": 211.27,
-   "peak_move_pct": 211.2736405043976,
+   "last_move_pct": 231.49,
+   "peak_move_pct": 231.48571155227114,
    "params": {
     "tp_pct": 100000,
     "sl_pct": -100,
@@ -80,13 +80,28 @@
    "stop_price_sol": 0.0,
    "tp_price_sol": 0.00024611388743424984,
    "time_stop_at": "2026-11-29T03:55:06Z",
-   "exit_signal": false,
-   "exit_reason": null,
+   "exit_signal": true,
+   "exit_reason": "time stop 60m (move +231.5%)",
    "feed_era": "live_feed",
    "pool_type": "canonical_pumpswap"
   }
  ],
  "pending_entries": [],
- "exit_signals": [],
+ "exit_signals": [
+  {
+   "mint": "6WimigucbXfpg3QE5qHPWX7kbZwSgCzDbSKa8CXsinWq",
+   "sleeve": "baseline_age30",
+   "symbol": "OKOWARE",
+   "reason": "time stop 60m (move +227.5%)",
+   "at": "2026-11-29T03:55:38Z"
+  },
+  {
+   "mint": "H26EsG2vrisHKgagm7VpFD9X8BG7yd3KjR45gCotJffD",
+   "sleeve": "baseline_age30",
+   "symbol": "Fortnite2",
+   "reason": "time stop 60m (move +231.5%)",
+   "at": "2026-11-29T03:55:38Z"
+  }
+ ],
  "recent_exits": []
 }
