@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-11-29T10:09:17Z",
- "state_updated_at": "2026-11-29T10:09:12Z",
+ "generated_at": "2026-11-29T10:10:17Z",
+ "state_updated_at": "2026-11-29T10:10:12Z",
  "note": "PAPER-trading signals from the strategy lab. Prices are SOL per token. Not financial advice; backtest edges for these sleeves are not significant.",
  "sleeves": {
   "baseline_age30": {
@@ -15,7 +15,7 @@
     "liq_emergency_usd": null
    },
    "exit_label": "TP +100000% / SL -100% / 60m",
-   "equity_sol": 1.6742577976656365,
+   "equity_sol": 1.655498660155853,
    "closed_trades": 5
   },
   "dip_deep_bounce": {
@@ -59,24 +59,6 @@
    "exit_reason": null,
    "feed_era": "live_feed",
    "pool_type": "other"
-  }
- ],
- "pending_entries": [
-  {
-   "mint": "FgcKswxvt8tTQz6aTXm2WTqsf43siwkneksH5vaUPHHH",
-   "sleeve": "baseline_age30",
-   "symbol": "HAKIMI",
-   "pair": "GQ92DZ4dwa958QpKWArZQb4WF8iAcgKoGuJJS2DxmTgP",
-   "signal_time": "2026-11-29T10:08:59Z",
-   "decision_time": "2026-11-29T10:08:32Z",
-   "why": "age 31.1 min, liq $25,668",
-   "params": {
-    "tp_pct": 100000,
-    "sl_pct": -100,
-    "time_stop_min": 60,
-    "trail": null,
-    "liq_emergency_usd": null
-   }
   },
   {
    "mint": "Fhf9ZDhDqQKWsy7DGSY8wPsoPgM3Fo3GnVPEfFxRvYY6",
@@ -84,17 +66,27 @@
    "symbol": "\u51cc\u9f99",
    "pair": "9vf3wUKuwMm7Y6ov1CvcJmbNH2AVXqn592CBCW3LyqoN",
    "signal_time": "2026-11-29T10:08:59Z",
-   "decision_time": "2026-11-29T10:08:32Z",
-   "why": "age 30.0 min, liq $20,316",
+   "entry_time": "2026-11-29T10:09:27Z",
+   "entry_price_sol": 2.25686119240304e-06,
+   "last_move_pct": 0.0,
+   "peak_move_pct": 0.0,
    "params": {
     "tp_pct": 100000,
     "sl_pct": -100,
     "time_stop_min": 60,
     "trail": null,
     "liq_emergency_usd": null
-   }
+   },
+   "stop_price_sol": 0.0,
+   "tp_price_sol": 0.0022591180535954433,
+   "time_stop_at": "2026-11-29T11:09:02Z",
+   "exit_signal": false,
+   "exit_reason": null,
+   "feed_era": "live_feed",
+   "pool_type": "canonical_pumpswap"
   }
  ],
+ "pending_entries": [],
  "exit_signals": [],
  "recent_exits": [
   {
