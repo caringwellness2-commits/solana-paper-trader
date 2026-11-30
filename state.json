@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T21:26:24Z",
+  "updated_at": "2026-11-30T21:26:34Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,10 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-30T18:33:56Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-30T18:34:18Z",
       "equity": 0.322237
@@ -4315,6 +4311,10 @@
     {
       "t": "2026-11-30T21:26:24Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T21:26:34Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,11 +4547,11 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-30T21:26:24Z",
+      "t": "2026-11-30T21:26:34Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-30T21:26:24Z",
+      "t": "2026-11-30T21:26:34Z",
       "msg": "No new entry: shortlist is empty (no token passed universe + safety filters). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-30T21:26:24Z",
+    "t": "2026-11-30T21:26:34Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 0
@@ -35891,12 +35891,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 64315,
-      "launches": 63011,
+      "events": 64322,
+      "launches": 63018,
       "reconnects": 153,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-30T21:25:18Z",
-      "last_event_at": "2026-11-30T21:26:21Z",
+      "last_event_at": "2026-11-30T21:26:33Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -36171,7 +36171,7 @@
           "to": null
         }
       ],
-      "connected_s": 143689.5,
+      "connected_s": 143701.8,
       "disconnected_s": 3077.0,
       "uptime_pct": 97.9
     },
@@ -37048,7 +37048,7 @@
           "to": null
         }
       ],
-      "connected_s": 145752.8,
+      "connected_s": 145768.8,
       "disconnected_s": 1003.0,
       "uptime_pct": 99.32
     },
@@ -37299,15 +37299,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 15077,
-        "median": 3.33,
+        "n": 15076,
+        "median": 3.34,
         "p90": 7.01,
         "min": -0.01,
         "max": 1131.58
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-30T21:26:21Z"
+    "updated_at": "2026-11-30T21:26:33Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
