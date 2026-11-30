@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T07:23:51Z",
+  "updated_at": "2026-11-30T07:25:05Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,38 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-30T04:36:26Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:36:42Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:36:46Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:36:56Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:37:06Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:37:16Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:37:26Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T04:37:36Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-30T04:37:46Z",
       "equity": 0.322237
@@ -4315,6 +4283,38 @@
     {
       "t": "2026-11-30T07:23:51Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:23:55Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:05Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:15Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:25Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:35Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:51Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:24:55Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T07:25:05Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,11 +4547,11 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-30T07:23:45Z",
+      "t": "2026-11-30T07:25:05Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (KarenBench flow weak; GROKTIMUS flow weak)."
     },
     {
-      "t": "2026-11-30T07:23:45Z",
+      "t": "2026-11-30T07:25:05Z",
       "msg": "No new entry: no entry signal among 4 shortlisted tokens (e.g. KarenBench: 5m volume pace 0.92x of 1h avg (<1.3); GROKTIMUS: 5m volume pace 1.01x of 1h avg (<1.3); ATX: 5m volume pace 0.71x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-30T07:23:51Z",
+    "t": "2026-11-30T07:25:05Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 4
@@ -35590,13 +35590,13 @@
     "go_live_unix": 1795909526.740028,
     "go_live_source": "pumpportal",
     "pumpdev": {
-      "up": false,
-      "events": 39326,
-      "launches": 38507,
+      "up": true,
+      "events": 39345,
+      "launches": 38526,
       "reconnects": 152,
-      "last_error": "socket closed",
-      "connected_at": "2026-11-30T03:59:24Z",
-      "last_event_at": "2026-11-30T06:54:22Z",
+      "last_error": "auth status=error reason=connection_limit",
+      "connected_at": "2026-11-30T07:24:09Z",
+      "last_event_at": "2026-11-30T07:25:04Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -35788,21 +35788,27 @@
         {
           "state": "disconnected",
           "from": "2026-11-30T07:01:56Z",
-          "to": null,
-          "reason": "socket closed"
+          "to": "2026-11-30T07:24:09Z",
+          "reason": "socket closed",
+          "duration_s": 1333.5
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T07:24:09Z",
+          "to": null
         }
       ],
-      "connected_s": 93894.0,
-      "disconnected_s": 1007.3,
-      "uptime_pct": 98.94
+      "connected_s": 93949.1,
+      "disconnected_s": 2340.0,
+      "uptime_pct": 97.57
     },
     "portal": {
       "up": true,
       "events": 808,
       "migrations": 808,
-      "reconnects": 41,
+      "reconnects": 42,
       "last_error": null,
-      "connected_at": "2026-11-30T04:35:11Z",
+      "connected_at": "2026-11-30T07:24:09Z",
       "last_event_at": "2026-11-30T07:09:15Z",
       "windows": [
         {
@@ -36180,20 +36186,33 @@
         {
           "state": "connected",
           "from": "2026-11-30T04:35:11Z",
+          "to": "2026-11-30T07:24:07Z",
+          "duration_s": 10136.6
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-30T07:24:07Z",
+          "to": "2026-11-30T07:24:09Z",
+          "reason": "no close frame received or sent",
+          "duration_s": 2.1
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T07:24:09Z",
           "to": null
         }
       ],
-      "connected_s": 94541.1,
-      "disconnected_s": 799.0,
-      "uptime_pct": 99.16
+      "connected_s": 95433.1,
+      "disconnected_s": 801.0,
+      "uptime_pct": 99.17
     },
     "accounts": {
       "up": true,
-      "events": 107655,
-      "reconnects": 10,
+      "events": 107666,
+      "reconnects": 11,
       "last_error": null,
-      "connected_at": "2026-11-30T03:59:20Z",
-      "last_event_at": "2026-11-30T07:23:51Z",
+      "connected_at": "2026-11-30T07:24:09Z",
+      "last_event_at": "2026-11-30T07:24:07Z",
       "backend": "helius",
       "subscribed": [
         "H3SC3ZgW66zHUiKGJsccmfvA5YMuatBxut8ZmFfRHLK2",
@@ -36442,21 +36461,34 @@
         {
           "state": "connected",
           "from": "2026-11-30T03:59:20Z",
+          "to": "2026-11-30T07:24:07Z",
+          "duration_s": 12287.9
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-30T07:24:07Z",
+          "to": "2026-11-30T07:24:09Z",
+          "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+          "duration_s": 2.6
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T07:24:09Z",
           "to": null
         }
       ],
-      "connected_s": 95945.4,
-      "disconnected_s": 271.0,
+      "connected_s": 96013.6,
+      "disconnected_s": 273.0,
       "uptime_pct": 99.72
     },
     "jupiter": {
       "ok": false,
       "last_error": "HTTP 429",
-      "last_at": "2026-11-30T03:59:24Z",
-      "calls": 29,
-      "connected_s": 51675.0,
-      "disconnected_s": 32274.3,
-      "uptime_pct": 61.56,
+      "last_at": "2026-11-30T07:24:16Z",
+      "calls": 31,
+      "connected_s": 51684.0,
+      "disconnected_s": 44558.1,
+      "uptime_pct": 53.7,
       "windows": [
         {
           "state": "connected",
@@ -36611,22 +36643,35 @@
         {
           "state": "disconnected",
           "from": "2026-11-30T03:59:20Z",
+          "to": "2026-11-30T07:24:08Z",
+          "reason": "process start",
+          "duration_s": 12288.4
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T07:24:08Z",
+          "to": "2026-11-30T07:24:17Z",
+          "duration_s": 9.1
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-30T07:24:17Z",
           "to": null,
-          "reason": "process start"
+          "reason": "HTTP 429"
         }
       ]
     },
     "latency": {
       "launch_to_detect": {
-        "n": 14958,
+        "n": 14945,
         "median": 0.96,
-        "p90": 4.4,
+        "p90": 4.43,
         "min": -0.14,
         "max": 224.41
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-30T07:23:51Z"
+    "updated_at": "2026-11-30T07:25:04Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
