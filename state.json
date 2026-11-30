@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T00:45:01Z",
+  "updated_at": "2026-11-30T00:46:01Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,30 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-29T21:56:53Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T21:57:10Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T21:57:14Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T21:57:24Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T21:57:33Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-29T21:57:49Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-29T21:57:53Z",
       "equity": 0.322237
@@ -4315,6 +4291,30 @@
     {
       "t": "2026-11-30T00:45:01Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:45:11Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:45:28Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:45:31Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:45:41Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:45:51Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T00:46:01Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-30T00:45:01Z",
+      "t": "2026-11-30T00:46:01Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: no liquid flow burst."
     },
     {
-      "t": "2026-11-30T00:45:01Z",
-      "msg": "No new entry: no entry signal among 1 shortlisted tokens (e.g. SOLBRO: 5m volume pace 0.77x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-30T00:46:01Z",
+      "msg": "No new entry: no entry signal among 1 shortlisted tokens (e.g. SOLBRO: 5m volume pace 1.03x of 1h avg (<1.3)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-30T00:45:01Z",
+    "t": "2026-11-30T00:46:01Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 1
@@ -35217,12 +35217,12 @@
       "uptime_pct": 99.72
     },
     "portal": {
-      "up": false,
+      "up": true,
       "events": 621,
       "migrations": 621,
       "reconnects": 38,
-      "last_error": "no close frame received or sent",
-      "connected_at": "2026-11-29T23:48:13Z",
+      "last_error": null,
+      "connected_at": "2026-11-30T00:45:34Z",
       "last_event_at": "2026-11-30T00:36:20Z",
       "windows": [
         {
@@ -35547,21 +35547,27 @@
         {
           "state": "disconnected",
           "from": "2026-11-30T00:42:40Z",
-          "to": null,
-          "reason": "no close frame received or sent"
+          "to": "2026-11-30T00:45:34Z",
+          "reason": "no close frame received or sent",
+          "duration_s": 174.8
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T00:45:34Z",
+          "to": null
         }
       ],
-      "connected_s": 71781.0,
-      "disconnected_s": 364.1,
-      "uptime_pct": 99.5
+      "connected_s": 71781.8,
+      "disconnected_s": 538.0,
+      "uptime_pct": 99.26
     },
     "accounts": {
       "up": true,
-      "events": 104679,
-      "reconnects": 8,
+      "events": 104808,
+      "reconnects": 9,
       "last_error": null,
-      "connected_at": "2026-11-29T22:12:42Z",
-      "last_event_at": "2026-11-30T00:44:57Z",
+      "connected_at": "2026-11-30T00:45:36Z",
+      "last_event_at": "2026-11-30T00:45:59Z",
       "backend": "helius",
       "subscribed": [
         "BrCYvrLsDK4WxtUHrF4WjhzmCyMNfK5tBPrCcet5XXfA",
@@ -35764,21 +35770,34 @@
         {
           "state": "connected",
           "from": "2026-11-29T22:12:42Z",
+          "to": "2026-11-30T00:45:34Z",
+          "duration_s": 9172.6
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-30T00:45:34Z",
+          "to": "2026-11-30T00:45:36Z",
+          "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+          "duration_s": 2.5
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T00:45:36Z",
           "to": null
         }
       ],
-      "connected_s": 72129.9,
-      "disconnected_s": 153.0,
+      "connected_s": 72189.2,
+      "disconnected_s": 155.0,
       "uptime_pct": 99.79
     },
     "jupiter": {
       "ok": false,
-      "last_error": null,
-      "last_at": "2026-11-29T22:12:44Z",
-      "calls": 24,
-      "connected_s": 51666.0,
-      "disconnected_s": 11483.1,
-      "uptime_pct": 81.82,
+      "last_error": "HTTP 429",
+      "last_at": "2026-11-30T00:45:40Z",
+      "calls": 26,
+      "connected_s": 51671.0,
+      "disconnected_s": 20654.3,
+      "uptime_pct": 71.44,
       "windows": [
         {
           "state": "connected",
@@ -35900,14 +35919,27 @@
         {
           "state": "disconnected",
           "from": "2026-11-29T22:12:41Z",
+          "to": "2026-11-30T00:45:35Z",
+          "reason": "process start",
+          "duration_s": 9174.1
+        },
+        {
+          "state": "connected",
+          "from": "2026-11-30T00:45:35Z",
+          "to": "2026-11-30T00:45:40Z",
+          "duration_s": 5.3
+        },
+        {
+          "state": "disconnected",
+          "from": "2026-11-30T00:45:40Z",
           "to": null,
-          "reason": "process start"
+          "reason": "HTTP 429"
         }
       ]
     },
     "latency": {
       "launch_to_detect": {
-        "n": 15537,
+        "n": 15511,
         "median": 0.75,
         "p90": 2.28,
         "min": -0.25,
@@ -35915,7 +35947,7 @@
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-30T00:44:57Z"
+    "updated_at": "2026-11-30T00:45:59Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
