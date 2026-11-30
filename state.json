@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T10:32:07Z",
+  "updated_at": "2026-11-30T10:34:12Z",
   "start_balance": 0.5,
   "goal": 50,
   "cash": 0.322237,
@@ -316,54 +316,6 @@
     }
   ],
   "equity_curve": [
-    {
-      "t": "2026-11-30T07:41:38Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:41:50Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:41:58Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:08Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:18Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:30Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:38Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:48Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:42:58Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:43:08Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:43:24Z",
-      "equity": 0.322237
-    },
-    {
-      "t": "2026-11-30T07:43:29Z",
-      "equity": 0.322237
-    },
     {
       "t": "2026-11-30T07:43:39Z",
       "equity": 0.322237
@@ -4315,6 +4267,54 @@
     {
       "t": "2026-11-30T10:32:07Z",
       "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:32:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:32:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:32:36Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:32:46Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:32:56Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:08Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:16Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:26Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:42Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:46Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:33:56Z",
+      "equity": 0.322237
+    },
+    {
+      "t": "2026-11-30T10:34:12Z",
+      "equity": 0.322237
     }
   ],
   "log": [
@@ -4547,12 +4547,12 @@
       "msg": "Skipped cycle: live SOL/USD price unavailable from GeckoTerminal (backing off after HTTP 429 (10s left))."
     },
     {
-      "t": "2026-11-30T10:32:06Z",
+      "t": "2026-11-30T10:34:06Z",
       "msg": "No new entry: sleeves: sniper: no research-passed new pair (0 fresh signals) | scalper: none clears costs (KarenBench flow weak; GROKTIMUS flow weak)."
     },
     {
-      "t": "2026-11-30T10:32:06Z",
-      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. KarenBench: 5m volume pace 0.37x of 1h avg (<1.3); GROKTIMUS: 5m volume pace 0.51x of 1h avg (<1.3); FIONA: only 7 txns in 5m (<25)). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
+      "t": "2026-11-30T10:34:06Z",
+      "msg": "No new entry: no entry signal among 7 shortlisted tokens (e.g. KarenBench: 5m volume pace 0.52x of 1h avg (<1.3); GROKTIMUS: 5m volume pace 0.72x of 1h avg (<1.3); FIONA: 5m change -4.9% outside -3.0..20.0%). Holding 0 position(s). Equity 0.3222 SOL, cash 0.3222 SOL."
     }
   ],
   "milestones_reached": [],
@@ -4560,7 +4560,7 @@
   "strategy": {
     "name": "flow-structure v2",
     "source": "research defaults",
-    "tuned_at": "2026-11-30T09:47:06Z",
+    "tuned_at": "2026-11-30T10:32:06Z",
     "summary": "size 25% eq, max 3 open | entry: 5m vol pace >= 1.3x, buys >= 55%, 5m -3..+20% | + chart (VWAP, breakout/higher lows, volume) + social checks | exit on price: SL -18%, sell 50% at +40%, trail 20% after +30%, time 40m",
     "params": {
       "age_min_minutes": 20,
@@ -4593,7 +4593,7 @@
     }
   },
   "heartbeat": {
-    "t": "2026-11-30T10:32:07Z",
+    "t": "2026-11-30T10:34:12Z",
     "loop_pid": null,
     "guard_pid": null,
     "candidates": 7
@@ -35620,12 +35620,12 @@
     "go_live_source": "pumpportal",
     "pumpdev": {
       "up": true,
-      "events": 42858,
-      "launches": 41981,
+      "events": 42909,
+      "launches": 42030,
       "reconnects": 152,
       "last_error": "auth status=error reason=connection_limit",
       "connected_at": "2026-11-30T09:47:10Z",
-      "last_event_at": "2026-11-30T10:32:07Z",
+      "last_event_at": "2026-11-30T10:34:07Z",
       "auth": "anonymous",
       "trades": 0,
       "trade_subs": [],
@@ -35847,18 +35847,18 @@
           "to": null
         }
       ],
-      "connected_s": 104980.7,
+      "connected_s": 105100.4,
       "disconnected_s": 2532.0,
-      "uptime_pct": 97.64
+      "uptime_pct": 97.65
     },
     "portal": {
       "up": true,
-      "events": 866,
-      "migrations": 866,
+      "events": 868,
+      "migrations": 868,
       "reconnects": 42,
       "last_error": null,
       "connected_at": "2026-11-30T09:47:06Z",
-      "last_event_at": "2026-11-30T10:28:48Z",
+      "last_event_at": "2026-11-30T10:33:31Z",
       "windows": [
         {
           "state": "connected",
@@ -36264,9 +36264,9 @@
           "to": null
         }
       ],
-      "connected_s": 106512.5,
+      "connected_s": 106795.8,
       "disconnected_s": 801.0,
-      "uptime_pct": 99.25
+      "uptime_pct": 99.26
     },
     "accounts": {
       "up": true,
@@ -36554,7 +36554,7 @@
           "to": null
         }
       ],
-      "connected_s": 107052.1,
+      "connected_s": 107176.0,
       "disconnected_s": 455.0,
       "uptime_pct": 99.58
     },
@@ -36747,15 +36747,15 @@
     },
     "latency": {
       "launch_to_detect": {
-        "n": 14961,
+        "n": 14970,
         "median": 1.0,
-        "p90": 5.07,
+        "p90": 5.04,
         "min": -0.08,
         "max": 508.86
       }
     },
     "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
-    "updated_at": "2026-11-30T10:32:07Z"
+    "updated_at": "2026-11-30T10:34:07Z"
   },
   "feed_go_live_at": "2026-11-28T23:45:26Z",
   "feed_go_live_unix": 1795909526.740028
