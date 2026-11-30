@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-11-30T17:50:40Z",
+  "updated_at": "2026-11-30T20:05:40Z",
   "name": "flow-structure v2",
   "adopted": false,
   "params": {},
   "data": {
-    "snapshots": 26181,
-    "timesteps": 1631,
+    "snapshots": 27162,
+    "timesteps": 1751,
     "from": "2026-11-28T13:45:44Z",
-    "to": "2026-11-30T17:50:19Z"
+    "to": "2026-11-30T20:05:01Z"
   },
   "notional_sol": 0.125,
   "method": "walk-forward 70/30, pick by train LCB, adopt if test >= defaults",
@@ -15,17 +15,17 @@
     "train": {
       "trades": 5,
       "win_rate": 0.4,
-      "expectancy_pct": -1.19,
-      "lcb_pct": -11.1,
-      "total_pct_of_notional": -6.0,
+      "expectancy_pct": -1.89,
+      "lcb_pct": -11.94,
+      "total_pct_of_notional": -9.5,
       "median_pct": -0.13
     },
     "test": {
       "trades": 4,
-      "win_rate": 0.25,
-      "expectancy_pct": -10.46,
-      "lcb_pct": -22.42,
-      "total_pct_of_notional": -41.8,
+      "win_rate": 0.0,
+      "expectancy_pct": -17.56,
+      "lcb_pct": -23.5,
+      "total_pct_of_notional": -70.2,
       "median_pct": -9.43
     }
   },
@@ -34,25 +34,25 @@
     "v1_flow_survivor_approx": {
       "trades": 6,
       "win_rate": 0.333,
-      "expectancy_pct": -2.31,
-      "lcb_pct": -13.12,
-      "total_pct_of_notional": -13.8,
+      "expectancy_pct": 0.64,
+      "lcb_pct": -11.0,
+      "total_pct_of_notional": 3.8,
       "median_pct": -7.03
     },
     "v2_flow_structure": {
-      "trades": 10,
-      "win_rate": 0.3,
-      "expectancy_pct": -6.32,
-      "lcb_pct": -13.11,
-      "total_pct_of_notional": -63.2,
+      "trades": 11,
+      "win_rate": 0.273,
+      "expectancy_pct": -6.24,
+      "lcb_pct": -12.38,
+      "total_pct_of_notional": -68.7,
       "median_pct": -9.43
     },
     "v2_without_chart_filter": {
-      "trades": 26,
-      "win_rate": 0.115,
-      "expectancy_pct": -5.94,
-      "lcb_pct": -15.45,
-      "total_pct_of_notional": -154.5,
+      "trades": 29,
+      "win_rate": 0.103,
+      "expectancy_pct": -6.3,
+      "lcb_pct": -14.82,
+      "total_pct_of_notional": -182.8,
       "median_pct": -10.86
     }
   },
@@ -82,5 +82,5 @@
       "total_pct_of_notional": 0
     }
   },
-  "runtime_s": 10.7
+  "runtime_s": 12.7
 }
