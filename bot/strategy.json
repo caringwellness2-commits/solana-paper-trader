@@ -1,13 +1,13 @@
 {
-  "updated_at": "2026-12-01T08:31:08Z",
+  "updated_at": "2026-12-01T09:55:19Z",
   "name": "flow-structure v2",
   "adopted": false,
   "params": {},
   "data": {
-    "snapshots": 31996,
-    "timesteps": 2354,
+    "snapshots": 32410,
+    "timesteps": 2425,
     "from": "2026-11-28T13:45:44Z",
-    "to": "2026-12-01T08:30:29Z"
+    "to": "2026-12-01T09:54:29Z"
   },
   "notional_sol": 0.125,
   "method": "walk-forward 70/30, pick by train LCB, adopt if test >= defaults",
@@ -23,36 +23,36 @@
     "test": {
       "trades": 5,
       "win_rate": 0.2,
-      "expectancy_pct": -4.93,
-      "lcb_pct": -18.6,
-      "total_pct_of_notional": -24.6,
+      "expectancy_pct": -5.08,
+      "lcb_pct": -18.61,
+      "total_pct_of_notional": -25.4,
       "median_pct": -11.25
     }
   },
   "backtest_compare_full_period": {
     "label": "BACKTEST on recorded real snapshots (not live results); social filter not replayable",
     "v1_flow_survivor_approx": {
-      "trades": 8,
-      "win_rate": 0.25,
-      "expectancy_pct": -5.22,
-      "lcb_pct": -13.4,
-      "total_pct_of_notional": -41.8,
-      "median_pct": -7.03
+      "trades": 9,
+      "win_rate": 0.222,
+      "expectancy_pct": -9.12,
+      "lcb_pct": -17.32,
+      "total_pct_of_notional": -82.1,
+      "median_pct": -18.6
     },
     "v2_flow_structure": {
       "trades": 15,
       "win_rate": 0.267,
-      "expectancy_pct": -5.86,
-      "lcb_pct": -11.99,
-      "total_pct_of_notional": -87.9,
+      "expectancy_pct": -5.91,
+      "lcb_pct": -12.01,
+      "total_pct_of_notional": -88.6,
       "median_pct": -11.04
     },
     "v2_without_chart_filter": {
-      "trades": 41,
-      "win_rate": 0.073,
-      "expectancy_pct": -6.96,
-      "lcb_pct": -12.98,
-      "total_pct_of_notional": -285.4,
+      "trades": 42,
+      "win_rate": 0.071,
+      "expectancy_pct": -7.71,
+      "lcb_pct": -13.63,
+      "total_pct_of_notional": -323.9,
       "median_pct": -7.69
     }
   },
@@ -82,5 +82,5 @@
       "total_pct_of_notional": 0
     }
   },
-  "runtime_s": 14.5
+  "runtime_s": 21.1
 }
