@@ -1,12 +1,12 @@
 {
   "pumpdev": {
     "up": true,
-    "events": 94317,
-    "launches": 92480,
+    "events": 95317,
+    "launches": 93462,
     "reconnects": 160,
     "last_error": "auth status=error reason=connection_limit",
     "connected_at": "2026-12-01T14:46:17Z",
-    "last_event_at": "2026-12-01T21:30:02Z",
+    "last_event_at": "2026-12-01T22:00:05Z",
     "auth": "anonymous",
     "trades": 0,
     "trade_subs": [],
@@ -432,18 +432,18 @@
         "to": null
       }
     ],
-    "connected_s": 207398.1,
+    "connected_s": 209202.0,
     "disconnected_s": 25989.0,
-    "uptime_pct": 88.86
+    "uptime_pct": 88.95
   },
   "portal": {
     "up": true,
-    "events": 1693,
-    "migrations": 1693,
-    "reconnects": 253,
+    "events": 1713,
+    "migrations": 1713,
+    "reconnects": 254,
     "last_error": null,
-    "connected_at": "2026-12-01T21:00:12Z",
-    "last_event_at": "2026-12-01T21:30:03Z",
+    "connected_at": "2026-12-01T21:43:55Z",
+    "last_event_at": "2026-12-01T21:58:18Z",
     "windows": [
       {
         "state": "connected",
@@ -1029,12 +1029,25 @@
       {
         "state": "connected",
         "from": "2026-12-01T21:00:12Z",
+        "to": "2026-12-01T21:43:34Z",
+        "duration_s": 2602.5
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T21:43:34Z",
+        "to": "2026-12-01T21:43:55Z",
+        "reason": "no close frame received or sent",
+        "duration_s": 21.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T21:43:55Z",
         "to": null
       }
     ],
-    "connected_s": 198812.0,
-    "disconnected_s": 34576.0,
-    "uptime_pct": 85.19
+    "connected_s": 200486.5,
+    "disconnected_s": 34597.0,
+    "uptime_pct": 85.28
   },
   "accounts": {
     "up": true,
@@ -1682,18 +1695,18 @@
         "to": null
       }
     ],
-    "connected_s": 209251.3,
+    "connected_s": 211051.3,
     "disconnected_s": 24130.0,
-    "uptime_pct": 89.66
+    "uptime_pct": 89.74
   },
   "jupiter": {
     "ok": true,
     "last_error": null,
-    "last_at": "2026-12-01T21:00:18Z",
-    "calls": 136,
-    "connected_s": 159601.1,
+    "last_at": "2026-12-01T21:57:06Z",
+    "calls": 138,
+    "connected_s": 163009.2,
     "disconnected_s": 72003.0,
-    "uptime_pct": 68.91,
+    "uptime_pct": 69.36,
     "windows": [
       {
         "state": "connected",
@@ -2077,14 +2090,14 @@
   "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
   "latency": {
     "launch_to_detect": {
-      "n": 12310,
-      "median": 5.44,
-      "p90": 11.56,
+      "n": 12357,
+      "median": 5.58,
+      "p90": 11.84,
       "min": -0.06,
       "max": 553.05
     }
   },
-  "updated_at": "2026-12-01T21:30:03Z",
+  "updated_at": "2026-12-01T22:00:06Z",
   "go_live_unix": 1795909526.740028,
   "go_live_at": "2026-11-28T23:45:26Z",
   "go_live_source": "pumpportal"
