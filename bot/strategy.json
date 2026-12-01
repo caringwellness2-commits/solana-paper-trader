@@ -1,32 +1,32 @@
 {
-  "updated_at": "2026-12-01T01:55:15Z",
+  "updated_at": "2026-12-01T02:40:15Z",
   "name": "flow-structure v2",
   "adopted": false,
   "params": {},
   "data": {
-    "snapshots": 28968,
-    "timesteps": 1976,
+    "snapshots": 29235,
+    "timesteps": 2016,
     "from": "2026-11-28T13:45:44Z",
-    "to": "2026-12-01T01:54:30Z"
+    "to": "2026-12-01T02:39:44Z"
   },
   "notional_sol": 0.125,
   "method": "walk-forward 70/30, pick by train LCB, adopt if test >= defaults",
   "defaults_evidence": {
     "train": {
-      "trades": 7,
-      "win_rate": 0.429,
-      "expectancy_pct": 0.99,
-      "lcb_pct": -7.15,
-      "total_pct_of_notional": 6.9,
+      "trades": 8,
+      "win_rate": 0.375,
+      "expectancy_pct": -0.46,
+      "lcb_pct": -7.66,
+      "total_pct_of_notional": -3.7,
       "median_pct": -0.13
     },
     "test": {
-      "trades": 7,
+      "trades": 6,
       "win_rate": 0.0,
-      "expectancy_pct": -22.97,
-      "lcb_pct": -26.84,
-      "total_pct_of_notional": -160.8,
-      "median_pct": -25.85
+      "expectancy_pct": -21.41,
+      "lcb_pct": -25.62,
+      "total_pct_of_notional": -128.5,
+      "median_pct": -25.83
     }
   },
   "backtest_compare_full_period": {
@@ -34,10 +34,10 @@
     "v1_flow_survivor_approx": {
       "trades": 7,
       "win_rate": 0.286,
-      "expectancy_pct": -3.26,
-      "lcb_pct": -12.39,
-      "total_pct_of_notional": -22.8,
-      "median_pct": -7.39
+      "expectancy_pct": -3.14,
+      "lcb_pct": -12.27,
+      "total_pct_of_notional": -22.0,
+      "median_pct": -7.03
     },
     "v2_flow_structure": {
       "trades": 13,
@@ -50,13 +50,13 @@
     "v2_without_chart_filter": {
       "trades": 33,
       "win_rate": 0.091,
-      "expectancy_pct": -7.22,
-      "lcb_pct": -14.71,
-      "total_pct_of_notional": -238.2,
+      "expectancy_pct": -7.2,
+      "lcb_pct": -14.69,
+      "total_pct_of_notional": -237.4,
       "median_pct": -10.94
     }
   },
-  "note": "no combo reached 30 simulated train trades yet (defaults: train 7, test 7). Using research defaults.",
+  "note": "no combo reached 30 simulated train trades yet (defaults: train 8, test 6). Using research defaults.",
   "sleeves_review": {
     "main": {
       "trades": 6,
@@ -82,5 +82,5 @@
       "total_pct_of_notional": 0
     }
   },
-  "runtime_s": 11.3
+  "runtime_s": 10.8
 }
