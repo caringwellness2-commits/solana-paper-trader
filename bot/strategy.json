@@ -1,31 +1,31 @@
 {
-  "updated_at": "2026-12-01T05:31:08Z",
+  "updated_at": "2026-12-01T06:16:08Z",
   "name": "flow-structure v2",
   "adopted": false,
   "params": {},
   "data": {
-    "snapshots": 30465,
-    "timesteps": 2175,
+    "snapshots": 30823,
+    "timesteps": 2220,
     "from": "2026-11-28T13:45:44Z",
-    "to": "2026-12-01T05:30:42Z"
+    "to": "2026-12-01T06:15:54Z"
   },
   "notional_sol": 0.125,
   "method": "walk-forward 70/30, pick by train LCB, adopt if test >= defaults",
   "defaults_evidence": {
     "train": {
-      "trades": 9,
-      "win_rate": 0.333,
-      "expectancy_pct": -3.75,
-      "lcb_pct": -10.77,
-      "total_pct_of_notional": -33.7,
-      "median_pct": -9.43
+      "trades": 10,
+      "win_rate": 0.3,
+      "expectancy_pct": -3.87,
+      "lcb_pct": -10.15,
+      "total_pct_of_notional": -38.7,
+      "median_pct": -4.96
     },
     "test": {
       "trades": 5,
       "win_rate": 0.2,
-      "expectancy_pct": -5.29,
+      "expectancy_pct": -5.17,
       "lcb_pct": -18.62,
-      "total_pct_of_notional": -26.4,
+      "total_pct_of_notional": -25.9,
       "median_pct": -11.25
     }
   },
@@ -42,9 +42,9 @@
     "v2_flow_structure": {
       "trades": 15,
       "win_rate": 0.267,
-      "expectancy_pct": -5.98,
-      "lcb_pct": -12.03,
-      "total_pct_of_notional": -89.6,
+      "expectancy_pct": -5.94,
+      "lcb_pct": -12.02,
+      "total_pct_of_notional": -89.1,
       "median_pct": -11.04
     },
     "v2_without_chart_filter": {
@@ -56,7 +56,7 @@
       "median_pct": -9.43
     }
   },
-  "note": "no combo reached 30 simulated train trades yet (defaults: train 9, test 5). Using research defaults.",
+  "note": "no combo reached 30 simulated train trades yet (defaults: train 10, test 5). Using research defaults.",
   "sleeves_review": {
     "main": {
       "trades": 6,
@@ -82,5 +82,5 @@
       "total_pct_of_notional": 0
     }
   },
-  "runtime_s": 13.9
+  "runtime_s": 15.0
 }
