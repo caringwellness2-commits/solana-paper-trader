@@ -1,12 +1,12 @@
 {
   "pumpdev": {
-    "up": true,
-    "events": 85760,
-    "launches": 84057,
-    "reconnects": 153,
-    "last_error": "auth status=error reason=connection_limit",
-    "connected_at": "2026-12-01T10:10:29Z",
-    "last_event_at": "2026-12-01T10:40:18Z",
+    "up": false,
+    "events": 93343,
+    "launches": 91517,
+    "reconnects": 160,
+    "last_error": "socket closed",
+    "connected_at": "2026-12-01T14:46:17Z",
+    "last_event_at": "2026-12-01T14:54:53Z",
     "auth": "anonymous",
     "trades": 0,
     "trade_subs": [],
@@ -318,21 +318,119 @@
       {
         "state": "connected",
         "from": "2026-12-01T09:10:25Z",
-        "to": null
+        "to": "2026-12-01T12:06:57Z",
+        "duration_s": 10592.7
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:06:57Z",
+        "to": "2026-12-01T12:06:59Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 2.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:06:59Z",
+        "to": "2026-12-01T14:09:19Z",
+        "duration_s": 7340.1
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:09:19Z",
+        "to": "2026-12-01T14:09:20Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 1.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:09:20Z",
+        "to": "2026-12-01T14:13:18Z",
+        "duration_s": 238.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:13:18Z",
+        "to": "2026-12-01T14:13:19Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 1.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:13:19Z",
+        "to": "2026-12-01T14:24:19Z",
+        "duration_s": 660.6
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:24:19Z",
+        "to": "2026-12-01T14:24:27Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 8.5
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:24:27Z",
+        "to": "2026-12-01T14:26:32Z",
+        "duration_s": 125.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:26:32Z",
+        "to": "2026-12-01T14:26:33Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 1.8
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:26:33Z",
+        "to": "2026-12-01T14:40:58Z",
+        "duration_s": 865.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:40:58Z",
+        "to": "2026-12-01T14:41:00Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 2.9
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:41:00Z",
+        "to": "2026-12-01T14:42:56Z",
+        "duration_s": 116.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:42:56Z",
+        "to": "2026-12-01T14:42:58Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 2.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:42:58Z",
+        "to": "2026-12-01T14:54:53Z",
+        "duration_s": 715.5
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:54:53Z",
+        "to": null,
+        "reason": "socket closed"
       }
     ],
-    "connected_s": 190358.3,
-    "disconnected_s": 4045.0,
-    "uptime_pct": 97.92
+    "connected_s": 205616.0,
+    "disconnected_s": 4072.4,
+    "uptime_pct": 98.06
   },
   "portal": {
-    "up": true,
-    "events": 1660,
-    "migrations": 1660,
-    "reconnects": 50,
-    "last_error": null,
-    "connected_at": "2026-12-01T10:27:48Z",
-    "last_event_at": "2026-12-01T10:36:36Z",
+    "up": false,
+    "events": 1677,
+    "migrations": 1677,
+    "reconnects": 253,
+    "last_error": "server rejected WebSocket connection: HTTP 502",
+    "connected_at": "2026-12-01T10:58:46Z",
+    "last_event_at": "2026-12-01T11:42:33Z",
     "windows": [
       {
         "state": "connected",
@@ -885,19 +983,39 @@
       {
         "state": "connected",
         "from": "2026-12-01T10:27:48Z",
-        "to": null
+        "to": "2026-12-01T10:58:24Z",
+        "duration_s": 1836.7
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T10:58:24Z",
+        "to": "2026-12-01T10:58:46Z",
+        "reason": "no close frame received or sent",
+        "duration_s": 22.5
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T10:58:46Z",
+        "to": "2026-12-01T11:45:03Z",
+        "duration_s": 2777.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T11:45:03Z",
+        "to": null,
+        "reason": "no close frame received or sent"
       }
     ],
-    "connected_s": 192936.4,
-    "disconnected_s": 1245.0,
-    "uptime_pct": 99.36
+    "connected_s": 197021.0,
+    "disconnected_s": 12667.5,
+    "uptime_pct": 93.96
   },
   "accounts": {
-    "up": true,
+    "up": false,
     "events": 107666,
-    "reconnects": 18,
-    "last_error": null,
-    "connected_at": "2026-12-01T10:10:31Z",
+    "reconnects": 32,
+    "last_error": "socket closed",
+    "connected_at": "2026-12-01T14:46:20Z",
     "last_event_at": "2026-11-30T07:24:07Z",
     "backend": "helius",
     "subscribed": [],
@@ -1346,21 +1464,197 @@
       {
         "state": "connected",
         "from": "2026-12-01T10:10:31Z",
-        "to": null
+        "to": "2026-12-01T12:06:58Z",
+        "duration_s": 6987.6
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:06:58Z",
+        "to": "2026-12-01T12:07:02Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 4.6
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:07:02Z",
+        "to": "2026-12-01T12:47:42Z",
+        "duration_s": 2440.7
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:47:42Z",
+        "to": "2026-12-01T12:47:45Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.6
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:47:45Z",
+        "to": "2026-12-01T12:56:17Z",
+        "duration_s": 512.5
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:56:17Z",
+        "to": "2026-12-01T12:56:20Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:56:20Z",
+        "to": "2026-12-01T13:00:26Z",
+        "duration_s": 247.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T13:00:26Z",
+        "to": "2026-12-01T13:00:29Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.2
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T13:00:29Z",
+        "to": "2026-12-01T13:41:05Z",
+        "duration_s": 2436.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T13:41:05Z",
+        "to": "2026-12-01T13:41:08Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T13:41:08Z",
+        "to": "2026-12-01T14:09:19Z",
+        "duration_s": 1691.7
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:09:19Z",
+        "to": "2026-12-01T14:09:23Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 4.3
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:09:23Z",
+        "to": "2026-12-01T14:11:52Z",
+        "duration_s": 149.9
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:11:52Z",
+        "to": "2026-12-01T14:11:55Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:11:55Z",
+        "to": "2026-12-01T14:13:03Z",
+        "duration_s": 68.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:13:03Z",
+        "to": "2026-12-01T14:13:06Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 3.3
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:13:06Z",
+        "to": "2026-12-01T14:20:52Z",
+        "duration_s": 466.9
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:20:52Z",
+        "to": "2026-12-01T14:24:19Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 207.9
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:24:19Z",
+        "to": "2026-12-01T14:26:32Z",
+        "duration_s": 133.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:26:32Z",
+        "to": "2026-12-01T14:26:38Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 6.5
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:26:38Z",
+        "to": "2026-12-01T14:35:35Z",
+        "duration_s": 537.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:35:35Z",
+        "to": "2026-12-01T14:35:56Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 21.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:35:56Z",
+        "to": "2026-12-01T14:39:45Z",
+        "duration_s": 229.6
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:39:45Z",
+        "to": "2026-12-01T14:39:49Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 4.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:39:49Z",
+        "to": "2026-12-01T14:46:15Z",
+        "duration_s": 386.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:46:15Z",
+        "to": "2026-12-01T14:46:20Z",
+        "reason": "sent 1011 (internal error) keepalive ping timeout; no close frame received",
+        "duration_s": 5.8
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:46:20Z",
+        "to": "2026-12-01T14:55:03Z",
+        "duration_s": 523.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:55:03Z",
+        "to": null,
+        "reason": "socket closed"
       }
     ],
-    "connected_s": 192444.3,
-    "disconnected_s": 1952.0,
-    "uptime_pct": 99.0
+    "connected_s": 207467.0,
+    "disconnected_s": 2221.6,
+    "uptime_pct": 98.94
   },
   "jupiter": {
     "ok": true,
     "last_error": null,
-    "last_at": "2026-12-01T10:39:05Z",
-    "calls": 67,
-    "connected_s": 122468.1,
-    "disconnected_s": 71863.0,
-    "uptime_pct": 63.02,
+    "last_at": "2026-12-01T14:50:16Z",
+    "calls": 135,
+    "connected_s": 137407.0,
+    "disconnected_s": 71995.0,
+    "uptime_pct": 65.62,
     "windows": [
       {
         "state": "connected",
@@ -1633,6 +1927,97 @@
       {
         "state": "connected",
         "from": "2026-12-01T10:10:41Z",
+        "to": "2026-12-01T12:07:00Z",
+        "duration_s": 6979.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:07:00Z",
+        "to": "2026-12-01T12:07:14Z",
+        "reason": "HTTP 429",
+        "duration_s": 14.3
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:07:14Z",
+        "to": "2026-12-01T12:47:43Z",
+        "duration_s": 2430.0
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T12:47:43Z",
+        "to": "2026-12-01T12:47:52Z",
+        "reason": "HTTP 429",
+        "duration_s": 9.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T12:47:52Z",
+        "to": "2026-12-01T14:09:21Z",
+        "duration_s": 4889.5
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:09:21Z",
+        "to": "2026-12-01T14:09:31Z",
+        "reason": "HTTP 429",
+        "duration_s": 10.9
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:09:31Z",
+        "to": "2026-12-01T14:11:54Z",
+        "duration_s": 143.5
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:11:54Z",
+        "to": "2026-12-01T14:12:05Z",
+        "reason": "HTTP 429",
+        "duration_s": 11.7
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:12:05Z",
+        "to": "2026-12-01T14:13:04Z",
+        "duration_s": 59.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:13:04Z",
+        "to": "2026-12-01T14:13:18Z",
+        "reason": "HTTP 429",
+        "duration_s": 14.8
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:13:18Z",
+        "to": "2026-12-01T14:20:54Z",
+        "duration_s": 456.8
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:20:54Z",
+        "to": "2026-12-01T14:21:52Z",
+        "reason": "HTTP 429",
+        "duration_s": 58.4
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:21:52Z",
+        "to": "2026-12-01T14:26:34Z",
+        "duration_s": 282.2
+      },
+      {
+        "state": "disconnected",
+        "from": "2026-12-01T14:26:34Z",
+        "to": "2026-12-01T14:26:50Z",
+        "reason": "HTTP 429",
+        "duration_s": 16.8
+      },
+      {
+        "state": "connected",
+        "from": "2026-12-01T14:26:50Z",
         "to": null
       }
     ]
@@ -1640,14 +2025,14 @@
   "fallback": "GeckoTerminal + Jupiter Price v3 when the account feed is down or a mint has no curve/pool account",
   "latency": {
     "launch_to_detect": {
-      "n": 14829,
-      "median": 2.51,
-      "p90": 7.69,
-      "min": -0.16,
-      "max": 608.2
+      "n": 12011,
+      "median": 5.47,
+      "p90": 12.13,
+      "min": -0.06,
+      "max": 553.05
     }
   },
-  "updated_at": "2026-12-01T10:40:18Z",
+  "updated_at": "2026-12-01T14:55:03Z",
   "go_live_unix": 1795909526.740028,
   "go_live_at": "2026-11-28T23:45:26Z",
   "go_live_source": "pumpportal"
